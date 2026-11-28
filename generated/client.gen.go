@@ -10819,6 +10819,7 @@ type RealtimeAvailability struct {
 	CanStart             *bool                         `json:"can_start,omitempty"`
 	Maturity             *RealtimeAvailabilityMaturity `json:"maturity,omitempty"`
 	MaxDurationSeconds   nullable.Nullable[int]        `json:"max_duration_seconds,omitempty"`
+	MaxImagesPerInput    *int                          `json:"max_images_per_input,omitempty"`
 	Realtime             *bool                         `json:"realtime,omitempty"`
 	Reason               nullable.Nullable[string]     `json:"reason,omitempty"`
 	SupportedImageTypes  *[]string                     `json:"supported_image_types,omitempty"`
@@ -10835,6 +10836,7 @@ type RealtimeSessionCreate struct {
 	AgentRevisionId    nullable.Nullable[string]                `json:"agent_revision_id,omitempty"`
 	Audio              *bool                                    `json:"audio,omitempty"`
 	Draft              *string                                  `json:"draft,omitempty"`
+	DraftAssetIds      *[]string                                `json:"draft_asset_ids,omitempty"`
 	Environments       *InitialMounts                           `json:"environments,omitempty"`
 	ForkRunId          nullable.Nullable[string]                `json:"fork_run_id,omitempty"`
 	FreshEnvironments  *bool                                    `json:"fresh_environments,omitempty"`
