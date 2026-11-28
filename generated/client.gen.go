@@ -3833,6 +3833,36 @@ func (e ReadView) Valid() bool {
 	}
 }
 
+// Defines values for RealtimeAvailabilityMaturity.
+const (
+	RealtimeAvailabilityMaturityAlpha RealtimeAvailabilityMaturity = "alpha"
+)
+
+// Valid indicates whether the value is a known member of the RealtimeAvailabilityMaturity enum.
+func (e RealtimeAvailabilityMaturity) Valid() bool {
+	switch e {
+	case RealtimeAvailabilityMaturityAlpha:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RealtimeSessionTicketMaturity.
+const (
+	RealtimeSessionTicketMaturityAlpha RealtimeSessionTicketMaturity = "alpha"
+)
+
+// Valid indicates whether the value is a known member of the RealtimeSessionTicketMaturity enum.
+func (e RealtimeSessionTicketMaturity) Valid() bool {
+	switch e {
+	case RealtimeSessionTicketMaturityAlpha:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RealtimeSessionTicketSubprotocol.
 const (
 	A13nRealtimeV1 RealtimeSessionTicketSubprotocol = "a13n.realtime.v1"
@@ -8883,6 +8913,24 @@ type HistoryPurge struct {
 // Hosts defines model for Hosts.
 type Hosts = []string
 
+// IceServer defines model for IceServer.
+type IceServer struct {
+	Credential nullable.Nullable[string] `json:"credential,omitempty"`
+	Urls       IceServer_Urls            `json:"urls"`
+	Username   nullable.Nullable[string] `json:"username,omitempty"`
+}
+
+// IceServerUrls0 defines model for IceServer.Urls.0.
+type IceServerUrls0 = string
+
+// IceServerUrls1 defines model for IceServer.Urls.1.
+type IceServerUrls1 = []string
+
+// IceServer_Urls defines model for IceServer.Urls.
+type IceServer_Urls struct {
+	union json.RawMessage
+}
+
 // ImageInputPolicy Preparation limits for one model's image input, not native ModelSettings.
 type ImageInputPolicy struct {
 	// ImageRetentionRatio Fraction of max_images retained at the first overflow; one evicts only the excess images.
@@ -10764,25 +10812,36 @@ type ReadView string
 
 // RealtimeAvailability defines model for RealtimeAvailability.
 type RealtimeAvailability struct {
-	AcceptsText *bool                     `json:"accepts_text,omitempty"`
-	CanStart    *bool                     `json:"can_start,omitempty"`
-	Realtime    *bool                     `json:"realtime,omitempty"`
-	Reason      nullable.Nullable[string] `json:"reason,omitempty"`
-	Transports  *[]Transport              `json:"transports,omitempty"`
+	AcceptsImages        *bool                         `json:"accepts_images,omitempty"`
+	AcceptsText          *bool                         `json:"accepts_text,omitempty"`
+	AudioInputHz         nullable.Nullable[int]        `json:"audio_input_hz,omitempty"`
+	AudioOutputHz        nullable.Nullable[int]        `json:"audio_output_hz,omitempty"`
+	CanStart             *bool                         `json:"can_start,omitempty"`
+	Maturity             *RealtimeAvailabilityMaturity `json:"maturity,omitempty"`
+	MaxDurationSeconds   nullable.Nullable[int]        `json:"max_duration_seconds,omitempty"`
+	Realtime             *bool                         `json:"realtime,omitempty"`
+	Reason               nullable.Nullable[string]     `json:"reason,omitempty"`
+	SupportedImageTypes  *[]string                     `json:"supported_image_types,omitempty"`
+	SupportsInterruption *bool                         `json:"supports_interruption,omitempty"`
+	Transports           *[]Transport                  `json:"transports,omitempty"`
 }
+
+// RealtimeAvailabilityMaturity defines model for RealtimeAvailability.Maturity.
+type RealtimeAvailabilityMaturity string
 
 // RealtimeSessionCreate defines model for RealtimeSessionCreate.
 type RealtimeSessionCreate struct {
-	AgentId           string                                   `json:"agent_id"`
-	AgentRevisionId   nullable.Nullable[string]                `json:"agent_revision_id,omitempty"`
-	Audio             *bool                                    `json:"audio,omitempty"`
-	Draft             *string                                  `json:"draft,omitempty"`
-	Environments      *InitialMounts                           `json:"environments,omitempty"`
-	ForkRunId         nullable.Nullable[string]                `json:"fork_run_id,omitempty"`
-	FreshEnvironments *bool                                    `json:"fresh_environments,omitempty"`
-	MaxUsage          nullable.Nullable[UsageLimit]            `json:"max_usage,omitempty"`
-	Memories          *[]MemoryMount                           `json:"memories,omitempty"`
-	Memory            nullable.Nullable[SessionMemorySettings] `json:"memory,omitempty"`
+	AgentId            string                                   `json:"agent_id"`
+	AgentRevisionId    nullable.Nullable[string]                `json:"agent_revision_id,omitempty"`
+	Audio              *bool                                    `json:"audio,omitempty"`
+	Draft              *string                                  `json:"draft,omitempty"`
+	Environments       *InitialMounts                           `json:"environments,omitempty"`
+	ForkRunId          nullable.Nullable[string]                `json:"fork_run_id,omitempty"`
+	FreshEnvironments  *bool                                    `json:"fresh_environments,omitempty"`
+	MaxDurationSeconds nullable.Nullable[int]                   `json:"max_duration_seconds,omitempty"`
+	MaxUsage           nullable.Nullable[UsageLimit]            `json:"max_usage,omitempty"`
+	Memories           *[]MemoryMount                           `json:"memories,omitempty"`
+	Memory             nullable.Nullable[SessionMemorySettings] `json:"memory,omitempty"`
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
 	Options   *RunOptionsInput          `json:"options,omitempty"`
@@ -10792,10 +10851,16 @@ type RealtimeSessionCreate struct {
 
 // RealtimeSessionTicket defines model for RealtimeSessionTicket.
 type RealtimeSessionTicket struct {
+	AudioInputHz  int `json:"audio_input_hz"`
+	AudioOutputHz int `json:"audio_output_hz"`
+
 	// ExpiresIn Ticket lifetime in seconds.
-	ExpiresIn int    `json:"expires_in"`
-	RunId     string `json:"run_id"`
-	SessionId string `json:"session_id"`
+	ExpiresIn          int                            `json:"expires_in"`
+	IceServers         *[]IceServer                   `json:"ice_servers,omitempty"`
+	Maturity           *RealtimeSessionTicketMaturity `json:"maturity,omitempty"`
+	MaxDurationSeconds int                            `json:"max_duration_seconds"`
+	RunId              string                         `json:"run_id"`
+	SessionId          string                         `json:"session_id"`
 
 	// Subprotocol Offer this protocol first and the ticket second.
 	Subprotocol RealtimeSessionTicketSubprotocol `json:"subprotocol"`
@@ -10807,6 +10872,9 @@ type RealtimeSessionTicket struct {
 	// WebsocketPath WebSocket path relative to the Service origin.
 	WebsocketPath string `json:"websocket_path"`
 }
+
+// RealtimeSessionTicketMaturity defines model for RealtimeSessionTicket.Maturity.
+type RealtimeSessionTicketMaturity string
 
 // RealtimeSessionTicketSubprotocol Offer this protocol first and the ticket second.
 type RealtimeSessionTicketSubprotocol string
@@ -18192,6 +18260,68 @@ func (t *EnvironmentQuery_Metric) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsIceServerUrls0 returns the union data inside the IceServer_Urls as a IceServerUrls0
+func (t IceServer_Urls) AsIceServerUrls0() (IceServerUrls0, error) {
+	var body IceServerUrls0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromIceServerUrls0 overwrites any union data inside the IceServer_Urls as the provided IceServerUrls0
+func (t *IceServer_Urls) FromIceServerUrls0(v IceServerUrls0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeIceServerUrls0 performs a merge with any union data inside the IceServer_Urls, using the provided IceServerUrls0
+func (t *IceServer_Urls) MergeIceServerUrls0(v IceServerUrls0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsIceServerUrls1 returns the union data inside the IceServer_Urls as a IceServerUrls1
+func (t IceServer_Urls) AsIceServerUrls1() (IceServerUrls1, error) {
+	var body IceServerUrls1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromIceServerUrls1 overwrites any union data inside the IceServer_Urls as the provided IceServerUrls1
+func (t *IceServer_Urls) FromIceServerUrls1(v IceServerUrls1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeIceServerUrls1 performs a merge with any union data inside the IceServer_Urls, using the provided IceServerUrls1
+func (t *IceServer_Urls) MergeIceServerUrls1(v IceServerUrls1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t IceServer_Urls) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *IceServer_Urls) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsItemSummary returns the union data inside the ItemPage_Items_Item as a ItemSummary
 func (t ItemPage_Items_Item) AsItemSummary() (ItemSummary, error) {
 	var body ItemSummary
@@ -24795,25 +24925,25 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/provider-types/{kind} (the `ListProviderTypes` operationId).
 	ListProviderTypes(ctx context.Context, kind ListProviderTypesParamsKind, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RealtimeAvailability Realtime Availability
+	// RealtimeAvailability Check Realtime availability (Alpha)
 	//
-	// Report realtime input for the selected Agent and Thread.
+	// Report Alpha native live API capabilities for the selected Agent and Thread.
 	//
 	// Corresponds with GET /api/v1/realtime (the `RealtimeAvailability` operationId).
 	RealtimeAvailability(ctx context.Context, params *RealtimeAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateRealtimeSessionWithBody Create Realtime Session
+	// CreateRealtimeSessionWithBody Create a Realtime session ticket (Alpha)
 	//
-	// Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+	// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
 	CreateRealtimeSessionWithBody(ctx context.Context, params *CreateRealtimeSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateRealtimeSession Create Realtime Session
+	// CreateRealtimeSession Create a Realtime session ticket (Alpha)
 	//
-	// Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+	// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -32043,9 +32173,9 @@ func (c *Client) ListProviderTypes(ctx context.Context, kind ListProviderTypesPa
 	return c.Client.Do(req)
 }
 
-// RealtimeAvailability Realtime Availability
+// RealtimeAvailability Check Realtime availability (Alpha)
 //
-// Report realtime input for the selected Agent and Thread.
+// Report Alpha native live API capabilities for the selected Agent and Thread.
 //
 // Corresponds with GET /api/v1/realtime (the `RealtimeAvailability` operationId).
 func (c *Client) RealtimeAvailability(ctx context.Context, params *RealtimeAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -32060,9 +32190,9 @@ func (c *Client) RealtimeAvailability(ctx context.Context, params *RealtimeAvail
 	return c.Client.Do(req)
 }
 
-// CreateRealtimeSessionWithBody Create Realtime Session
+// CreateRealtimeSessionWithBody Create a Realtime session ticket (Alpha)
 //
-// Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -32079,9 +32209,9 @@ func (c *Client) CreateRealtimeSessionWithBody(ctx context.Context, params *Crea
 	return c.Client.Do(req)
 }
 
-// CreateRealtimeSession Create Realtime Session
+// CreateRealtimeSession Create a Realtime session ticket (Alpha)
 //
-// Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -67326,27 +67456,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/provider-types/{kind} (the `ListProviderTypes` operationId).
 	ListProviderTypesWithResponse(ctx context.Context, kind ListProviderTypesParamsKind, reqEditors ...RequestEditorFn) (*ListProviderTypesResponse, error)
 
-	// RealtimeAvailabilityWithResponse Realtime Availability
+	// RealtimeAvailabilityWithResponse Check Realtime availability (Alpha)
 	//
-	// Report realtime input for the selected Agent and Thread.
+	// Report Alpha native live API capabilities for the selected Agent and Thread.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/realtime (the `RealtimeAvailability` operationId).
 	RealtimeAvailabilityWithResponse(ctx context.Context, params *RealtimeAvailabilityParams, reqEditors ...RequestEditorFn) (*RealtimeAvailabilityResponse, error)
 
-	// CreateRealtimeSessionWithBodyWithResponse Create Realtime Session
+	// CreateRealtimeSessionWithBodyWithResponse Create a Realtime session ticket (Alpha)
 	//
-	// Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+	// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
 	CreateRealtimeSessionWithBodyWithResponse(ctx context.Context, params *CreateRealtimeSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateRealtimeSessionResponse, error)
 
-	// CreateRealtimeSessionWithResponse Create Realtime Session
+	// CreateRealtimeSessionWithResponse Create a Realtime session ticket (Alpha)
 	//
-	// Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+	// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -102755,9 +102885,9 @@ func (c *ClientWithResponses) ListProviderTypesWithResponse(ctx context.Context,
 	return ParseListProviderTypesResponse(rsp)
 }
 
-// RealtimeAvailabilityWithResponse Realtime Availability
+// RealtimeAvailabilityWithResponse Check Realtime availability (Alpha)
 //
-// Report realtime input for the selected Agent and Thread.
+// Report Alpha native live API capabilities for the selected Agent and Thread.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -102770,9 +102900,9 @@ func (c *ClientWithResponses) RealtimeAvailabilityWithResponse(ctx context.Conte
 	return ParseRealtimeAvailabilityResponse(rsp)
 }
 
-// CreateRealtimeSessionWithBodyWithResponse Create Realtime Session
+// CreateRealtimeSessionWithBodyWithResponse Create a Realtime session ticket (Alpha)
 //
-// Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -102785,9 +102915,9 @@ func (c *ClientWithResponses) CreateRealtimeSessionWithBodyWithResponse(ctx cont
 	return ParseCreateRealtimeSessionResponse(rsp)
 }
 
-// CreateRealtimeSessionWithResponse Create Realtime Session
+// CreateRealtimeSessionWithResponse Create a Realtime session ticket (Alpha)
 //
-// Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
