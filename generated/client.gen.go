@@ -7781,8 +7781,17 @@ type ConnectorApp struct {
 
 // ConnectorAppPage defines model for ConnectorAppPage.
 type ConnectorAppPage struct {
-	Items      []ConnectorApp            `json:"items"`
+	Items      []ConnectorAppSummary     `json:"items"`
 	NextCursor nullable.Nullable[string] `json:"next_cursor"`
+}
+
+// ConnectorAppSummary defines model for ConnectorAppSummary.
+type ConnectorAppSummary struct {
+	AuthenticationMethods []string                  `json:"authentication_methods"`
+	Description           nullable.Nullable[string] `json:"description"`
+	Key                   string                    `json:"key"`
+	LogoUrl               nullable.Nullable[string] `json:"logo_url"`
+	Name                  string                    `json:"name"`
 }
 
 // ConnectorConfig One app of a connector provider and the actions it exposes; `setup` is validated by the provider type.
