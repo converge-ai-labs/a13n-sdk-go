@@ -1278,6 +1278,7 @@ const (
 	Connections          PlatformGroup = "connections"
 	EgressCredentials    PlatformGroup = "egress_credentials"
 	EnvironmentTemplates PlatformGroup = "environment_templates"
+	Environments         PlatformGroup = "environments"
 	Execution            PlatformGroup = "execution"
 	Models               PlatformGroup = "models"
 	Providers            PlatformGroup = "providers"
@@ -1297,6 +1298,8 @@ func (e PlatformGroup) Valid() bool {
 	case EgressCredentials:
 		return true
 	case EnvironmentTemplates:
+		return true
+	case Environments:
 		return true
 	case Execution:
 		return true

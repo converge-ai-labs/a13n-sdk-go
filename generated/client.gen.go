@@ -3608,6 +3608,7 @@ const (
 	PlatformGroupConnections          PlatformGroup = "connections"
 	PlatformGroupEgressCredentials    PlatformGroup = "egress_credentials"
 	PlatformGroupEnvironmentTemplates PlatformGroup = "environment_templates"
+	PlatformGroupEnvironments         PlatformGroup = "environments"
 	PlatformGroupExecution            PlatformGroup = "execution"
 	PlatformGroupModels               PlatformGroup = "models"
 	PlatformGroupProviders            PlatformGroup = "providers"
@@ -3627,6 +3628,8 @@ func (e PlatformGroup) Valid() bool {
 	case PlatformGroupEgressCredentials:
 		return true
 	case PlatformGroupEnvironmentTemplates:
+		return true
+	case PlatformGroupEnvironments:
 		return true
 	case PlatformGroupExecution:
 		return true
