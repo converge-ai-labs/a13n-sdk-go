@@ -2381,6 +2381,21 @@ func (e ExistingRunEnvironmentOutputMode) Valid() bool {
 	}
 }
 
+// Defines values for ExistingThreadTargetMode.
+const (
+	ExistingThreadTargetModeThread ExistingThreadTargetMode = "thread"
+)
+
+// Valid indicates whether the value is a known member of the ExistingThreadTargetMode enum.
+func (e ExistingThreadTargetMode) Valid() bool {
+	switch e {
+	case ExistingThreadTargetModeThread:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExportProtocol.
 const (
 	Grpc         ExportProtocol = "grpc"
@@ -4178,6 +4193,21 @@ func (e RunViewRevisionSelection) Valid() bool {
 	case RunViewRevisionSelectionPinned:
 		return true
 	case RunViewRevisionSelectionSnapshot:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SavedNewThreadTargetMode.
+const (
+	SavedNewThreadTargetModeNewThread SavedNewThreadTargetMode = "new_thread"
+)
+
+// Valid indicates whether the value is a known member of the SavedNewThreadTargetMode enum.
+func (e SavedNewThreadTargetMode) Valid() bool {
+	switch e {
+	case SavedNewThreadTargetModeNewThread:
 		return true
 	default:
 		return false
@@ -7634,7 +7664,7 @@ type ConnectorTrigger struct {
 	RemoteId      nullable.Nullable[string] `json:"remote_id"`
 	Retryable     *bool                     `json:"retryable,omitempty"`
 	State         ConnectorTriggerState     `json:"state"`
-	Target        Target                    `json:"target"`
+	Target        SavedTarget               `json:"target"`
 	UpdatedAt     time.Time                 `json:"updated_at"`
 	Version       int                       `json:"version"`
 	WorkspaceId   string                    `json:"workspace_id"`
@@ -8488,6 +8518,7 @@ type EventThreadTarget struct {
 	Instruction     *string                   `json:"instruction,omitempty"`
 	Mode            *EventThreadTargetMode    `json:"mode,omitempty"`
 	PrincipalId     string                    `json:"principal_id"`
+	SessionId       string                    `json:"session_id"`
 }
 
 // EventThreadTargetMode defines model for EventThreadTarget.Mode.
@@ -8593,6 +8624,19 @@ type ExistingRunEnvironmentOutput struct {
 
 // ExistingRunEnvironmentOutputMode defines model for ExistingRunEnvironmentOutput.Mode.
 type ExistingRunEnvironmentOutputMode string
+
+// ExistingThreadTarget defines model for ExistingThreadTarget.
+type ExistingThreadTarget struct {
+	AgentId         string                    `json:"agent_id"`
+	AgentRevisionId nullable.Nullable[string] `json:"agent_revision_id,omitempty"`
+	Instruction     *string                   `json:"instruction,omitempty"`
+	Mode            *ExistingThreadTargetMode `json:"mode,omitempty"`
+	PrincipalId     string                    `json:"principal_id"`
+	ThreadId        string                    `json:"thread_id"`
+}
+
+// ExistingThreadTargetMode defines model for ExistingThreadTarget.Mode.
+type ExistingThreadTargetMode string
 
 // Export defines model for Export.
 type Export struct {
@@ -11366,6 +11410,24 @@ type SandboxGrant struct {
 
 // SandboxPolicy defines model for SandboxPolicy.
 type SandboxPolicy struct {
+	union json.RawMessage
+}
+
+// SavedNewThreadTarget Old saved targets without a Session retain their original delivery behavior.
+type SavedNewThreadTarget struct {
+	AgentId         string                    `json:"agent_id"`
+	AgentRevisionId nullable.Nullable[string] `json:"agent_revision_id,omitempty"`
+	Instruction     *string                   `json:"instruction,omitempty"`
+	Mode            *SavedNewThreadTargetMode `json:"mode,omitempty"`
+	PrincipalId     string                    `json:"principal_id"`
+	SessionId       nullable.Nullable[string] `json:"session_id,omitempty"`
+}
+
+// SavedNewThreadTargetMode defines model for SavedNewThreadTarget.Mode.
+type SavedNewThreadTargetMode string
+
+// SavedTarget defines model for SavedTarget.
+type SavedTarget struct {
 	union json.RawMessage
 }
 
@@ -19905,6 +19967,143 @@ func (t *SandboxPolicy) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsStoreOnly returns the union data inside the SavedTarget as a StoreOnly
+func (t SavedTarget) AsStoreOnly() (StoreOnly, error) {
+	var body StoreOnly
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromStoreOnly overwrites any union data inside the SavedTarget as the provided StoreOnly
+func (t *SavedTarget) FromStoreOnly(v StoreOnly) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	t.union = b
+	return err
+}
+
+// MergeStoreOnly performs a merge with any union data inside the SavedTarget, using the provided StoreOnly
+func (t *SavedTarget) MergeStoreOnly(v StoreOnly) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSavedNewThreadTarget returns the union data inside the SavedTarget as a SavedNewThreadTarget
+func (t SavedTarget) AsSavedNewThreadTarget() (SavedNewThreadTarget, error) {
+	var body SavedNewThreadTarget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSavedNewThreadTarget overwrites any union data inside the SavedTarget as the provided SavedNewThreadTarget
+func (t *SavedTarget) FromSavedNewThreadTarget(v SavedNewThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	t.union = b
+	return err
+}
+
+// MergeSavedNewThreadTarget performs a merge with any union data inside the SavedTarget, using the provided SavedNewThreadTarget
+func (t *SavedTarget) MergeSavedNewThreadTarget(v SavedNewThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsExistingThreadTarget returns the union data inside the SavedTarget as a ExistingThreadTarget
+func (t SavedTarget) AsExistingThreadTarget() (ExistingThreadTarget, error) {
+	var body ExistingThreadTarget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExistingThreadTarget overwrites any union data inside the SavedTarget as the provided ExistingThreadTarget
+func (t *SavedTarget) FromExistingThreadTarget(v ExistingThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	t.union = b
+	return err
+}
+
+// MergeExistingThreadTarget performs a merge with any union data inside the SavedTarget, using the provided ExistingThreadTarget
+func (t *SavedTarget) MergeExistingThreadTarget(v ExistingThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SavedTarget) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"mode"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t SavedTarget) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "new_thread":
+		return t.AsSavedNewThreadTarget()
+	case "store_only":
+		return t.AsStoreOnly()
+	case "thread":
+		return t.AsExistingThreadTarget()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t SavedTarget) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SavedTarget) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsCronSchedule returns the union data inside the ScheduleRule as a CronSchedule
 func (t ScheduleRule) AsCronSchedule() (CronSchedule, error) {
 	var body CronSchedule
@@ -20830,6 +21029,40 @@ func (t *Target) MergeEventThreadTarget(v EventThreadTarget) error {
 	return err
 }
 
+// AsExistingThreadTarget returns the union data inside the Target as a ExistingThreadTarget
+func (t Target) AsExistingThreadTarget() (ExistingThreadTarget, error) {
+	var body ExistingThreadTarget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExistingThreadTarget overwrites any union data inside the Target as the provided ExistingThreadTarget
+func (t *Target) FromExistingThreadTarget(v ExistingThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	t.union = b
+	return err
+}
+
+// MergeExistingThreadTarget performs a merge with any union data inside the Target, using the provided ExistingThreadTarget
+func (t *Target) MergeExistingThreadTarget(v ExistingThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t Target) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"mode"`
@@ -20848,6 +21081,8 @@ func (t Target) ValueByDiscriminator() (interface{}, error) {
 		return t.AsEventThreadTarget()
 	case "store_only":
 		return t.AsStoreOnly()
+	case "thread":
+		return t.AsExistingThreadTarget()
 	default:
 		return nil, errors.New("unknown discriminator value: " + discriminator)
 	}
