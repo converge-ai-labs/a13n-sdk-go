@@ -3625,6 +3625,7 @@ const (
 	PlatformGroupEnvironmentTemplates PlatformGroup = "environment_templates"
 	PlatformGroupEnvironments         PlatformGroup = "environments"
 	PlatformGroupExecution            PlatformGroup = "execution"
+	PlatformGroupExecutionControl     PlatformGroup = "execution_control"
 	PlatformGroupModels               PlatformGroup = "models"
 	PlatformGroupProviders            PlatformGroup = "providers"
 	PlatformGroupSchedules            PlatformGroup = "schedules"
@@ -3647,6 +3648,8 @@ func (e PlatformGroup) Valid() bool {
 	case PlatformGroupEnvironments:
 		return true
 	case PlatformGroupExecution:
+		return true
+	case PlatformGroupExecutionControl:
 		return true
 	case PlatformGroupModels:
 		return true
@@ -4784,6 +4787,45 @@ const (
 func (e TextReadRepresentation) Valid() bool {
 	switch e {
 	case Fragment:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ThreadDetailOrigin.
+const (
+	ThreadDetailOriginChild ThreadDetailOrigin = "child"
+	ThreadDetailOriginFork  ThreadDetailOrigin = "fork"
+	ThreadDetailOriginNew   ThreadDetailOrigin = "new"
+)
+
+// Valid indicates whether the value is a known member of the ThreadDetailOrigin enum.
+func (e ThreadDetailOrigin) Valid() bool {
+	switch e {
+	case ThreadDetailOriginChild:
+		return true
+	case ThreadDetailOriginFork:
+		return true
+	case ThreadDetailOriginNew:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ThreadDetailPurpose.
+const (
+	ThreadDetailPurposeConversation       ThreadDetailPurpose = "conversation"
+	ThreadDetailPurposeMemoryOrganization ThreadDetailPurpose = "memory_organization"
+)
+
+// Valid indicates whether the value is a known member of the ThreadDetailPurpose enum.
+func (e ThreadDetailPurpose) Valid() bool {
+	switch e {
+	case ThreadDetailPurposeConversation:
+		return true
+	case ThreadDetailPurposeMemoryOrganization:
 		return true
 	default:
 		return false
@@ -12439,6 +12481,37 @@ type TextReadMediaType string
 
 // TextReadRepresentation defines model for TextRead.Representation.
 type TextReadRepresentation string
+
+// ThreadDetail defines model for ThreadDetail.
+type ThreadDetail struct {
+	AppId                nullable.Nullable[string]            `json:"app_id,omitempty"`
+	ArchivedAt           nullable.Nullable[time.Time]         `json:"archived_at"`
+	CreatedAt            time.Time                            `json:"created_at"`
+	CurrentRunId         nullable.Nullable[string]            `json:"current_run_id"`
+	EnvironmentMounts    []MountView                          `json:"environment_mounts"`
+	Execution            nullable.Nullable[ExecutionOverride] `json:"execution,omitempty"`
+	Id                   string                               `json:"id"`
+	Labels               map[string]string                    `json:"labels"`
+	LastRunId            nullable.Nullable[string]            `json:"last_run_id"`
+	McpHeaders           map[string]map[string]string         `json:"mcp_headers"`
+	Origin               ThreadDetailOrigin                   `json:"origin"`
+	OriginRunId          nullable.Nullable[string]            `json:"origin_run_id"`
+	OriginThreadId       nullable.Nullable[string]            `json:"origin_thread_id"`
+	OriginToolCallId     nullable.Nullable[string]            `json:"origin_tool_call_id"`
+	Purpose              *ThreadDetailPurpose                 `json:"purpose,omitempty"`
+	ScheduleOccurrenceId nullable.Nullable[string]            `json:"schedule_occurrence_id,omitempty"`
+	SessionId            string                               `json:"session_id"`
+	Subagent             nullable.Nullable[string]            `json:"subagent"`
+	UpdatedAt            time.Time                            `json:"updated_at"`
+	Version              int                                  `json:"version"`
+	WorkspaceId          string                               `json:"workspace_id"`
+}
+
+// ThreadDetailOrigin defines model for ThreadDetail.Origin.
+type ThreadDetailOrigin string
+
+// ThreadDetailPurpose defines model for ThreadDetail.Purpose.
+type ThreadDetailPurpose string
 
 // ThreadNavigation Bounded navigation metadata; positions count the complete Session before filtering.
 type ThreadNavigation struct {
@@ -92018,7 +92091,7 @@ type GetThreadResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ThreadView
+	JSON200 *ThreadDetail
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -92030,7 +92103,7 @@ type GetThreadResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetThreadResponse) GetJSON200() *ThreadView {
+func (r GetThreadResponse) GetJSON200() *ThreadDetail {
 	return r.JSON200
 }
 
@@ -126754,7 +126827,7 @@ func ParseGetThreadResponse(rsp *http.Response) (*GetThreadResponse, error) {
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ThreadView
+		var dest ThreadDetail
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

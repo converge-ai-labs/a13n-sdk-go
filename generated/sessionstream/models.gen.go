@@ -1280,6 +1280,7 @@ const (
 	EnvironmentTemplates PlatformGroup = "environment_templates"
 	Environments         PlatformGroup = "environments"
 	Execution            PlatformGroup = "execution"
+	ExecutionControl     PlatformGroup = "execution_control"
 	Models               PlatformGroup = "models"
 	Providers            PlatformGroup = "providers"
 	Schedules            PlatformGroup = "schedules"
@@ -1302,6 +1303,8 @@ func (e PlatformGroup) Valid() bool {
 	case Environments:
 		return true
 	case Execution:
+		return true
+	case ExecutionControl:
 		return true
 	case Models:
 		return true
