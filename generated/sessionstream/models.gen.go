@@ -258,6 +258,39 @@ func (e ClientOutputAlternativeKind) Valid() bool {
 	}
 }
 
+// Defines values for ClientOutputAlternativeMode.
+const (
+	ClientOutputAlternativeModeBlocking ClientOutputAlternativeMode = "blocking"
+)
+
+// Valid indicates whether the value is a known member of the ClientOutputAlternativeMode enum.
+func (e ClientOutputAlternativeMode) Valid() bool {
+	switch e {
+	case ClientOutputAlternativeModeBlocking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientToolDefinitionMode.
+const (
+	ClientToolDefinitionModeAsync    ClientToolDefinitionMode = "async"
+	ClientToolDefinitionModeBlocking ClientToolDefinitionMode = "blocking"
+)
+
+// Valid indicates whether the value is a known member of the ClientToolDefinitionMode enum.
+func (e ClientToolDefinitionMode) Valid() bool {
+	switch e {
+	case ClientToolDefinitionModeAsync:
+		return true
+	case ClientToolDefinitionModeBlocking:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ClientToolDefinitionPermission.
 const (
 	ClientToolDefinitionPermissionAllow   ClientToolDefinitionPermission = "allow"
@@ -2044,25 +2077,33 @@ type CitationSource struct {
 
 // ClientOutputAlternative defines model for ClientOutputAlternative.
 type ClientOutputAlternative struct {
-	Description nullable.Nullable[string]   `json:"description,omitempty"`
-	Kind        ClientOutputAlternativeKind `json:"kind"`
-	Name        string                      `json:"name"`
-	Resources   *map[string]interface{}     `json:"resources,omitempty"`
-	Schema      map[string]JsonValue        `json:"schema"`
+	Description nullable.Nullable[string]    `json:"description,omitempty"`
+	Kind        ClientOutputAlternativeKind  `json:"kind"`
+	Mode        *ClientOutputAlternativeMode `json:"mode,omitempty"`
+	Name        string                       `json:"name"`
+	Resources   *map[string]interface{}      `json:"resources,omitempty"`
+	Schema      map[string]JsonValue         `json:"schema"`
 }
 
 // ClientOutputAlternativeKind defines model for ClientOutputAlternative.Kind.
 type ClientOutputAlternativeKind string
+
+// ClientOutputAlternativeMode defines model for ClientOutputAlternative.Mode.
+type ClientOutputAlternativeMode string
 
 // ClientToolDefinition Portable model guidance for one externally executed client tool.
 type ClientToolDefinition struct {
 	Description          string                          `json:"description"`
 	Instruction          nullable.Nullable[string]       `json:"instruction,omitempty"`
 	Metadata             *map[string]JsonValue           `json:"metadata,omitempty"`
+	Mode                 *ClientToolDefinitionMode       `json:"mode,omitempty"`
 	Name                 string                          `json:"name"`
 	ParametersJsonSchema map[string]JsonValue            `json:"parameters_json_schema"`
 	Permission           *ClientToolDefinitionPermission `json:"permission,omitempty"`
 }
+
+// ClientToolDefinitionMode defines model for ClientToolDefinition.Mode.
+type ClientToolDefinitionMode string
 
 // ClientToolDefinitionPermission defines model for ClientToolDefinition.Permission.
 type ClientToolDefinitionPermission string

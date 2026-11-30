@@ -709,13 +709,46 @@ func (e ClientConnectionObservationState) Valid() bool {
 
 // Defines values for ClientOutputAlternativeKind.
 const (
-	ClientTool ClientOutputAlternativeKind = "client_tool"
+	ClientOutputAlternativeKindClientTool ClientOutputAlternativeKind = "client_tool"
 )
 
 // Valid indicates whether the value is a known member of the ClientOutputAlternativeKind enum.
 func (e ClientOutputAlternativeKind) Valid() bool {
 	switch e {
-	case ClientTool:
+	case ClientOutputAlternativeKindClientTool:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientOutputAlternativeMode.
+const (
+	ClientOutputAlternativeModeBlocking ClientOutputAlternativeMode = "blocking"
+)
+
+// Valid indicates whether the value is a known member of the ClientOutputAlternativeMode enum.
+func (e ClientOutputAlternativeMode) Valid() bool {
+	switch e {
+	case ClientOutputAlternativeModeBlocking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientToolDefinitionMode.
+const (
+	ClientToolDefinitionModeAsync    ClientToolDefinitionMode = "async"
+	ClientToolDefinitionModeBlocking ClientToolDefinitionMode = "blocking"
+)
+
+// Valid indicates whether the value is a known member of the ClientToolDefinitionMode enum.
+func (e ClientToolDefinitionMode) Valid() bool {
+	switch e {
+	case ClientToolDefinitionModeAsync:
+		return true
+	case ClientToolDefinitionModeBlocking:
 		return true
 	default:
 		return false
@@ -857,6 +890,7 @@ func (e ComputerCheckStatus) Valid() bool {
 // Defines values for ConfigSection.
 const (
 	ConfigSectionAll                          ConfigSection = "all"
+	ConfigSectionAsyncUserQuestions           ConfigSection = "async_user_questions"
 	ConfigSectionBuiltinSkills                ConfigSection = "builtin_skills"
 	ConfigSectionClientTools                  ConfigSection = "client_tools"
 	ConfigSectionConnectionTools              ConfigSection = "connection_tools"
@@ -887,6 +921,8 @@ const (
 func (e ConfigSection) Valid() bool {
 	switch e {
 	case ConfigSectionAll:
+		return true
+	case ConfigSectionAsyncUserQuestions:
 		return true
 	case ConfigSectionBuiltinSkills:
 		return true
@@ -2300,6 +2336,27 @@ func (e EventThreadTargetMode) Valid() bool {
 	}
 }
 
+// Defines values for ExecutionKind.
+const (
+	ExecutionKindExternal ExecutionKind = "external"
+	ExecutionKindMcpTask  ExecutionKind = "mcp_task"
+	ExecutionKindShell    ExecutionKind = "shell"
+)
+
+// Valid indicates whether the value is a known member of the ExecutionKind enum.
+func (e ExecutionKind) Valid() bool {
+	switch e {
+	case ExecutionKindExternal:
+		return true
+	case ExecutionKindMcpTask:
+		return true
+	case ExecutionKindShell:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExecutionObservationSource.
 const (
 	ExecutionObservationSourceLive        ExecutionObservationSource = "live"
@@ -2414,6 +2471,24 @@ func (e ExportProtocol) Valid() bool {
 	}
 }
 
+// Defines values for ExternalExecutionKind.
+const (
+	ExternalExecutionKindAskUserQuestion ExternalExecutionKind = "ask_user_question"
+	ExternalExecutionKindClientTool      ExternalExecutionKind = "client_tool"
+)
+
+// Valid indicates whether the value is a known member of the ExternalExecutionKind enum.
+func (e ExternalExecutionKind) Valid() bool {
+	switch e {
+	case ExternalExecutionKindAskUserQuestion:
+		return true
+	case ExternalExecutionKindClientTool:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FailedStatus.
 const (
 	FailedStatusFailed FailedStatus = "failed"
@@ -2423,6 +2498,21 @@ const (
 func (e FailedStatus) Valid() bool {
 	switch e {
 	case FailedStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FailedResponseStatus.
+const (
+	FailedResponseStatusFailed FailedResponseStatus = "failed"
+)
+
+// Valid indicates whether the value is a known member of the FailedResponseStatus enum.
+func (e FailedResponseStatus) Valid() bool {
+	switch e {
+	case FailedResponseStatusFailed:
 		return true
 	default:
 		return false
@@ -4727,6 +4817,21 @@ func (e SubagentsOutputMode) Valid() bool {
 	}
 }
 
+// Defines values for SuccessfulResponseStatus.
+const (
+	SuccessfulResponseStatusSucceeded SuccessfulResponseStatus = "succeeded"
+)
+
+// Valid indicates whether the value is a known member of the SuccessfulResponseStatus enum.
+func (e SuccessfulResponseStatus) Valid() bool {
+	switch e {
+	case SuccessfulResponseStatusSucceeded:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SystemPreset.
 const (
 	SystemPresetGeneral SystemPreset = "general"
@@ -5552,6 +5657,7 @@ func (e A13nServiceRunsEnvironmentsDesktopSchemasViewerMode) Valid() bool {
 // Defines values for CompareAgentRevisionsParamsSection.
 const (
 	CompareAgentRevisionsParamsSectionAll                          CompareAgentRevisionsParamsSection = "all"
+	CompareAgentRevisionsParamsSectionAsyncUserQuestions           CompareAgentRevisionsParamsSection = "async_user_questions"
 	CompareAgentRevisionsParamsSectionBuiltinSkills                CompareAgentRevisionsParamsSection = "builtin_skills"
 	CompareAgentRevisionsParamsSectionClientTools                  CompareAgentRevisionsParamsSection = "client_tools"
 	CompareAgentRevisionsParamsSectionConnectionTools              CompareAgentRevisionsParamsSection = "connection_tools"
@@ -5582,6 +5688,8 @@ const (
 func (e CompareAgentRevisionsParamsSection) Valid() bool {
 	switch e {
 	case CompareAgentRevisionsParamsSectionAll:
+		return true
+	case CompareAgentRevisionsParamsSectionAsyncUserQuestions:
 		return true
 	case CompareAgentRevisionsParamsSectionBuiltinSkills:
 		return true
@@ -5882,6 +5990,7 @@ func (e GetRunAgentParamsSection) Valid() bool {
 // Defines values for GetRunAgentParamsPart.
 const (
 	GetRunAgentParamsPartAll                          GetRunAgentParamsPart = "all"
+	GetRunAgentParamsPartAsyncUserQuestions           GetRunAgentParamsPart = "async_user_questions"
 	GetRunAgentParamsPartBuiltinSkills                GetRunAgentParamsPart = "builtin_skills"
 	GetRunAgentParamsPartClientTools                  GetRunAgentParamsPart = "client_tools"
 	GetRunAgentParamsPartConnectionTools              GetRunAgentParamsPart = "connection_tools"
@@ -5912,6 +6021,8 @@ const (
 func (e GetRunAgentParamsPart) Valid() bool {
 	switch e {
 	case GetRunAgentParamsPartAll:
+		return true
+	case GetRunAgentParamsPartAsyncUserQuestions:
 		return true
 	case GetRunAgentParamsPartBuiltinSkills:
 		return true
@@ -6458,6 +6569,8 @@ type Agent struct {
 
 // AgentConfigInput defines model for AgentConfig-Input.
 type AgentConfigInput struct {
+	AsyncUserQuestions *bool `json:"async_user_questions,omitempty"`
+
 	// BackgroundCompaction Host-selected overlap policy, separate from the common compaction trigger.
 	BackgroundCompaction         *BackgroundCompactionPolicy             `json:"background_compaction,omitempty"`
 	BuiltinSkills                *[]BuiltinSkillName                     `json:"builtin_skills,omitempty"`
@@ -6513,6 +6626,8 @@ type AgentConfigInput_ToolSearch struct {
 
 // AgentConfigOutput defines model for AgentConfig-Output.
 type AgentConfigOutput struct {
+	AsyncUserQuestions *bool `json:"async_user_questions,omitempty"`
+
 	// BackgroundCompaction Host-selected overlap policy, separate from the common compaction trigger.
 	BackgroundCompaction         *BackgroundCompactionPolicy             `json:"background_compaction,omitempty"`
 	BuiltinSkills                *[]BuiltinSkillName                     `json:"builtin_skills,omitempty"`
@@ -7429,25 +7544,33 @@ type ClientEnvironmentConfiguration struct {
 
 // ClientOutputAlternative defines model for ClientOutputAlternative.
 type ClientOutputAlternative struct {
-	Description nullable.Nullable[string]   `json:"description,omitempty"`
-	Kind        ClientOutputAlternativeKind `json:"kind"`
-	Name        string                      `json:"name"`
-	Resources   *map[string]interface{}     `json:"resources,omitempty"`
-	Schema      map[string]JsonValue        `json:"schema"`
+	Description nullable.Nullable[string]    `json:"description,omitempty"`
+	Kind        ClientOutputAlternativeKind  `json:"kind"`
+	Mode        *ClientOutputAlternativeMode `json:"mode,omitempty"`
+	Name        string                       `json:"name"`
+	Resources   *map[string]interface{}      `json:"resources,omitempty"`
+	Schema      map[string]JsonValue         `json:"schema"`
 }
 
 // ClientOutputAlternativeKind defines model for ClientOutputAlternative.Kind.
 type ClientOutputAlternativeKind string
+
+// ClientOutputAlternativeMode defines model for ClientOutputAlternative.Mode.
+type ClientOutputAlternativeMode string
 
 // ClientToolDefinition Portable model guidance for one externally executed client tool.
 type ClientToolDefinition struct {
 	Description          string                          `json:"description"`
 	Instruction          nullable.Nullable[string]       `json:"instruction,omitempty"`
 	Metadata             *map[string]JsonValue           `json:"metadata,omitempty"`
+	Mode                 *ClientToolDefinitionMode       `json:"mode,omitempty"`
 	Name                 string                          `json:"name"`
 	ParametersJsonSchema map[string]JsonValue            `json:"parameters_json_schema"`
 	Permission           *ClientToolDefinitionPermission `json:"permission,omitempty"`
 }
+
+// ClientToolDefinitionMode defines model for ClientToolDefinition.Mode.
+type ClientToolDefinitionMode string
 
 // ClientToolDefinitionPermission defines model for ClientToolDefinition.Permission.
 type ClientToolDefinitionPermission string
@@ -8592,9 +8715,12 @@ type Evidence struct {
 	TraceId string    `json:"trace_id"`
 }
 
+// ExecutionKind defines model for ExecutionKind.
+type ExecutionKind string
+
 // ExecutionObservation defines model for ExecutionObservation.
 type ExecutionObservation struct {
-	// Execution Run identity is the Service Run; attempt and worker identify the retained owner.
+	// Execution Attempt identifies the origin. Worker identifies the owner of a worker-backed execution.
 	Execution ExecutionView                   `json:"execution"`
 	Shell     nullable.Nullable[ShellPreview] `json:"shell,omitempty"`
 	Source    ExecutionObservationSource      `json:"source"`
@@ -8616,26 +8742,28 @@ type ExecutionPage struct {
 	NextCursor nullable.Nullable[string] `json:"next_cursor"`
 }
 
-// ExecutionView Run identity is the Service Run; attempt and worker identify the retained owner.
+// ExecutionView Attempt identifies the origin. Worker identifies the owner of a worker-backed execution.
 type ExecutionView struct {
-	AttemptId            string                       `json:"attempt_id"`
-	CancelRequested      *bool                        `json:"cancel_requested,omitempty"`
-	CancelRequestedAt    nullable.Nullable[time.Time] `json:"cancel_requested_at"`
-	CompletedAt          nullable.Nullable[time.Time] `json:"completed_at,omitempty"`
-	CreatedAt            *time.Time                   `json:"created_at,omitempty"`
-	DeliveryAcknowledged *bool                        `json:"delivery_acknowledged,omitempty"`
-	Error                nullable.Nullable[string]    `json:"error,omitempty"`
-	ExecutionId          string                       `json:"execution_id"`
-	ExpiresAt            nullable.Nullable[time.Time] `json:"expires_at"`
-	FirstDeliveredAt     nullable.Nullable[time.Time] `json:"first_delivered_at"`
-	ForegroundReleased   *bool                        `json:"foreground_released,omitempty"`
-	ResultAvailable      *bool                        `json:"result_available,omitempty"`
-	RunId                string                       `json:"run_id"`
-	Status               *ExecutionViewStatus         `json:"status,omitempty"`
-	ThreadId             string                       `json:"thread_id"`
-	ToolCallId           string                       `json:"tool_call_id"`
-	ToolName             string                       `json:"tool_name"`
-	WorkerId             string                       `json:"worker_id"`
+	AttemptId            string                                   `json:"attempt_id"`
+	CancelRequested      *bool                                    `json:"cancel_requested,omitempty"`
+	CancelRequestedAt    nullable.Nullable[time.Time]             `json:"cancel_requested_at"`
+	CompletedAt          nullable.Nullable[time.Time]             `json:"completed_at,omitempty"`
+	CreatedAt            *time.Time                               `json:"created_at,omitempty"`
+	DeliveryAcknowledged *bool                                    `json:"delivery_acknowledged,omitempty"`
+	Error                nullable.Nullable[string]                `json:"error,omitempty"`
+	ExecutionId          string                                   `json:"execution_id"`
+	ExpiresAt            nullable.Nullable[time.Time]             `json:"expires_at"`
+	External             nullable.Nullable[ExternalExecutionView] `json:"external,omitempty"`
+	ExternalKind         nullable.Nullable[ExternalExecutionKind] `json:"external_kind,omitempty"`
+	FirstDeliveredAt     nullable.Nullable[time.Time]             `json:"first_delivered_at"`
+	ForegroundReleased   *bool                                    `json:"foreground_released,omitempty"`
+	ResultAvailable      *bool                                    `json:"result_available,omitempty"`
+	RunId                string                                   `json:"run_id"`
+	Status               *ExecutionViewStatus                     `json:"status,omitempty"`
+	ThreadId             string                                   `json:"thread_id"`
+	ToolCallId           string                                   `json:"tool_call_id"`
+	ToolName             string                                   `json:"tool_name"`
+	WorkerId             nullable.Nullable[string]                `json:"worker_id,omitempty"`
 }
 
 // ExecutionViewStatus defines model for ExecutionView.Status.
@@ -8699,6 +8827,16 @@ type ExportHealth struct {
 	Queued        *int                         `json:"queued,omitempty"`
 }
 
+// ExternalExecutionKind defines model for ExternalExecutionKind.
+type ExternalExecutionKind string
+
+// ExternalExecutionView defines model for ExternalExecutionView.
+type ExternalExecutionView struct {
+	Arguments        map[string]JsonValue  `json:"arguments"`
+	AwaitingResponse bool                  `json:"awaiting_response"`
+	Kind             ExternalExecutionKind `json:"kind"`
+}
+
 // ExternalTargetCreate An envd daemon someone runs, registered by its endpoint and the token it accepts.
 type ExternalTargetCreate struct {
 	Endpoint            string                    `json:"endpoint"`
@@ -8716,6 +8854,15 @@ type Failed struct {
 
 // FailedStatus defines model for Failed.Status.
 type FailedStatus string
+
+// FailedResponse defines model for FailedResponse.
+type FailedResponse struct {
+	Error  string               `json:"error"`
+	Status FailedResponseStatus `json:"status"`
+}
+
+// FailedResponseStatus defines model for FailedResponse.Status.
+type FailedResponseStatus string
 
 // Failure defines model for Failure.
 type Failure struct {
@@ -12352,6 +12499,15 @@ type SubscriptionUpdate struct {
 	SigningSecret nullable.Nullable[string]             `json:"signing_secret,omitempty"`
 	Url           nullable.Nullable[string]             `json:"url,omitempty"`
 }
+
+// SuccessfulResponse defines model for SuccessfulResponse.
+type SuccessfulResponse struct {
+	Status SuccessfulResponseStatus `json:"status"`
+	Value  JsonValue                `json:"value"`
+}
+
+// SuccessfulResponseStatus defines model for SuccessfulResponse.Status.
+type SuccessfulResponseStatus string
 
 // SystemInfo defines model for SystemInfo.
 type SystemInfo struct {
@@ -16081,10 +16237,11 @@ type ThreadStreamParams struct {
 
 // ListToolExecutionsParams defines parameters for ListToolExecutions.
 type ListToolExecutionsParams struct {
-	RunId  *string `form:"run_id,omitempty" json:"run_id,omitempty"`
-	Active *bool   `form:"active,omitempty" json:"active,omitempty"`
-	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+	RunId  *string        `form:"run_id,omitempty" json:"run_id,omitempty"`
+	Active *bool          `form:"active,omitempty" json:"active,omitempty"`
+	Limit  *int           `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string        `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Kind   *ExecutionKind `form:"kind,omitempty" json:"kind,omitempty"`
 
 	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
 	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
@@ -16104,6 +16261,17 @@ type CancelToolExecutionParams struct {
 
 // ObserveToolExecutionParams defines parameters for ObserveToolExecution.
 type ObserveToolExecutionParams struct {
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// RespondToToolExecutionJSONBody defines parameters for RespondToToolExecution.
+type RespondToToolExecutionJSONBody struct {
+	union json.RawMessage
+}
+
+// RespondToToolExecutionParams defines parameters for RespondToToolExecution.
+type RespondToToolExecutionParams struct {
 	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
 	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
 }
@@ -17001,6 +17169,9 @@ type UpdateMemoryMountJSONRequestBody = MemoryMountUpdate
 
 // UpdateSessionBindingJSONRequestBody defines body for UpdateSessionBinding for application/json ContentType.
 type UpdateSessionBindingJSONRequestBody = SessionBindingUpdate
+
+// RespondToToolExecutionJSONRequestBody defines body for RespondToToolExecution for application/json ContentType.
+type RespondToToolExecutionJSONRequestBody RespondToToolExecutionJSONBody
 
 // CreateUploadMultipartRequestBody defines body for CreateUpload for multipart/form-data ContentType.
 type CreateUploadMultipartRequestBody = UploadCreate
@@ -22607,6 +22778,107 @@ func (t *GetInboxEntry200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsSuccessfulResponse returns the union data inside the RespondToToolExecutionJSONBody as a SuccessfulResponse
+func (t RespondToToolExecutionJSONBody) AsSuccessfulResponse() (SuccessfulResponse, error) {
+	var body SuccessfulResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSuccessfulResponse overwrites any union data inside the RespondToToolExecutionJSONBody as the provided SuccessfulResponse
+func (t *RespondToToolExecutionJSONBody) FromSuccessfulResponse(v SuccessfulResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"status":"succeeded"}`))
+	t.union = b
+	return err
+}
+
+// MergeSuccessfulResponse performs a merge with any union data inside the RespondToToolExecutionJSONBody, using the provided SuccessfulResponse
+func (t *RespondToToolExecutionJSONBody) MergeSuccessfulResponse(v SuccessfulResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"status":"succeeded"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFailedResponse returns the union data inside the RespondToToolExecutionJSONBody as a FailedResponse
+func (t RespondToToolExecutionJSONBody) AsFailedResponse() (FailedResponse, error) {
+	var body FailedResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFailedResponse overwrites any union data inside the RespondToToolExecutionJSONBody as the provided FailedResponse
+func (t *RespondToToolExecutionJSONBody) FromFailedResponse(v FailedResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"status":"failed"}`))
+	t.union = b
+	return err
+}
+
+// MergeFailedResponse performs a merge with any union data inside the RespondToToolExecutionJSONBody, using the provided FailedResponse
+func (t *RespondToToolExecutionJSONBody) MergeFailedResponse(v FailedResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"status":"failed"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RespondToToolExecutionJSONBody) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"status"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t RespondToToolExecutionJSONBody) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "failed":
+		return t.AsFailedResponse()
+	case "succeeded":
+		return t.AsSuccessfulResponse()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t RespondToToolExecutionJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RespondToToolExecutionJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsDefinitions returns the union data inside the DefineToolsets200JSONResponseBody as a Definitions
 func (t DefineToolsets200JSONResponseBody) AsDefinitions() (Definitions, error) {
 	var body Definitions
@@ -26129,6 +26401,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/threads/{thread_id}/tool-executions/{execution_id}/observation (the `ObserveToolExecution` operationId).
 	ObserveToolExecution(ctx context.Context, threadId string, executionId string, params *ObserveToolExecutionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RespondToToolExecutionWithBody Respond To Tool Execution
+	//
+	// Settle an external tool execution and queue its result for the conversation.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+	RespondToToolExecutionWithBody(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RespondToToolExecution Respond To Tool Execution
+	//
+	// Settle an external tool execution and queue its result for the conversation.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+	RespondToToolExecution(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetToolExecutionResult Get Tool Execution Result
 	//
@@ -34638,6 +34928,44 @@ func (c *Client) CancelToolExecution(ctx context.Context, threadId string, execu
 // Corresponds with GET /api/v1/threads/{thread_id}/tool-executions/{execution_id}/observation (the `ObserveToolExecution` operationId).
 func (c *Client) ObserveToolExecution(ctx context.Context, threadId string, executionId string, params *ObserveToolExecutionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewObserveToolExecutionRequest(c.Server, threadId, executionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RespondToToolExecutionWithBody Respond To Tool Execution
+//
+// Settle an external tool execution and queue its result for the conversation.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+func (c *Client) RespondToToolExecutionWithBody(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRespondToToolExecutionRequestWithBody(c.Server, threadId, executionId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RespondToToolExecution Respond To Tool Execution
+//
+// Settle an external tool execution and queue its result for the conversation.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+func (c *Client) RespondToToolExecution(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRespondToToolExecutionRequest(c.Server, threadId, executionId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -60112,6 +60440,18 @@ func NewListToolExecutionsRequest(server string, threadId string, params *ListTo
 
 		}
 
+		if params.Kind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "kind", *params.Kind, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -60290,6 +60630,75 @@ func NewObserveToolExecutionRequest(server string, threadId string, executionId 
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewRespondToToolExecutionRequest calls the generic RespondToToolExecution builder with application/json body
+func NewRespondToToolExecutionRequest(server string, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRespondToToolExecutionRequestWithBody(server, threadId, executionId, params, "application/json", bodyReader)
+}
+
+// NewRespondToToolExecutionRequestWithBody constructs an http.Request for the RespondToToolExecution method, with any body, and a specified content type
+func NewRespondToToolExecutionRequestWithBody(server string, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "thread_id", threadId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "execution_id", executionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/threads/%s/tool-executions/%s/respond", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -68778,6 +69187,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/threads/{thread_id}/tool-executions/{execution_id}/observation (the `ObserveToolExecution` operationId).
 	ObserveToolExecutionWithResponse(ctx context.Context, threadId string, executionId string, params *ObserveToolExecutionParams, reqEditors ...RequestEditorFn) (*ObserveToolExecutionResponse, error)
+
+	// RespondToToolExecutionWithBodyWithResponse Respond To Tool Execution
+	//
+	// Settle an external tool execution and queue its result for the conversation.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+	RespondToToolExecutionWithBodyWithResponse(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RespondToToolExecutionResponse, error)
+
+	// RespondToToolExecutionWithResponse Respond To Tool Execution
+	//
+	// Settle an external tool execution and queue its result for the conversation.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+	RespondToToolExecutionWithResponse(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*RespondToToolExecutionResponse, error)
 
 	// GetToolExecutionResultWithResponse Get Tool Execution Result
 	//
@@ -93927,6 +94354,75 @@ func (r ObserveToolExecutionResponse) ContentType() string {
 	return ""
 }
 
+// RespondToToolExecutionResponse400Headers the declared response headers of an HTTP 400 response for RespondToToolExecution
+type RespondToToolExecutionResponse400Headers struct {
+	XRequestId *string
+}
+
+// RespondToToolExecutionResponseDefaultHeaders the declared response headers of an HTTP default response for RespondToToolExecution
+type RespondToToolExecutionResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type RespondToToolExecutionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ExecutionView
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *RespondToToolExecutionResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *RespondToToolExecutionResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RespondToToolExecutionResponse) GetJSON200() *ExecutionView {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RespondToToolExecutionResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RespondToToolExecutionResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RespondToToolExecutionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RespondToToolExecutionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RespondToToolExecutionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RespondToToolExecutionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetToolExecutionResultResponse400Headers the declared response headers of an HTTP 400 response for GetToolExecutionResult
 type GetToolExecutionResultResponse400Headers struct {
 	XRequestId *string
@@ -104968,6 +105464,36 @@ func (c *ClientWithResponses) ObserveToolExecutionWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseObserveToolExecutionResponse(rsp)
+}
+
+// RespondToToolExecutionWithBodyWithResponse Respond To Tool Execution
+//
+// Settle an external tool execution and queue its result for the conversation.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+func (c *ClientWithResponses) RespondToToolExecutionWithBodyWithResponse(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RespondToToolExecutionResponse, error) {
+	rsp, err := c.RespondToToolExecutionWithBody(ctx, threadId, executionId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRespondToToolExecutionResponse(rsp)
+}
+
+// RespondToToolExecutionWithResponse Respond To Tool Execution
+//
+// Settle an external tool execution and queue its result for the conversation.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+func (c *ClientWithResponses) RespondToToolExecutionWithResponse(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*RespondToToolExecutionResponse, error) {
+	rsp, err := c.RespondToToolExecution(ctx, threadId, executionId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRespondToToolExecutionResponse(rsp)
 }
 
 // GetToolExecutionResultWithResponse Get Tool Execution Result
@@ -128493,6 +129019,69 @@ func ParseObserveToolExecutionResponse(rsp *http.Response) (*ObserveToolExecutio
 		response.Headers400 = &headers
 	case true:
 		var headers ObserveToolExecutionResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseRespondToToolExecutionResponse parses an HTTP response from a RespondToToolExecutionWithResponse call
+func ParseRespondToToolExecutionResponse(rsp *http.Response) (*RespondToToolExecutionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RespondToToolExecutionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ExecutionView
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers RespondToToolExecutionResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers RespondToToolExecutionResponseDefaultHeaders
 		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
