@@ -10814,28 +10814,29 @@ type ProviderTestStatus string
 
 // ProviderType defines model for ProviderType.
 type ProviderType struct {
-	Authentication         Authentication                                     `json:"authentication"`
-	BrowserRecipeSchema    nullable.Nullable[map[string]JsonValue]            `json:"browser_recipe_schema,omitempty"`
-	CatalogProviders       nullable.Nullable[[]string]                        `json:"catalog_providers,omitempty"`
-	ConfigurationSchema    map[string]JsonValue                               `json:"configuration_schema"`
-	CredentialSchema       nullable.Nullable[map[string]JsonValue]            `json:"credential_schema"`
-	DefaultModelApi        nullable.Nullable[string]                          `json:"default_model_api,omitempty"`
-	DisplayName            string                                             `json:"display_name"`
-	EnvironmentSchema      nullable.Nullable[map[string]JsonValue]            `json:"environment_schema,omitempty"`
-	ModelApiLabels         nullable.Nullable[map[string]string]               `json:"model_api_labels,omitempty"`
-	ModelApis              nullable.Nullable[[]string]                        `json:"model_apis,omitempty"`
-	OauthScheme            nullable.Nullable[string]                          `json:"oauth_scheme,omitempty"`
-	Operations             nullable.Nullable[[]WebOperation]                  `json:"operations,omitempty"`
-	RealtimeModelApis      nullable.Nullable[[]string]                        `json:"realtime_model_apis,omitempty"`
-	SettingsSchemas        nullable.Nullable[map[string]map[string]JsonValue] `json:"settings_schemas,omitempty"`
-	SetupLabel             nullable.Nullable[string]                          `json:"setup_label"`
-	SetupUrl               nullable.Nullable[string]                          `json:"setup_url"`
-	SupportsDestroy        nullable.Nullable[bool]                            `json:"supports_destroy,omitempty"`
-	SupportsModelDiscovery *bool                                              `json:"supports_model_discovery,omitempty"`
-	SupportsStop           nullable.Nullable[bool]                            `json:"supports_stop,omitempty"`
-	SupportsTest           bool                                               `json:"supports_test"`
-	SupportsViewer         nullable.Nullable[bool]                            `json:"supports_viewer,omitempty"`
-	Type                   string                                             `json:"type"`
+	Authentication           Authentication                                     `json:"authentication"`
+	BrowserRecipeSchema      nullable.Nullable[map[string]JsonValue]            `json:"browser_recipe_schema,omitempty"`
+	CatalogProviders         nullable.Nullable[[]string]                        `json:"catalog_providers,omitempty"`
+	ConfigurationSchema      map[string]JsonValue                               `json:"configuration_schema"`
+	CredentialSchema         nullable.Nullable[map[string]JsonValue]            `json:"credential_schema"`
+	DefaultModelApi          nullable.Nullable[string]                          `json:"default_model_api,omitempty"`
+	DisplayName              string                                             `json:"display_name"`
+	EnvironmentSchema        nullable.Nullable[map[string]JsonValue]            `json:"environment_schema,omitempty"`
+	ModelApiLabels           nullable.Nullable[map[string]string]               `json:"model_api_labels,omitempty"`
+	ModelApis                nullable.Nullable[[]string]                        `json:"model_apis,omitempty"`
+	OauthScheme              nullable.Nullable[string]                          `json:"oauth_scheme,omitempty"`
+	Operations               nullable.Nullable[[]WebOperation]                  `json:"operations,omitempty"`
+	RealtimeModelApis        nullable.Nullable[[]string]                        `json:"realtime_model_apis,omitempty"`
+	SettingsSchemas          nullable.Nullable[map[string]map[string]JsonValue] `json:"settings_schemas,omitempty"`
+	SetupLabel               nullable.Nullable[string]                          `json:"setup_label"`
+	SetupUrl                 nullable.Nullable[string]                          `json:"setup_url"`
+	SupportsDestroy          nullable.Nullable[bool]                            `json:"supports_destroy,omitempty"`
+	SupportsModelDiscovery   *bool                                              `json:"supports_model_discovery,omitempty"`
+	SupportsRestrictedScrape nullable.Nullable[bool]                            `json:"supports_restricted_scrape,omitempty"`
+	SupportsStop             nullable.Nullable[bool]                            `json:"supports_stop,omitempty"`
+	SupportsTest             bool                                               `json:"supports_test"`
+	SupportsViewer           nullable.Nullable[bool]                            `json:"supports_viewer,omitempty"`
+	Type                     string                                             `json:"type"`
 }
 
 // ProviderTypePage defines model for ProviderTypePage.
