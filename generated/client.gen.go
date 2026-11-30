@@ -6711,7 +6711,10 @@ type Analysis struct {
 
 // AnalysisCreate defines model for AnalysisCreate.
 type AnalysisCreate struct {
-	AgentId       nullable.Nullable[string]    `json:"agent_id,omitempty"`
+	AgentId nullable.Nullable[string] `json:"agent_id,omitempty"`
+
+	// Attribute Root-span key:value selectors matching the trace listing rules, combined with AND. With agent_id, searches the Agent's newest 100 ended Runs in the window.
+	Attribute     *[]string                    `json:"attribute,omitempty"`
 	Instructions  *string                      `json:"instructions,omitempty"`
 	MaxTraces     *int                         `json:"max_traces,omitempty"`
 	Presets       *[]Preset                    `json:"presets,omitempty"`
