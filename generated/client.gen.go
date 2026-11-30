@@ -16355,6 +16355,9 @@ type ListTracesParams struct {
 	ThreadId  *string `form:"thread_id,omitempty" json:"thread_id,omitempty"`
 	RunId     *string `form:"run_id,omitempty" json:"run_id,omitempty"`
 
+	// AgentId Match the owning Service Run's recorded Agent ID. Traces without Agent correlation are excluded; omit this filter to retain historical lookup behavior.
+	AgentId *string `form:"agent_id,omitempty" json:"agent_id,omitempty"`
+
 	// Attribute key:value, an exact root span attribute
 	Attribute     *[]string  `form:"attribute,omitempty" json:"attribute,omitempty"`
 	StartedAfter  *time.Time `form:"started_after,omitempty" json:"started_after,omitempty"`
@@ -16383,9 +16386,12 @@ type ListTraces200JSONResponseBody struct {
 // SearchTracesParams defines parameters for SearchTraces.
 type SearchTracesParams struct {
 	// SessionId Scope a comparison across Threads to this Session.
-	SessionId     *string                      `form:"session_id,omitempty" json:"session_id,omitempty"`
-	ThreadId      *string                      `form:"thread_id,omitempty" json:"thread_id,omitempty"`
-	RunId         *string                      `form:"run_id,omitempty" json:"run_id,omitempty"`
+	SessionId *string `form:"session_id,omitempty" json:"session_id,omitempty"`
+	ThreadId  *string `form:"thread_id,omitempty" json:"thread_id,omitempty"`
+	RunId     *string `form:"run_id,omitempty" json:"run_id,omitempty"`
+
+	// AgentId Match the owning Service Run's recorded Agent ID. Traces without Agent correlation are excluded; omit this filter to retain historical lookup behavior.
+	AgentId       *string                      `form:"agent_id,omitempty" json:"agent_id,omitempty"`
 	Attribute     *[]string                    `form:"attribute,omitempty" json:"attribute,omitempty"`
 	StartedAfter  time.Time                    `form:"started_after" json:"started_after"`
 	StartedBefore time.Time                    `form:"started_before" json:"started_before"`
@@ -61219,6 +61225,18 @@ func NewListTracesRequest(server string, params *ListTracesParams) (*http.Reques
 
 		}
 
+		if params.AgentId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_id", *params.AgentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Attribute != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "attribute", *params.Attribute, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
@@ -61411,6 +61429,18 @@ func NewSearchTracesRequest(server string, params *SearchTracesParams) (*http.Re
 		if params.RunId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "run_id", *params.RunId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AgentId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_id", *params.AgentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
