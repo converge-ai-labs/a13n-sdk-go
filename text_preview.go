@@ -2,81 +2,16 @@ package a13n
 
 import (
 	"encoding/json"
-	"errors"
-	"io"
-	"iter"
+	"fmt"
 )
 
-// PreviewInterruptedError marks an incomplete provisional preview. Result and
-// deliberate sequential Next remain usable; this is not a Run failure.
-type PreviewInterruptedError struct {
-	Reason string
-	Cause  error
-}
-
-func (e *PreviewInterruptedError) Unwrap() error { return e.Cause }
+// PreviewInterruptedError means the next preview cannot be appended safely.
+type PreviewInterruptedError struct{ Reason string }
 
 func (e *PreviewInterruptedError) Error() string {
-	return "text preview interrupted (" + e.Reason + "); use the authoritative Run output"
+	return fmt.Sprintf("a13n: text preview interrupted (%s); read the authoritative Run result", e.Reason)
 }
 
-// Text yields root assistant chunks, not a transcript. It owns the single reader
-// while iterating, including while yield is paused. Only one preview may begin.
-// Break does not drain or close: defer Close. Interrupted previews stay sticky.
-func (i *Interaction) Text() iter.Seq2[string, error] {
-	return func(yield func(string, error) bool) {
-		if i == nil {
-			yield("", errors.New("interaction is required"))
-			return
-		}
-		if !i.reading.TryLock() {
-			yield("", errors.New("Interaction supports one active reader"))
-			return
-		}
-		defer i.reading.Unlock()
-		if i.previewErr != nil {
-			yield("", i.previewErr)
-			return
-		}
-		if i.previewUsed {
-			yield("", errors.New("Interaction supports one text preview"))
-			return
-		}
-		i.previewUsed = true
-		if i.rawUsed {
-			i.previewErr = &PreviewInterruptedError{Reason: "raw_frames_already_consumed"}
-			yield("", i.previewErr)
-			return
-		}
-		preview := textPreview{active: make(map[string]bool)}
-		for {
-			frame, err := i.next()
-			if errors.Is(err, io.EOF) {
-				return
-			}
-			if err != nil {
-				if errors.Is(err, ErrProtocol) {
-					i.previewErr = &PreviewInterruptedError{Reason: "protocol", Cause: err}
-					err = i.previewErr
-				}
-				yield("", err)
-				return
-			}
-			chunk, emit, err := preview.project(frame)
-			if err != nil {
-				i.previewErr = err
-				yield("", err)
-				return
-			}
-			if emit && !yield(chunk, nil) {
-				return
-			}
-		}
-	}
-}
-
-// A small bounded set supports interleaved messages without a transcript buffer.
-// Eight simultaneous message starts are supported; exhaustion interrupts.
 type textPreview struct {
 	active            map[string]bool
 	attempt, sequence int
@@ -211,13 +146,6 @@ func (p *textPreview) project(frame ThreadFrame) (string, bool, error) {
 			return "", false, previewInterrupted("missing_start")
 		}
 		delete(p.active, id)
-	case "CUSTOM":
-		name, _ := rawString(event, "name")
-		// Framing hides original CUSTOM semantics, not standard text chunks.
-		// Conservatively interrupt unsupported root framing without inspecting data.
-		if name == "a13n.stream.fragment" {
-			return "", false, previewInterrupted("fragment")
-		}
 	}
 	return "", false, nil
 }

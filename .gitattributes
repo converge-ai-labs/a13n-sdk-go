@@ -1,2 +1,3 @@
-/generated/** linguist-generated=true
+/internal/wire/** linguist-generated=true
+/*.gen.go linguist-generated=true
 /contract/**/*.json linguist-generated=true

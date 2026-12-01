@@ -2,43 +2,65 @@ package a13n
 
 import (
 	"context"
-	"fmt"
+	"encoding/json"
+	"errors"
 	"iter"
+	"time"
 )
 
-// Pages makes one page request at a time, retaining each page's status and
-// headers. Fetch uses the generated low-level operation and ParseJSON; stopping
-// iteration stops further requests. An empty next cursor ends the sequence.
-func Pages[T any](ctx context.Context, first string, fetch func(context.Context, *string) (Result[T], error), next func(T) string) iter.Seq2[Result[T], error] {
-	return func(yield func(Result[T], error) bool) {
-		var cursor *string
-		if first != "" {
-			cursor = &first
-		}
-		seen := map[string]bool{}
-		if first != "" {
-			seen[first] = true
-		}
-		for {
+// Page is one cursor page. A non-nil NextCursor is authoritative even when
+// Items is empty. Other fields are populated only by endpoints that return them.
+type Page[T any] struct {
+	Items           []T             `json:"items"`
+	NextCursor      *string         `json:"next_cursor"`
+	PreviousCursor  *string         `json:"previous_cursor,omitempty"`
+	Total           *int            `json:"total,omitempty"`
+	TotalCount      *int            `json:"total_count,omitempty"`
+	Status          *string         `json:"status,omitempty"`
+	View            *ReadView       `json:"view,omitempty"`
+	OmittedSections []string        `json:"omitted_sections,omitempty"`
+	Unavailable     json.RawMessage `json:"unavailable,omitempty"`
+	Summary         json.RawMessage `json:"summary,omitempty"`
+	CollectedAt     *time.Time      `json:"collected_at,omitempty"`
+}
+
+// ErrRepeatedCursor prevents a server response from looping All indefinitely.
+var ErrRepeatedCursor = errors.New("a13n: server repeated a pagination cursor")
+
+func iteratePages[T any](ctx context.Context, first *string, fetch func(context.Context, *string) (*Page[T], error)) iter.Seq2[T, error] {
+	return func(yield func(T, error) bool) {
+		var zero T
+		seen := make(map[string]struct{})
+		for cursor := first; ; {
 			if err := ctx.Err(); err != nil {
-				yield(Result[T]{}, err)
+				yield(zero, err)
 				return
+			}
+			if cursor != nil {
+				if _, exists := seen[*cursor]; exists {
+					yield(zero, ErrRepeatedCursor)
+					return
+				}
+				seen[*cursor] = struct{}{}
 			}
 			page, err := fetch(ctx, cursor)
 			if err != nil {
-				yield(page, err)
+				yield(zero, err)
 				return
 			}
-			id := next(page.Value)
-			if !yield(page, nil) || id == "" {
+			if page == nil {
+				yield(zero, ErrProtocol)
 				return
 			}
-			if seen[id] {
-				yield(Result[T]{}, fmt.Errorf("%w: repeated pagination cursor", ErrProtocol))
+			for _, item := range page.Items {
+				if !yield(item, nil) {
+					return
+				}
+			}
+			if page.NextCursor == nil {
 				return
 			}
-			seen[id] = true
-			cursor = &id
+			cursor = page.NextCursor
 		}
 	}
 }

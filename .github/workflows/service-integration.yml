@@ -1,0 +1,71 @@
+name: Service Integration
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    name: Go SDK with Service 0.8.0
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v6
+        with:
+          repository: converge-ai-labs/agent-foundation
+          ref: e1ce9960b7df2c5349b3a26c7a66245f038197a4
+          path: _sdk_env
+          sparse-checkout: |
+            dev/sdk_env
+            dev/fixtures
+          persist-credentials: false
+      - name: Run installed-module acceptance
+        id: acceptance
+        working-directory: _sdk_env
+        run: |
+          set -o pipefail
+          python3 -m dev.sdk_env run --profile human --cwd "$GITHUB_WORKSPACE" -- \
+            python3 scripts/accept-installed.py --race 2>&1 | tee "$RUNNER_TEMP/sdk-env.log"
+      - name: Verify Compose project cleanup
+        if: ${{ always() && (steps.acceptance.outcome == 'success' || steps.acceptance.outcome == 'failure') }}
+        run: |
+          project=$(sed -nE 's/^sdk-env: project (a13n-sdk-[0-9a-f]{32})$/\1/p' "$RUNNER_TEMP/sdk-env.log")
+          if [[ ! $project =~ ^a13n-sdk-[0-9a-f]{32}$ ]]; then
+            echo '::error::Could not identify the SDK environment Compose project'
+            exit 1
+          fi
+
+          failed=0
+          for resource in container volume network; do
+            args=(--quiet --filter "label=com.docker.compose.project=$project")
+            if [[ $resource == container ]]; then
+              args+=(--all)
+            fi
+            if ! remaining=$(docker "$resource" ls "${args[@]}"); then
+              echo "::error::Could not inspect $resource resources for $project"
+              failed=1
+            elif [[ -n $remaining ]]; then
+              echo "::error::Leftover $resource resources for $project"
+              printf '%s\n' "$remaining"
+              failed=1
+            fi
+          done
+          exit "$failed"
