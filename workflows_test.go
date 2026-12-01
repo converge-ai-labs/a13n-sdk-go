@@ -39,7 +39,7 @@ func TestInboxBindsOnlyAfterConsumption(t *testing.T) {
 			entry := c.Threads.Handle("thr").Inbox.Handle("ent")
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			run, err := entry.Result(ctx)
+			run, err := entry.Wait(ctx)
 			if status != "consumed" {
 				var disposition *a13n.InboxEntryError
 				if run != nil || !errors.As(err, &disposition) || disposition.Entry.Status != a13n.EntryStatus(status) || disposition.Run == nil {
@@ -167,7 +167,7 @@ func TestUploadMultipartUsesDeterministicKeyAndAssetAsInput(t *testing.T) {
 				write(w, 503, `{}`)
 				return
 			}
-			write(w, 201, `{"upload_id":"upload"}`)
+			write(w, 200, `{"upload_id":"upload"}`)
 		case "/api/v1/assets":
 			if r.Header.Get("Idempotency-Key") != "" {
 				t.Error("unsupported asset key header")

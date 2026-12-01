@@ -79,6 +79,13 @@ def normalize_http(document: dict) -> None:
     name_skill_sync(schemas)
     schemas["JsonValue"]["x-go-type"] = "json.RawMessage"
     schemas["MessageHistory"]["items"]["x-go-type"] = "json.RawMessage"
+    # The request and readback use the same enum, named once to avoid competing inline names.
+    target = schemas["DeploymentUpgrade"]["properties"]["target"]
+    deployment = schemas["Deployment"]["properties"]["upgrade_target"]["anyOf"]
+    assert {k: v for k, v in target.items() if k != "title"} == deployment[0]
+    schemas["DeploymentUpgradeTarget"] = deployment[0]
+    deployment[0] = reference("DeploymentUpgradeTarget")
+    schemas["DeploymentUpgrade"]["properties"]["target"] = reference("DeploymentUpgradeTarget")
     for parameter in document["paths"]["/api/v1/traces/search"]["get"]["parameters"]:
         if parameter["name"] in {"min_duration_seconds", "max_duration_seconds", "min_cost_usd", "max_cost_usd"}:
             parameter["schema"] = {"type": "string"}
@@ -105,11 +112,21 @@ def bindings(document: dict, output: Path, config: str) -> None:
     run("gofmt", "-w", str(output))
 
 
-def generate_session(schema: dict, output: Path) -> None:
+def generate_session(schema: dict, http_schemas: dict, output: Path) -> None:
     schema = copy.deepcopy(schema)
     graph = schema["$defs"]
     graph["JsonValue"]["x-go-type"] = "json.RawMessage"
     graph["Delta"]["properties"]["event"]["x-go-type"] = "map[string]json.RawMessage"
+    # REST readback and stream snapshots/patches share one display item model.
+    for name in ("Item", "ContentRef", "ItemKind", "ItemState"):
+        schema_type = json.loads(json.dumps(graph[name]).replace("#/$defs/", "#/components/schemas/"))
+        if name == "Item":
+            schema_type["properties"]["ended_at"].pop("default", None)
+        assert schema_type == http_schemas[name], f"display schema differs from REST: {name}"
+        graph[name] = {
+            "x-go-type": f"wire.{name}",
+            "x-go-type-import": {"path": f"{MODULE}/internal/wire", "name": "wire"},
+        }
     name_skill_sync(graph)
     document = {
         "openapi": "3.1.0",
@@ -132,9 +149,6 @@ def install(output: Path, target: Path) -> None:
 def main() -> None:
     document = json.loads((ROOT / "contract/openapi.json").read_text())
     overlay = json.loads((ROOT / "contract/sdk-overlay.json").read_text())
-    source = json.loads((ROOT / "contract/source.json").read_text())
-    if source["commit"] != overlay["service_commit"]:
-        raise ValueError("SDK overlay and OpenAPI source must pin the same Service commit")
     operations = load_operations(document, overlay)
     normalize_http(document)
     with tempfile.TemporaryDirectory(prefix="sdk-codegen-", dir=ROOT) as temp:
@@ -153,7 +167,11 @@ def main() -> None:
             str(work / "resources.gen.go"),
             str(wire / "model_methods.gen.go"),
         )
-        generate_session(json.loads((ROOT / "contract/session-stream.schema.json").read_text()), wire / "sessionstream")
+        generate_session(
+            json.loads((ROOT / "contract/session-stream.schema.json").read_text()),
+            document["components"]["schemas"],
+            wire / "sessionstream",
+        )
         install(wire, ROOT / "internal/wire")
         for file in ("models.gen.go", "resources.gen.go"):
             shutil.copyfile(work / file, ROOT / file)

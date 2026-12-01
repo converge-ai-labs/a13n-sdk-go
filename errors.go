@@ -103,14 +103,17 @@ func (e *UnknownOutcomeError) Error() string {
 	return message + "; reconcile using a resource read before trying again"
 }
 
-// InboxEntryError reports a failed or withdrawn entry even if it was assigned
-// a Run. Run, when available, records assignment evidence only.
+// InboxEntryError reports a blocked, failed, or withdrawn entry. Run, when
+// available, records assignment evidence only.
 type InboxEntryError struct {
 	Entry *InboxEntry
 	Run   *Run
 }
 
 func (e *InboxEntryError) Error() string {
+	if blocked, _ := e.Entry.BlockedByRunID.Get(); blocked != "" {
+		return fmt.Sprintf("a13n: inbox entry %s is blocked by Run %s", e.Entry.ID, blocked)
+	}
 	return fmt.Sprintf("a13n: inbox entry %s is %s; it was not consumed", e.Entry.ID, e.Entry.Status)
 }
 

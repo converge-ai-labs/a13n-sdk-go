@@ -118,7 +118,7 @@ func main() {
 	check(failed.Status == "failed", "failed Run should be data")
 	fmt.Println("chat, structured output, ordinal items, Session stream, and failed run passed")
 	entry := must(agent.Submit(ctx, a13n.Text("say hello")))
-	recovered := must(client.Threads.Handle(entry.ThreadID()).Inbox.Handle(entry.ID()).Result(ctx))
+	recovered := must(client.Threads.Handle(entry.ThreadID()).Inbox.Handle(entry.ID()).Wait(ctx))
 	check(recovered.Status == "completed", "recovered entry did not complete")
 	review := client.Agents.Handle(required("A13N_CLIENT_TOOL_AGENT"))
 	reviewed := must(review.RunTools(ctx, a13n.Text("[tool]"), a13n.ToolLoopOptions{Tools: map[string]a13n.ToolHandler{
@@ -127,10 +127,12 @@ func main() {
 	toolText, ok := reviewed.Text()
 	check(ok && strings.HasPrefix(toolText, "Reviewed:"), "blocking tool loop did not complete")
 	fmt.Println("durable submit/recover and blocking tool loop passed")
+	verifyWaiting(ctx, client, review)
 	held := must(agent.Submit(ctx, a13n.Text("[hold]")))
 	for {
 		state := must(held.Get(ctx, nil))
 		if id, ok := state.AssignedRunID.Get(); ok && id != "" {
+			verifyInputPatch(ctx, client.Threads.Handle(held.ThreadID()), id)
 			handle := client.Runs.Handle(id)
 			must(handle.Cancel(ctx))
 			check(must(handle.Result(ctx)).Status == "cancelled", "held Run was not cancelled")
@@ -142,6 +144,7 @@ func main() {
 		case <-time.After(100 * time.Millisecond):
 		}
 	}
+	fmt.Println("input item patch, cancel, and inbox blocker passed")
 	if id := os.Getenv("A13N_ASYNC_TOOL_AGENT"); id != "" {
 		entry := must(client.Agents.Handle(id).Submit(ctx, a13n.Text("[async_tool]")))
 		tools := client.Threads.Handle(entry.ThreadID()).ToolExecutions
@@ -182,7 +185,7 @@ func main() {
 	}
 	verifyAssetUpload(ctx, client, agent)
 	verifyMemories(ctx, client)
-	fmt.Println("Go SDK Service 0.8.0 journeys passed")
+	fmt.Println("Go SDK Service 0.9.0 journeys passed")
 }
 
 type fixtureRun struct {
@@ -192,10 +195,52 @@ type fixtureRun struct {
 	prompt         string
 }
 
+func verifyWaiting(ctx context.Context, client *a13n.Client, agent a13n.AgentHandle) {
+	waiting := must(agent.Run(ctx, a13n.Text("[tool]")))
+	check(waiting.Status == "waiting", "blocking Run did not wait")
+	state := a13n.ItemStateWaiting
+	items := must(client.Runs.Handle(waiting.ID).Items.Get(ctx, &a13n.RunItemsParams{State: &state}))
+	check(len(items.Items) > 0, "waiting Run has no waiting display item")
+	for _, item := range items.Items {
+		check(string(item.State) == string(state), "waiting filter returned a different state")
+	}
+	entry := must(agent.Submit(ctx, a13n.Text("blocked"), a13n.WithThread(waiting.ThreadID)))
+	_, err := entry.Wait(ctx)
+	var blocked *a13n.InboxEntryError
+	check(errors.As(err, &blocked), "waiting Run did not block the queued entry")
+	id, _ := blocked.Entry.BlockedByRunID.Get()
+	check(id == waiting.ID && blocked.Entry.ID == entry.ID(), "wrong inbox blocker")
+}
+
+func verifyInputPatch(ctx context.Context, thread a13n.ThreadHandle, runID string) {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	stream := must(thread.Stream(ctx, nil))
+	defer stream.Close()
+	items := map[string]a13n.Item{}
+	for frame, err := range stream.Events() {
+		if err != nil {
+			panic(err)
+		}
+		if delta, ok := frame.(a13n.DeltaFrame); ok && delta.RunID == runID {
+			for _, item := range must(a13n.ApplyItemPatch(items, delta.Item)) {
+				items[item.ID] = item
+				var text string
+				if item.Kind == "text_message" && json.Unmarshal(item.Content["text"], &text) == nil && text == "[hold]" {
+					return
+				}
+			}
+		}
+	}
+	panic("thread did not deliver an input item patch")
+}
+
 func offlineService() *httptest.Server {
 	var mu sync.Mutex
 	runs := map[string]*fixtureRun{}
 	entries := map[string]string{}
+	blockedEntries := map[string]string{}
+	waitingRuns := map[string]string{}
 	count := 0
 	fixture := &writeFixture{}
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -227,19 +272,19 @@ func offlineService() *httptest.Server {
 		}
 		if r.Method == "POST" && p[2] == "threads" && (len(p) == 3 || len(p) == 5 && p[4] == "inbox") {
 			var body struct {
-				Payload struct {
+				Input struct {
 					Content []struct {
 						Text    string `json:"text"`
 						Type    string `json:"type"`
 						AssetID string `json:"asset_id"`
 					} `json:"content"`
-				} `json:"payload"`
+				} `json:"input"`
 			}
-			if json.NewDecoder(r.Body).Decode(&body) != nil || len(body.Payload.Content) == 0 {
+			if json.NewDecoder(r.Body).Decode(&body) != nil || len(body.Input.Content) == 0 {
 				write(400, map[string]any{"error": map[string]string{"code": "invalid_argument"}})
 				return
 			}
-			parts := body.Payload.Content
+			parts := body.Input.Content
 			prompt := parts[0].Text
 			if prompt == assetPrompt && (len(parts) != 2 || parts[1].Type != "asset" || parts[1].AssetID == "" || parts[1].AssetID != fixture.asset.ID) {
 				write(400, map[string]any{"error": map[string]string{"code": "invalid_argument"}})
@@ -261,13 +306,24 @@ func offlineService() *httptest.Server {
 			case "[tool]":
 				run.status, run.output, run.pending = "waiting", nil, map[string]any{"approvals": []any{}, "calls": []any{map[string]any{"tool_call_id": "call", "tool_name": "local_review", "arguments": map[string]any{}}}}
 			}
-			entries[entry], runs[id] = id, run
+			if blocked := waitingRuns[thread]; blocked != "" {
+				blockedEntries[entry] = blocked
+			} else {
+				entries[entry], runs[id] = id, run
+				if run.status == "waiting" {
+					waitingRuns[thread] = id
+				}
+			}
 			write(201, map[string]any{"thread": map[string]string{"id": thread}, "entry": map[string]string{"id": entry}, "run": nil})
 			return
 		}
 		if p[2] == "threads" && len(p) > 4 {
 			switch p[4] {
 			case "inbox":
+				if blocked := blockedEntries[p[5]]; blocked != "" {
+					write(200, map[string]string{"id": p[5], "thread_id": p[3], "status": "pending", "blocked_by_run_id": blocked})
+					return
+				}
 				id := entries[p[5]]
 				write(200, map[string]string{"id": p[5], "thread_id": p[3], "status": "consumed", "assigned_run_id": id})
 				return
@@ -281,6 +337,15 @@ func offlineService() *httptest.Server {
 			case "stream":
 				w.Header().Set("Content-Type", "text/event-stream")
 				w.WriteHeader(200)
+				for id, run := range runs {
+					if run.thread == p[3] && run.prompt == "[hold]" {
+						_, _ = fmt.Fprintf(w, `id: 1-1
+event: delta
+data: {"run_id":%q,"attempt":1,"sequence":1,"event":{"type":"CUSTOM"},"item":{"changes":[{"op":"create","item":{"id":"input","kind":"text_message","state":"completed","content":{"text":"[hold]"}}}]}}
+
+`, id)
+					}
+				}
 				return
 			}
 		}
@@ -302,12 +367,16 @@ func offlineService() *httptest.Server {
 				runs[successor] = resumed
 				write(201, view(successor, resumed))
 				return
-			case "interrupt":
+			case "cancel":
 				run.status = "cancelled"
 				write(200, view(id, run))
 				return
 			case "items":
-				write(200, map[string]any{"run": view(id, run), "items": []any{}, "complete": true})
+				items := []any{}
+				if run.status == "waiting" && r.URL.Query().Get("state") == "waiting" {
+					items = append(items, map[string]any{"id": "call", "ordinal": 1, "kind": "tool_call", "state": "waiting"})
+				}
+				write(200, map[string]any{"run": view(id, run), "items": items, "complete": true})
 				return
 			}
 		}

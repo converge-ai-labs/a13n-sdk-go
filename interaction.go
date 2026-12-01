@@ -59,15 +59,15 @@ func (a AgentHandle) Submit(ctx context.Context, input Input, opts ...RunOption)
 	}
 	switch {
 	case c.threadID != "":
-		return a.client.Threads.Handle(c.threadID).Inbox.Create(ctx, Message{AgentID: a.agent_id, AgentRevisionID: c.revision, Delivery: c.delivery, Options: c.options, Payload: payload}, c.request...)
+		return a.client.Threads.Handle(c.threadID).Inbox.Create(ctx, Message{AgentID: a.agent_id, AgentRevisionID: c.revision, Delivery: c.delivery, Options: c.options, Input: payload}, c.request...)
 	case c.forkID != "":
-		return a.client.Runs.Handle(c.forkID).Fork(ctx, Fork{AgentID: a.agent_id, AgentRevisionID: c.revision, Delivery: c.delivery, Options: c.options, Payload: payload}, c.request...)
+		return a.client.Runs.Handle(c.forkID).Fork(ctx, Fork{AgentID: a.agent_id, AgentRevisionID: c.revision, Delivery: c.delivery, Options: c.options, Input: payload}, c.request...)
 	default:
 		var body NewThread
 		if c.setup != nil {
 			body = *c.setup
 		}
-		body.AgentID, body.Payload = a.agent_id, payload
+		body.AgentID, body.Input = a.agent_id, payload
 		if c.delivery != nil {
 			body.Delivery = c.delivery
 		}
@@ -88,7 +88,7 @@ func (a AgentHandle) Run(ctx context.Context, input Input, opts ...RunOption) (*
 	if err != nil {
 		return nil, err
 	}
-	return entry.Result(ctx)
+	return entry.Wait(ctx)
 }
 
 func bindSubmission(ctx context.Context, c *Client, op operation, req *http.Request, err error, match string, opts []RequestOption) (*InboxEntryHandle, error) {
@@ -140,8 +140,9 @@ func (e InboxEntryHandle) ThreadID() string { return e.thread_id }
 func (e InboxEntryHandle) IdempotencyKey() string { return e.idempotencyKey }
 func (r RunHandle) ID() string                    { return r.run_id }
 
-// Result only binds to a Run when the entry is consumed.
-func (e InboxEntryHandle) Result(ctx context.Context) (*Run, error) {
+// Wait binds to a Run once the entry is consumed, then waits for its outcome.
+// A blocked entry returns InboxEntryError without waiting for the blocking Run.
+func (e InboxEntryHandle) Wait(ctx context.Context) (*Run, error) {
 	r, err := e.consumedRun(ctx)
 	if err != nil {
 		return nil, err
@@ -157,6 +158,9 @@ func (e InboxEntryHandle) consumedRun(ctx context.Context) (RunHandle, error) {
 		}
 		if entry == nil {
 			return RunHandle{}, ErrProtocol
+		}
+		if blocked, _ := entry.BlockedByRunID.Get(); blocked != "" {
+			return RunHandle{}, &InboxEntryError{Entry: entry}
 		}
 		id, _ := entry.AssignedRunID.Get()
 		switch entry.Status {
@@ -230,5 +234,5 @@ func (c *Chat) Run(ctx context.Context, input Input, opts ...RunOption) (*Run, e
 	if err != nil {
 		return nil, err
 	}
-	return entry.Result(ctx)
+	return entry.Wait(ctx)
 }

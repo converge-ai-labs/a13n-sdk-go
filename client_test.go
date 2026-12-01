@@ -312,7 +312,7 @@ func TestRetryAfterPreservesStatusWhenRetryCannotWait(t *testing.T) {
 			// to fail promptly if a regression makes the request wait.
 			timer := time.AfterFunc(2*time.Second, cancel)
 			defer timer.Stop()
-			_, err := c.Agents.List(ctx, nil)
+			_, err := c.Agents.Handle("agt").Submit(ctx, a13n.Text("next"), a13n.WithThread("thr"))
 			var status *a13n.APIStatusError
 			if !errors.Is(err, a13n.ErrRateLimited) || !errors.As(err, &status) || status.RequestID != "retry-after-test" || calls.Load() != 1 || ctx.Err() != nil {
 				t.Fatalf("expected the original HTTP response without waiting or retrying: %v, calls=%d, ctx=%v", err, calls.Load(), ctx.Err())

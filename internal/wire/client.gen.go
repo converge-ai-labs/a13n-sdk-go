@@ -1408,8 +1408,9 @@ func (e DeploymentCleanup) Valid() bool {
 
 // Defines values for DeploymentOperation.
 const (
-	DeploymentOperationDeploy DeploymentOperation = "deploy"
-	DeploymentOperationRetire DeploymentOperation = "retire"
+	DeploymentOperationDeploy  DeploymentOperation = "deploy"
+	DeploymentOperationRetire  DeploymentOperation = "retire"
+	DeploymentOperationUpgrade DeploymentOperation = "upgrade"
 )
 
 // Valid indicates whether the value is a known member of the DeploymentOperation enum.
@@ -1418,6 +1419,8 @@ func (e DeploymentOperation) Valid() bool {
 	case DeploymentOperationDeploy:
 		return true
 	case DeploymentOperationRetire:
+		return true
+	case DeploymentOperationUpgrade:
 		return true
 	default:
 		return false
@@ -1431,6 +1434,7 @@ const (
 	DeploymentStatusReady          DeploymentStatus = "ready"
 	DeploymentStatusRetired        DeploymentStatus = "retired"
 	DeploymentStatusRetiring       DeploymentStatus = "retiring"
+	DeploymentStatusUpgrading      DeploymentStatus = "upgrading"
 )
 
 // Valid indicates whether the value is a known member of the DeploymentStatus enum.
@@ -1445,6 +1449,29 @@ func (e DeploymentStatus) Valid() bool {
 	case DeploymentStatusRetired:
 		return true
 	case DeploymentStatusRetiring:
+		return true
+	case DeploymentStatusUpgrading:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeploymentUpgradeTarget.
+const (
+	DeploymentUpgradeTargetAll    DeploymentUpgradeTarget = "all"
+	DeploymentUpgradeTargetEnvd   DeploymentUpgradeTarget = "envd"
+	DeploymentUpgradeTargetWorker DeploymentUpgradeTarget = "worker"
+)
+
+// Valid indicates whether the value is a known member of the DeploymentUpgradeTarget enum.
+func (e DeploymentUpgradeTarget) Valid() bool {
+	switch e {
+	case DeploymentUpgradeTargetAll:
+		return true
+	case DeploymentUpgradeTargetEnvd:
+		return true
+	case DeploymentUpgradeTargetWorker:
 		return true
 	default:
 		return false
@@ -2690,6 +2717,7 @@ const (
 	ItemStateFailed      ItemState = "failed"
 	ItemStateInProgress  ItemState = "in_progress"
 	ItemStateInterrupted ItemState = "interrupted"
+	ItemStateWaiting     ItemState = "waiting"
 )
 
 // Valid indicates whether the value is a known member of the ItemState enum.
@@ -2702,6 +2730,8 @@ func (e ItemState) Valid() bool {
 	case ItemStateInProgress:
 		return true
 	case ItemStateInterrupted:
+		return true
+	case ItemStateWaiting:
 		return true
 	default:
 		return false
@@ -4406,6 +4436,21 @@ func (e SessionCredentialCredentialState) Valid() bool {
 	}
 }
 
+// Defines values for SessionSummaryView.
+const (
+	SessionSummaryViewCompact SessionSummaryView = "compact"
+)
+
+// Valid indicates whether the value is a known member of the SessionSummaryView enum.
+func (e SessionSummaryView) Valid() bool {
+	switch e {
+	case SessionSummaryViewCompact:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SessionViewPurpose.
 const (
 	SessionViewPurposeConversation       SessionViewPurpose = "conversation"
@@ -4883,6 +4928,21 @@ func (e ThreadReferenceOrigin) Valid() bool {
 	case ThreadReferenceOriginFork:
 		return true
 	case ThreadReferenceOriginNew:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ThreadSummaryView.
+const (
+	ThreadSummaryViewCompact ThreadSummaryView = "compact"
+)
+
+// Valid indicates whether the value is a known member of the ThreadSummaryView enum.
+func (e ThreadSummaryView) Valid() bool {
+	switch e {
+	case ThreadSummaryViewCompact:
 		return true
 	default:
 		return false
@@ -6194,8 +6254,8 @@ func (e ListInboxParamsKind) Valid() bool {
 // Defines values for GetInboxEntryParamsSection.
 const (
 	GetInboxEntryParamsSectionFailure GetInboxEntryParamsSection = "failure"
+	GetInboxEntryParamsSectionInput   GetInboxEntryParamsSection = "input"
 	GetInboxEntryParamsSectionOptions GetInboxEntryParamsSection = "options"
-	GetInboxEntryParamsSectionPayload GetInboxEntryParamsSection = "payload"
 )
 
 // Valid indicates whether the value is a known member of the GetInboxEntryParamsSection enum.
@@ -6203,9 +6263,9 @@ func (e GetInboxEntryParamsSection) Valid() bool {
 	switch e {
 	case GetInboxEntryParamsSectionFailure:
 		return true
-	case GetInboxEntryParamsSectionOptions:
+	case GetInboxEntryParamsSectionInput:
 		return true
-	case GetInboxEntryParamsSectionPayload:
+	case GetInboxEntryParamsSectionOptions:
 		return true
 	default:
 		return false
@@ -8038,19 +8098,33 @@ type DenyAction string
 
 // Deployment defines model for Deployment.
 type Deployment struct {
-	AccountID   string                       `json:"account_id"`
-	Cleanup     map[string]DeploymentCleanup `json:"cleanup"`
-	Endpoint    opt.Opt[string]              `json:"endpoint"`
-	Error       opt.Opt[string]              `json:"error"`
-	ID          string                       `json:"id"`
-	Name        string                       `json:"name"`
-	Operation   DeploymentOperation          `json:"operation"`
-	ProviderID  opt.Opt[string]              `json:"provider_id"`
-	SourceImage string                       `json:"source_image"`
-	Stage       string                       `json:"stage"`
-	Status      DeploymentStatus             `json:"status"`
-	Version     int                          `json:"version"`
-	WorkerName  string                       `json:"worker_name"`
+	AccountID             string                           `json:"account_id"`
+	Attempts              int                              `json:"attempts"`
+	CancelRequested       bool                             `json:"cancel_requested"`
+	Cleanup               map[string]DeploymentCleanup     `json:"cleanup"`
+	CreatedAt             time.Time                        `json:"created_at"`
+	DueAt                 time.Time                        `json:"due_at"`
+	Endpoint              opt.Opt[string]                  `json:"endpoint"`
+	EnvdUpdateAvailable   bool                             `json:"envd_update_available"`
+	EnvdVersion           opt.Opt[string]                  `json:"envd_version"`
+	Error                 opt.Opt[string]                  `json:"error"`
+	GatewayRevision       int                              `json:"gateway_revision"`
+	ID                    string                           `json:"id"`
+	InFlight              bool                             `json:"in_flight"`
+	MaxAttempts           int                              `json:"max_attempts"`
+	Name                  string                           `json:"name"`
+	Operation             DeploymentOperation              `json:"operation"`
+	ProviderID            opt.Opt[string]                  `json:"provider_id"`
+	SourceImage           string                           `json:"source_image"`
+	Stage                 string                           `json:"stage"`
+	Status                DeploymentStatus                 `json:"status"`
+	TargetEnvdVersion     opt.Opt[string]                  `json:"target_envd_version"`
+	TargetGatewayRevision int                              `json:"target_gateway_revision"`
+	UpdatedAt             time.Time                        `json:"updated_at"`
+	UpgradeTarget         opt.Opt[DeploymentUpgradeTarget] `json:"upgrade_target"`
+	Version               int                              `json:"version"`
+	WorkerName            string                           `json:"worker_name"`
+	WorkerUpdateAvailable bool                             `json:"worker_update_available"`
 }
 
 // DeploymentCleanup defines model for Deployment.Cleanup.
@@ -8088,6 +8162,15 @@ type DeploymentPreset struct {
 type DeploymentRetry struct {
 	APIToken opt.Opt[string] `json:"api_token,omitzero"`
 }
+
+// DeploymentUpgrade defines model for DeploymentUpgrade.
+type DeploymentUpgrade struct {
+	APIToken opt.Opt[string]         `json:"api_token,omitzero"`
+	Target   DeploymentUpgradeTarget `json:"target"`
+}
+
+// DeploymentUpgradeTarget defines model for DeploymentUpgradeTarget.
+type DeploymentUpgradeTarget string
 
 // Description defines model for Description.
 type Description = string
@@ -8266,16 +8349,17 @@ type EntrySummary struct {
 	AgentRevisionID opt.Opt[string]         `json:"agent_revision_id"`
 	AppID           opt.Opt[string]         `json:"app_id,omitzero"`
 	AssignedRunID   opt.Opt[string]         `json:"assigned_run_id"`
+	BlockedByRunID  opt.Opt[string]         `json:"blocked_by_run_id,omitzero"`
 	ChildRunID      opt.Opt[string]         `json:"child_run_id"`
 	CreatedAt       time.Time               `json:"created_at"`
 	Delivery        EntrySummaryDelivery    `json:"delivery"`
 	Failure         opt.Opt[FailureSummary] `json:"failure"`
 	FinishedAt      opt.Opt[time.Time]      `json:"finished_at"`
 	ID              string                  `json:"id"`
+	Input           Preview                 `json:"input"`
 	Kind            EntrySummaryKind        `json:"kind"`
 	OmittedSections *[]string               `json:"omitted_sections,omitempty"`
 	OriginRunID     opt.Opt[string]         `json:"origin_run_id"`
-	Payload         Preview                 `json:"payload"`
 	Position        int                     `json:"position"`
 	PrincipalID     string                  `json:"principal_id"`
 	Status          EntryStatus             `json:"status"`
@@ -8303,33 +8387,34 @@ type EntrySummaryPage struct {
 type EntryUpdate struct {
 	AgentRevisionID opt.Opt[string]         `json:"agent_revision_id,omitzero"`
 	Delivery        opt.Opt[Delivery]       `json:"delivery,omitzero"`
+	Input           opt.Opt[MessagePayload] `json:"input,omitzero"`
 	Options         opt.Opt[RunOptions]     `json:"options,omitzero"`
-	Payload         opt.Opt[MessagePayload] `json:"payload,omitzero"`
 }
 
 // EntryView defines model for EntryView.
 type EntryView struct {
-	AgentID                   opt.Opt[string]    `json:"agent_id"`
-	AgentRevisionID           opt.Opt[string]    `json:"agent_revision_id"`
-	AppID                     opt.Opt[string]    `json:"app_id,omitzero"`
-	AssignedRunID             opt.Opt[string]    `json:"assigned_run_id"`
-	ChildRunID                opt.Opt[string]    `json:"child_run_id"`
-	CreatedAt                 time.Time          `json:"created_at"`
-	Delivery                  Delivery           `json:"delivery"`
-	Failure                   opt.Opt[Failure]   `json:"failure"`
-	FinishedAt                opt.Opt[time.Time] `json:"finished_at"`
-	ID                        string             `json:"id"`
-	IncorporatedCheckpointSeq opt.Opt[int]       `json:"incorporated_checkpoint_seq"`
-	Kind                      EntryViewKind      `json:"kind"`
+	AgentID                   opt.Opt[string]      `json:"agent_id"`
+	AgentRevisionID           opt.Opt[string]      `json:"agent_revision_id"`
+	AppID                     opt.Opt[string]      `json:"app_id,omitzero"`
+	AssignedRunID             opt.Opt[string]      `json:"assigned_run_id"`
+	BlockedByRunID            opt.Opt[string]      `json:"blocked_by_run_id,omitzero"`
+	ChildRunID                opt.Opt[string]      `json:"child_run_id"`
+	CreatedAt                 time.Time            `json:"created_at"`
+	Delivery                  Delivery             `json:"delivery"`
+	Failure                   opt.Opt[Failure]     `json:"failure"`
+	FinishedAt                opt.Opt[time.Time]   `json:"finished_at"`
+	ID                        string               `json:"id"`
+	IncorporatedCheckpointSeq opt.Opt[int]         `json:"incorporated_checkpoint_seq"`
+	Input                     map[string]JSONValue `json:"input"`
+	Kind                      EntryViewKind        `json:"kind"`
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
-	Options     RunOptions           `json:"options"`
-	OriginRunID opt.Opt[string]      `json:"origin_run_id"`
-	Payload     map[string]JSONValue `json:"payload"`
-	Position    int                  `json:"position"`
-	PrincipalID string               `json:"principal_id"`
-	Status      EntryStatus          `json:"status"`
-	ThreadID    string               `json:"thread_id"`
+	Options     RunOptions      `json:"options"`
+	OriginRunID opt.Opt[string] `json:"origin_run_id"`
+	Position    int             `json:"position"`
+	PrincipalID string          `json:"principal_id"`
+	Status      EntryStatus     `json:"status"`
+	ThreadID    string          `json:"thread_id"`
 }
 
 // EntryViewKind defines model for EntryView.Kind.
@@ -8415,12 +8500,14 @@ type EnvironmentState struct {
 	StateVersion string    `json:"state_version"`
 }
 
-// EnvironmentUpdate Fields left out stay unchanged. Only an external target has an endpoint and token; a new endpoint comes with
-// its token, so a stored token never reaches an endpoint it was not entered for.
+// EnvironmentUpdate Omitted fields stay unchanged. Null idle_policy restores template inheritance. A new external endpoint
+// requires its token.
 type EnvironmentUpdate struct {
-	Endpoint opt.Opt[string] `json:"endpoint,omitzero"`
-	Name     opt.Opt[string] `json:"name,omitzero"`
-	Token    opt.Opt[string] `json:"token,omitzero"`
+	Endpoint    opt.Opt[string]      `json:"endpoint,omitzero"`
+	IdlePolicy  opt.Opt[IdlePolicy]  `json:"idle_policy,omitzero"`
+	Name        opt.Opt[string]      `json:"name,omitzero"`
+	Reclamation opt.Opt[Reclamation] `json:"reclamation,omitzero"`
+	Token       opt.Opt[string]      `json:"token,omitzero"`
 }
 
 // EnvironmentVariables Default variables for Agent commands. Ordinary readable configuration, not secret storage. Command variables override these defaults.
@@ -8438,6 +8525,7 @@ type EnvironmentView struct {
 	Endpoint            opt.Opt[string]                      `json:"endpoint"`
 	Failure             opt.Opt[EnvironmentFailure]          `json:"failure"`
 	ID                  string                               `json:"id"`
+	IdlePolicy          opt.Opt[IdlePolicy]                  `json:"idle_policy,omitzero"`
 	Kind                EnvironmentViewKind                  `json:"kind"`
 	LastUsedAt          opt.Opt[time.Time]                   `json:"last_used_at"`
 	MetricsApplication  opt.Opt[MetricsApplication]          `json:"metrics_application,omitzero"`
@@ -8792,12 +8880,12 @@ type Fork struct {
 	Delivery          *Delivery       `json:"delivery,omitempty"`
 	Environments      *InitialMounts  `json:"environments,omitempty"`
 	FreshEnvironments *bool           `json:"fresh_environments,omitempty"`
+	Input             MessagePayload  `json:"input"`
 	Kind              *ForkKind       `json:"kind,omitempty"`
 	Memories          *[]MemoryMount  `json:"memories,omitempty"`
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
-	Options *RunOptions    `json:"options,omitempty"`
-	Payload MessagePayload `json:"payload"`
+	Options *RunOptions `json:"options,omitempty"`
 }
 
 // ForkKind defines model for Fork.Kind.
@@ -8978,6 +9066,12 @@ type IceServer_Urls struct {
 	union json.RawMessage
 }
 
+// IdlePolicy Idle stop and deletion thresholds in seconds. Null disables the corresponding timer.
+type IdlePolicy struct {
+	DeleteAfterSeconds opt.Opt[int] `json:"delete_after_seconds,omitzero"`
+	StopAfterSeconds   opt.Opt[int] `json:"stop_after_seconds,omitzero"`
+}
+
 // ImageInputPolicy Preparation limits for one model's image input, not native ModelSettings.
 type ImageInputPolicy struct {
 	// ImageRetentionRatio Fraction of max_images retained at the first overflow; one evicts only the excess images.
@@ -9009,6 +9103,17 @@ type InitialMounts = []MountCreate
 type InitialRun struct {
 	ID     string    `json:"id"`
 	Status RunStatus `json:"status"`
+}
+
+// InlineEnvironmentCreate A workspace-managed instance configured directly against a provider.
+type InlineEnvironmentCreate struct {
+	IdlePolicy          opt.Opt[IdlePolicy]     `json:"idle_policy,omitzero"`
+	MetricsDataSourceID opt.Opt[string]         `json:"metrics_data_source_id,omitzero"`
+	MetricsLabels       *map[string]interface{} `json:"metrics_labels,omitempty"`
+	Name                string                  `json:"name"`
+	ProviderID          string                  `json:"provider_id"`
+	Recipe              *map[string]JSONValue   `json:"recipe,omitempty"`
+	Reclamation         opt.Opt[Reclamation]    `json:"reclamation,omitzero"`
 }
 
 // InstanceDiagnostics defines model for InstanceDiagnostics.
@@ -9211,6 +9316,16 @@ type ListInboxItem struct {
 // ListMCPInputsResult defines model for ListMCPInputsResult.
 type ListMCPInputsResult = []MCPElicitation
 
+// ListSessionsItem defines model for ListSessionsItem.
+type ListSessionsItem struct {
+	union json.RawMessage
+}
+
+// ListThreadsItem defines model for ListThreadsItem.
+type ListThreadsItem struct {
+	union json.RawMessage
+}
+
 // ListTraceSpansItem defines model for ListTraceSpansItem.
 type ListTraceSpansItem struct {
 	union json.RawMessage
@@ -9293,6 +9408,7 @@ type Logs struct {
 
 // ManagedEnvironmentCreate A workspace-managed sandbox reserved from a template, for threads to mount; maintenance creates it.
 type ManagedEnvironmentCreate struct {
+	IdlePolicy          opt.Opt[IdlePolicy]     `json:"idle_policy,omitzero"`
 	MetricsDataSourceID opt.Opt[string]         `json:"metrics_data_source_id,omitzero"`
 	MetricsLabels       *map[string]interface{} `json:"metrics_labels,omitempty"`
 	Name                opt.Opt[string]         `json:"name,omitzero"`
@@ -9765,11 +9881,11 @@ type Message struct {
 	AgentID         string          `json:"agent_id"`
 	AgentRevisionID opt.Opt[string] `json:"agent_revision_id,omitzero"`
 	Delivery        *Delivery       `json:"delivery,omitempty"`
+	Input           MessagePayload  `json:"input"`
 	Kind            *MessageKind    `json:"kind,omitempty"`
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
-	Options *RunOptions    `json:"options,omitempty"`
-	Payload MessagePayload `json:"payload"`
+	Options *RunOptions `json:"options,omitempty"`
 }
 
 // MessageKind defines model for Message.Kind.
@@ -10090,6 +10206,7 @@ type NewThread struct {
 	Delivery        *Delivery                  `json:"delivery,omitempty"`
 	Environments    *InitialMounts             `json:"environments,omitempty"`
 	Execution       opt.Opt[ExecutionOverride] `json:"execution,omitzero"`
+	Input           MessagePayload             `json:"input"`
 	Kind            *NewThreadKind             `json:"kind,omitempty"`
 	MCPHeaders      *MCPHeaders                `json:"mcp_headers,omitempty"`
 	Memories        *[]MemoryMount             `json:"memories,omitempty"`
@@ -10099,7 +10216,6 @@ type NewThread struct {
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
 	Options   *RunOptions            `json:"options,omitempty"`
-	Payload   MessagePayload         `json:"payload"`
 	Session   opt.Opt[SessionCreate] `json:"session,omitzero"`
 	SessionID opt.Opt[string]        `json:"session_id,omitzero"`
 }
@@ -11739,6 +11855,25 @@ type SessionProfile struct {
 	User      Profile `json:"user"`
 }
 
+// SessionSummary defines model for SessionSummary.
+type SessionSummary struct {
+	CreatedAt   time.Time           `json:"created_at"`
+	ID          string              `json:"id"`
+	Title       opt.Opt[string]     `json:"title"`
+	UpdatedAt   time.Time           `json:"updated_at"`
+	View        *SessionSummaryView `json:"view,omitempty"`
+	WorkspaceID string              `json:"workspace_id"`
+}
+
+// SessionSummaryView defines model for SessionSummary.View.
+type SessionSummaryView string
+
+// SessionSummaryPage defines model for SessionSummaryPage.
+type SessionSummaryPage struct {
+	Items      []SessionSummary `json:"items"`
+	NextCursor opt.Opt[string]  `json:"next_cursor"`
+}
+
 // SessionUpdate defines model for SessionUpdate.
 type SessionUpdate struct {
 	AutoRecreateLostEnvironment *bool                          `json:"auto_recreate_lost_environment,omitempty"`
@@ -12324,7 +12459,7 @@ type TemplatePage struct {
 // TemplateUpdate Fields left out stay unchanged; `description: null` clears it.
 //
 // A new provider or recipe needs `write` on the provider and applies to environments created afterwards;
-// existing ones keep what they were built with, and the idle policy applies to all of them. `enabled: false`
+// existing ones keep their accepted recipe. Idle timers apply live to instances that inherit them. `enabled: false`
 // refuses new environments, including reserved ones never created; created ones keep working.
 type TemplateUpdate struct {
 	Config      opt.Opt[TemplateConfig]    `json:"config,omitzero"`
@@ -12474,6 +12609,24 @@ type ThreadRunPage struct {
 	NextCursor     opt.Opt[string] `json:"next_cursor"`
 	PreviousCursor opt.Opt[string] `json:"previous_cursor"`
 	Total          int             `json:"total"`
+}
+
+// ThreadSummary defines model for ThreadSummary.
+type ThreadSummary struct {
+	CreatedAt   time.Time          `json:"created_at"`
+	ID          string             `json:"id"`
+	SessionID   string             `json:"session_id"`
+	View        *ThreadSummaryView `json:"view,omitempty"`
+	WorkspaceID string             `json:"workspace_id"`
+}
+
+// ThreadSummaryView defines model for ThreadSummary.View.
+type ThreadSummaryView string
+
+// ThreadSummaryPage defines model for ThreadSummaryPage.
+type ThreadSummaryPage struct {
+	Items      []ThreadSummary `json:"items"`
+	NextCursor opt.Opt[string] `json:"next_cursor"`
 }
 
 // ThreadUpdate defines model for ThreadUpdate.
@@ -13032,6 +13185,9 @@ type A13NServiceRunsEnvironmentsDesktopSchemasViewerMode string
 
 // Error How every failure answers, whatever its status.
 type Error = ErrorEnvelope
+
+// RateLimited How every failure answers, whatever its status.
+type RateLimited = ErrorEnvelope
 
 // ListAgentsParams defines parameters for ListAgents.
 type ListAgentsParams struct {
@@ -13747,6 +13903,14 @@ type GetScheduleOccurrenceParamsInclude string
 
 // ListSessionsParams defines parameters for ListSessions.
 type ListSessionsParams struct {
+	View *ReadView `form:"view,omitempty" json:"view,omitempty"`
+
+	// Title Literal title substring
+	Title *string `form:"title,omitempty" json:"title,omitempty"`
+
+	// EventTarget Only Sessions eligible for new-thread connector events
+	EventTarget *bool `form:"event_target,omitempty" json:"event_target,omitempty"`
+
 	// TextQuery All search terms must match one run's retained user/assistant text
 	TextQuery *string `form:"text_query,omitempty" json:"text_query,omitempty"`
 
@@ -13771,6 +13935,11 @@ type ListSessionsParamsSort string
 
 // ListSessionsParamsDirection defines parameters for ListSessions.
 type ListSessionsParamsDirection string
+
+// ListSessions200JSONResponseBody defines parameters for ListSessions.
+type ListSessions200JSONResponseBody struct {
+	union json.RawMessage
+}
 
 // GetMessageAuthorsParams defines parameters for GetMessageAuthors.
 type GetMessageAuthorsParams struct {
@@ -13821,6 +13990,12 @@ type ListDeliveriesParams struct {
 
 // ListThreadsParams defines parameters for ListThreads.
 type ListThreadsParams struct {
+	// View Use compact for discovery; detailed preserves the original response.
+	View *ReadView `form:"view,omitempty" json:"view,omitempty"`
+
+	// Q Exact Thread ID, or an ID prefix within session_id
+	Q            *string                    `form:"q,omitempty" json:"q,omitempty"`
+	EventTarget  *bool                      `form:"event_target,omitempty" json:"event_target,omitempty"`
 	SessionID    *string                    `form:"session_id,omitempty" json:"session_id,omitempty"`
 	OccurrenceID *string                    `form:"occurrence_id,omitempty" json:"occurrence_id,omitempty"`
 	Origin       *[]ListThreadsParamsOrigin `form:"origin,omitempty" json:"origin,omitempty"`
@@ -13833,6 +14008,11 @@ type ListThreadsParams struct {
 
 // ListThreadsParamsOrigin defines parameters for ListThreads.
 type ListThreadsParamsOrigin string
+
+// ListThreads200JSONResponseBody defines parameters for ListThreads.
+type ListThreads200JSONResponseBody struct {
+	union json.RawMessage
+}
 
 // ListInboxParams defines parameters for ListInbox.
 type ListInboxParams struct {
@@ -14319,6 +14499,9 @@ type CreateCloudflareDeploymentJSONRequestBody = DeploymentCreate
 
 // RetryCloudflareDeploymentJSONRequestBody defines body for RetryCloudflareDeployment for application/json ContentType.
 type RetryCloudflareDeploymentJSONRequestBody = DeploymentRetry
+
+// UpgradeCloudflareDeploymentJSONRequestBody defines body for UpgradeCloudflareDeployment for application/json ContentType.
+type UpgradeCloudflareDeploymentJSONRequestBody = DeploymentUpgrade
 
 // CreateConnectionJSONRequestBody defines body for CreateConnection for application/json ContentType.
 type CreateConnectionJSONRequestBody = ConnectionCreate
@@ -15441,6 +15624,32 @@ func (t *CreateEnvironmentBody) FromManagedEnvironmentCreate(v ManagedEnvironmen
 
 // MergeManagedEnvironmentCreate performs a merge with any union data inside the CreateEnvironmentBody, using the provided ManagedEnvironmentCreate
 func (t *CreateEnvironmentBody) MergeManagedEnvironmentCreate(v ManagedEnvironmentCreate) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsInlineEnvironmentCreate returns the union data inside the CreateEnvironmentBody as a InlineEnvironmentCreate
+func (t CreateEnvironmentBody) AsInlineEnvironmentCreate() (InlineEnvironmentCreate, error) {
+	var body InlineEnvironmentCreate
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromInlineEnvironmentCreate overwrites any union data inside the CreateEnvironmentBody as the provided InlineEnvironmentCreate
+func (t *CreateEnvironmentBody) FromInlineEnvironmentCreate(v InlineEnvironmentCreate) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeInlineEnvironmentCreate performs a merge with any union data inside the CreateEnvironmentBody, using the provided InlineEnvironmentCreate
+func (t *CreateEnvironmentBody) MergeInlineEnvironmentCreate(v InlineEnvironmentCreate) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16706,6 +16915,130 @@ func (t ListInboxItem) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ListInboxItem) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSessionView returns the union data inside the ListSessionsItem as a SessionView
+func (t ListSessionsItem) AsSessionView() (SessionView, error) {
+	var body SessionView
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionView overwrites any union data inside the ListSessionsItem as the provided SessionView
+func (t *ListSessionsItem) FromSessionView(v SessionView) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionView performs a merge with any union data inside the ListSessionsItem, using the provided SessionView
+func (t *ListSessionsItem) MergeSessionView(v SessionView) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSessionSummary returns the union data inside the ListSessionsItem as a SessionSummary
+func (t ListSessionsItem) AsSessionSummary() (SessionSummary, error) {
+	var body SessionSummary
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionSummary overwrites any union data inside the ListSessionsItem as the provided SessionSummary
+func (t *ListSessionsItem) FromSessionSummary(v SessionSummary) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionSummary performs a merge with any union data inside the ListSessionsItem, using the provided SessionSummary
+func (t *ListSessionsItem) MergeSessionSummary(v SessionSummary) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ListSessionsItem) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ListSessionsItem) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsThreadView returns the union data inside the ListThreadsItem as a ThreadView
+func (t ListThreadsItem) AsThreadView() (ThreadView, error) {
+	var body ThreadView
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromThreadView overwrites any union data inside the ListThreadsItem as the provided ThreadView
+func (t *ListThreadsItem) FromThreadView(v ThreadView) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeThreadView performs a merge with any union data inside the ListThreadsItem, using the provided ThreadView
+func (t *ListThreadsItem) MergeThreadView(v ThreadView) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsThreadSummary returns the union data inside the ListThreadsItem as a ThreadSummary
+func (t ListThreadsItem) AsThreadSummary() (ThreadSummary, error) {
+	var body ThreadSummary
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromThreadSummary overwrites any union data inside the ListThreadsItem as the provided ThreadSummary
+func (t *ListThreadsItem) FromThreadSummary(v ThreadSummary) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeThreadSummary performs a merge with any union data inside the ListThreadsItem, using the provided ThreadSummary
+func (t *ListThreadsItem) MergeThreadSummary(v ThreadSummary) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ListThreadsItem) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ListThreadsItem) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -20655,6 +20988,130 @@ func (t *ListRunItems200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsSessionPage returns the union data inside the ListSessions200JSONResponseBody as a SessionPage
+func (t ListSessions200JSONResponseBody) AsSessionPage() (SessionPage, error) {
+	var body SessionPage
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionPage overwrites any union data inside the ListSessions200JSONResponseBody as the provided SessionPage
+func (t *ListSessions200JSONResponseBody) FromSessionPage(v SessionPage) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionPage performs a merge with any union data inside the ListSessions200JSONResponseBody, using the provided SessionPage
+func (t *ListSessions200JSONResponseBody) MergeSessionPage(v SessionPage) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSessionSummaryPage returns the union data inside the ListSessions200JSONResponseBody as a SessionSummaryPage
+func (t ListSessions200JSONResponseBody) AsSessionSummaryPage() (SessionSummaryPage, error) {
+	var body SessionSummaryPage
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionSummaryPage overwrites any union data inside the ListSessions200JSONResponseBody as the provided SessionSummaryPage
+func (t *ListSessions200JSONResponseBody) FromSessionSummaryPage(v SessionSummaryPage) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSessionSummaryPage performs a merge with any union data inside the ListSessions200JSONResponseBody, using the provided SessionSummaryPage
+func (t *ListSessions200JSONResponseBody) MergeSessionSummaryPage(v SessionSummaryPage) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ListSessions200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ListSessions200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsThreadPage returns the union data inside the ListThreads200JSONResponseBody as a ThreadPage
+func (t ListThreads200JSONResponseBody) AsThreadPage() (ThreadPage, error) {
+	var body ThreadPage
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromThreadPage overwrites any union data inside the ListThreads200JSONResponseBody as the provided ThreadPage
+func (t *ListThreads200JSONResponseBody) FromThreadPage(v ThreadPage) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeThreadPage performs a merge with any union data inside the ListThreads200JSONResponseBody, using the provided ThreadPage
+func (t *ListThreads200JSONResponseBody) MergeThreadPage(v ThreadPage) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsThreadSummaryPage returns the union data inside the ListThreads200JSONResponseBody as a ThreadSummaryPage
+func (t ListThreads200JSONResponseBody) AsThreadSummaryPage() (ThreadSummaryPage, error) {
+	var body ThreadSummaryPage
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromThreadSummaryPage overwrites any union data inside the ListThreads200JSONResponseBody as the provided ThreadSummaryPage
+func (t *ListThreads200JSONResponseBody) FromThreadSummaryPage(v ThreadSummaryPage) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeThreadSummaryPage performs a merge with any union data inside the ListThreads200JSONResponseBody, using the provided ThreadSummaryPage
+func (t *ListThreads200JSONResponseBody) MergeThreadSummaryPage(v ThreadSummaryPage) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ListThreads200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ListThreads200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsEntryPage returns the union data inside the ListInbox200JSONResponseBody as a EntryPage
 func (t ListInbox200JSONResponseBody) AsEntryPage() (EntryPage, error) {
 	var body EntryPage
@@ -21734,6 +22191,11 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/cloudflare-deployments/{deployment_id} (the `GetCloudflareDeployment` operationId).
 	GetCloudflareDeployment(ctx context.Context, deploymentID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CancelCloudflareDeploymentUpgrade Cancel Cloudflare Deployment Upgrade
+	//
+	// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/cancel-upgrade (the `CancelCloudflareDeploymentUpgrade` operationId).
+	CancelCloudflareDeploymentUpgrade(ctx context.Context, deploymentID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RetireCloudflareDeployment Retire Cloudflare Deployment
 	//
 	// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/retire (the `RetireCloudflareDeployment` operationId).
@@ -21752,6 +22214,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/retry (the `RetryCloudflareDeployment` operationId).
 	RetryCloudflareDeployment(ctx context.Context, deploymentID string, body RetryCloudflareDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpgradeCloudflareDeploymentWithBody Upgrade Cloudflare Deployment
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/upgrade (the `UpgradeCloudflareDeployment` operationId).
+	UpgradeCloudflareDeploymentWithBody(ctx context.Context, deploymentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpgradeCloudflareDeployment Upgrade Cloudflare Deployment
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/upgrade (the `UpgradeCloudflareDeployment` operationId).
+	UpgradeCloudflareDeployment(ctx context.Context, deploymentID string, body UpgradeCloudflareDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListConnections List Connections
 	//
@@ -22279,7 +22755,7 @@ type ClientInterface interface {
 
 	// CreateEnvironmentWithBody Create Environment
 	//
-	// Reserve a managed sandbox from a template (`creating`), or register an external envd target (`ready`).
+	// Create a managed instance from a template or provider recipe, or register an external envd target.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22288,7 +22764,7 @@ type ClientInterface interface {
 
 	// CreateEnvironment Create Environment
 	//
-	// Reserve a managed sandbox from a template (`creating`), or register an external envd target (`ready`).
+	// Create a managed instance from a template or provider recipe, or register an external envd target.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22454,6 +22930,11 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/environments/{environment_id}/retry-creation (the `RetryEnvironmentCreation` operationId).
 	RetryEnvironmentCreation(ctx context.Context, environmentID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartEnvironment Start Environment
+	//
+	// Corresponds with POST /api/v1/environments/{environment_id}/start (the `StartEnvironment` operationId).
+	StartEnvironment(ctx context.Context, environmentID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StopEnvironment Stop Environment
 	//
@@ -23553,6 +24034,11 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/runs/{run_id}/attempts/{attempt_id}/trace (the `ListAttemptSpans` operationId).
 	ListAttemptSpans(ctx context.Context, runID string, attemptID string, params *ListAttemptSpansParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CancelRun Cancel Run
+	//
+	// Corresponds with POST /api/v1/runs/{run_id}/cancel (the `CancelRun` operationId).
+	CancelRun(ctx context.Context, runID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetRunContent Get Run Content
 	//
 	// The complete value behind a committed display reference.
@@ -23584,11 +24070,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/runs/{run_id}/images/{image_id} (the `RunImage` operationId).
 	RunImage(ctx context.Context, runID string, imageID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// InterruptRun Interrupt Run
-	//
-	// Corresponds with POST /api/v1/runs/{run_id}/interrupt (the `InterruptRun` operationId).
-	InterruptRun(ctx context.Context, runID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListRunItems List Run Items
 	//
@@ -26323,6 +26804,21 @@ func (c *Client) GetCloudflareDeployment(ctx context.Context, deploymentID strin
 	return c.Client.Do(req)
 }
 
+// CancelCloudflareDeploymentUpgrade Cancel Cloudflare Deployment Upgrade
+//
+// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/cancel-upgrade (the `CancelCloudflareDeploymentUpgrade` operationId).
+func (c *Client) CancelCloudflareDeploymentUpgrade(ctx context.Context, deploymentID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelCloudflareDeploymentUpgradeRequest(c.Server, deploymentID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RetireCloudflareDeployment Retire Cloudflare Deployment
 //
 // Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/retire (the `RetireCloudflareDeployment` operationId).
@@ -26362,6 +26858,40 @@ func (c *Client) RetryCloudflareDeploymentWithBody(ctx context.Context, deployme
 // Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/retry (the `RetryCloudflareDeployment` operationId).
 func (c *Client) RetryCloudflareDeployment(ctx context.Context, deploymentID string, body RetryCloudflareDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRetryCloudflareDeploymentRequest(c.Server, deploymentID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpgradeCloudflareDeploymentWithBody Upgrade Cloudflare Deployment
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/upgrade (the `UpgradeCloudflareDeployment` operationId).
+func (c *Client) UpgradeCloudflareDeploymentWithBody(ctx context.Context, deploymentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpgradeCloudflareDeploymentRequestWithBody(c.Server, deploymentID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpgradeCloudflareDeployment Upgrade Cloudflare Deployment
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/upgrade (the `UpgradeCloudflareDeployment` operationId).
+func (c *Client) UpgradeCloudflareDeployment(ctx context.Context, deploymentID string, body UpgradeCloudflareDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpgradeCloudflareDeploymentRequest(c.Server, deploymentID, body)
 	if err != nil {
 		return nil, err
 	}
@@ -27728,7 +28258,7 @@ func (c *Client) ListEnvironments(ctx context.Context, params *ListEnvironmentsP
 
 // CreateEnvironmentWithBody Create Environment
 //
-// Reserve a managed sandbox from a template (`creating`), or register an external envd target (`ready`).
+// Create a managed instance from a template or provider recipe, or register an external envd target.
 //
 // Takes any type of body and a specified content type.
 //
@@ -27747,7 +28277,7 @@ func (c *Client) CreateEnvironmentWithBody(ctx context.Context, contentType stri
 
 // CreateEnvironment Create Environment
 //
-// Reserve a managed sandbox from a template (`creating`), or register an external envd target (`ready`).
+// Create a managed instance from a template or provider recipe, or register an external envd target.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -28174,6 +28704,21 @@ func (c *Client) QueryEnvironmentMetrics(ctx context.Context, environmentID stri
 // Corresponds with POST /api/v1/environments/{environment_id}/retry-creation (the `RetryEnvironmentCreation` operationId).
 func (c *Client) RetryEnvironmentCreation(ctx context.Context, environmentID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRetryEnvironmentCreationRequest(c.Server, environmentID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartEnvironment Start Environment
+//
+// Corresponds with POST /api/v1/environments/{environment_id}/start (the `StartEnvironment` operationId).
+func (c *Client) StartEnvironment(ctx context.Context, environmentID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartEnvironmentRequest(c.Server, environmentID)
 	if err != nil {
 		return nil, err
 	}
@@ -30962,6 +31507,21 @@ func (c *Client) ListAttemptSpans(ctx context.Context, runID string, attemptID s
 	return c.Client.Do(req)
 }
 
+// CancelRun Cancel Run
+//
+// Corresponds with POST /api/v1/runs/{run_id}/cancel (the `CancelRun` operationId).
+func (c *Client) CancelRun(ctx context.Context, runID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelRunRequest(c.Server, runID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetRunContent Get Run Content
 //
 // The complete value behind a committed display reference.
@@ -31024,21 +31584,6 @@ func (c *Client) ForkRun(ctx context.Context, runID string, body ForkRunJSONRequ
 // Corresponds with GET /api/v1/runs/{run_id}/images/{image_id} (the `RunImage` operationId).
 func (c *Client) RunImage(ctx context.Context, runID string, imageID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRunImageRequest(c.Server, runID, imageID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// InterruptRun Interrupt Run
-//
-// Corresponds with POST /api/v1/runs/{run_id}/interrupt (the `InterruptRun` operationId).
-func (c *Client) InterruptRun(ctx context.Context, runID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewInterruptRunRequest(c.Server, runID)
 	if err != nil {
 		return nil, err
 	}
@@ -37120,6 +37665,40 @@ func NewGetCloudflareDeploymentRequest(server string, deploymentID string) (*htt
 	return req, nil
 }
 
+// NewCancelCloudflareDeploymentUpgradeRequest constructs an http.Request for the CancelCloudflareDeploymentUpgrade method
+func NewCancelCloudflareDeploymentUpgradeRequest(server string, deploymentID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deployment_id", deploymentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/cloudflare-deployments/%s/cancel-upgrade", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRetireCloudflareDeploymentRequest constructs an http.Request for the RetireCloudflareDeployment method
 func NewRetireCloudflareDeploymentRequest(server string, deploymentID string) (*http.Request, error) {
 	var err error
@@ -37182,6 +37761,53 @@ func NewRetryCloudflareDeploymentRequestWithBody(server string, deploymentID str
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/cloudflare-deployments/%s/retry", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUpgradeCloudflareDeploymentRequest calls the generic UpgradeCloudflareDeployment builder with application/json body
+func NewUpgradeCloudflareDeploymentRequest(server string, deploymentID string, body UpgradeCloudflareDeploymentJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpgradeCloudflareDeploymentRequestWithBody(server, deploymentID, "application/json", bodyReader)
+}
+
+// NewUpgradeCloudflareDeploymentRequestWithBody constructs an http.Request for the UpgradeCloudflareDeployment method, with any body, and a specified content type
+func NewUpgradeCloudflareDeploymentRequestWithBody(server string, deploymentID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deployment_id", deploymentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/cloudflare-deployments/%s/upgrade", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -41299,6 +41925,40 @@ func NewRetryEnvironmentCreationRequest(server string, environmentID string) (*h
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/environments/%s/retry-creation", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewStartEnvironmentRequest constructs an http.Request for the StartEnvironment method
+func NewStartEnvironmentRequest(server string, environmentID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "environment_id", environmentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/environments/%s/start", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -47820,6 +48480,40 @@ func NewListAttemptSpansRequest(server string, runID string, attemptID string, p
 	return req, nil
 }
 
+// NewCancelRunRequest constructs an http.Request for the CancelRun method
+func NewCancelRunRequest(server string, runID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "run_id", runID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/cancel", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetRunContentRequest constructs an http.Request for the GetRunContent method
 func NewGetRunContentRequest(server string, runID string, contentID string, params *GetRunContentParams) (*http.Request, error) {
 	var err error
@@ -48017,40 +48711,6 @@ func NewRunImageRequest(server string, runID string, imageID string) (*http.Requ
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewInterruptRunRequest constructs an http.Request for the InterruptRun method
-func NewInterruptRunRequest(server string, runID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "run_id", runID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/runs/%s/interrupt", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -49318,6 +49978,42 @@ func NewListSessionsRequest(server string, params *ListSessionsParams) (*http.Re
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.View != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "view", *params.View, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Title != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "title", *params.Title, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EventTarget != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "event_target", *params.EventTarget, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.TextQuery != nil {
 
@@ -50884,6 +51580,42 @@ func NewListThreadsRequest(server string, params *ListThreadsParams) (*http.Requ
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.View != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "view", *params.View, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EventTarget != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "event_target", *params.EventTarget, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.SessionID != nil {
 

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/converge-ai-labs/a13n-sdk-go/internal/opt"
+	wire "github.com/converge-ai-labs/a13n-sdk-go/internal/wire"
 	"github.com/oapi-codegen/runtime"
 )
 
@@ -170,34 +171,34 @@ func (e BuiltinSkillName) Valid() bool {
 
 // Defines values for BuiltinToolsetKey.
 const (
-	BuiltinToolsetKeyAssets      BuiltinToolsetKey = "assets"
-	BuiltinToolsetKeyBrowser     BuiltinToolsetKey = "browser"
-	BuiltinToolsetKeyComputer    BuiltinToolsetKey = "computer"
-	BuiltinToolsetKeyFiles       BuiltinToolsetKey = "files"
-	BuiltinToolsetKeyMemory      BuiltinToolsetKey = "memory"
-	BuiltinToolsetKeyObjectStore BuiltinToolsetKey = "object_store"
-	BuiltinToolsetKeyShell       BuiltinToolsetKey = "shell"
-	BuiltinToolsetKeyWeb         BuiltinToolsetKey = "web"
+	Assets      BuiltinToolsetKey = "assets"
+	Browser     BuiltinToolsetKey = "browser"
+	Computer    BuiltinToolsetKey = "computer"
+	Files       BuiltinToolsetKey = "files"
+	Memory      BuiltinToolsetKey = "memory"
+	ObjectStore BuiltinToolsetKey = "object_store"
+	Shell       BuiltinToolsetKey = "shell"
+	Web         BuiltinToolsetKey = "web"
 )
 
 // Valid indicates whether the value is a known member of the BuiltinToolsetKey enum.
 func (e BuiltinToolsetKey) Valid() bool {
 	switch e {
-	case BuiltinToolsetKeyAssets:
+	case Assets:
 		return true
-	case BuiltinToolsetKeyBrowser:
+	case Browser:
 		return true
-	case BuiltinToolsetKeyComputer:
+	case Computer:
 		return true
-	case BuiltinToolsetKeyFiles:
+	case Files:
 		return true
-	case BuiltinToolsetKeyMemory:
+	case Memory:
 		return true
-	case BuiltinToolsetKeyObjectStore:
+	case ObjectStore:
 		return true
-	case BuiltinToolsetKeyShell:
+	case Shell:
 		return true
-	case BuiltinToolsetKeyWeb:
+	case Web:
 		return true
 	default:
 		return false
@@ -219,24 +220,6 @@ func (e ChildEnvironmentPolicyMode) Valid() bool {
 	case ChildEnvironmentPolicyModeNone:
 		return true
 	case ChildEnvironmentPolicyModeShared:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for CitationAnchorKind.
-const (
-	Content CitationAnchorKind = "content"
-	Marker  CitationAnchorKind = "marker"
-)
-
-// Valid indicates whether the value is a known member of the CitationAnchorKind enum.
-func (e CitationAnchorKind) Valid() bool {
-	switch e {
-	case Content:
-		return true
-	case Marker:
 		return true
 	default:
 		return false
@@ -306,24 +289,6 @@ func (e ClientToolDefinitionPermission) Valid() bool {
 	case ClientToolDefinitionPermissionDeny:
 		return true
 	case ClientToolDefinitionPermissionInherit:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ContentRefMediaType.
-const (
-	ApplicationJSON ContentRefMediaType = "application/json"
-	TextPlain       ContentRefMediaType = "text/plain"
-)
-
-// Valid indicates whether the value is a known member of the ContentRefMediaType enum.
-func (e ContentRefMediaType) Valid() bool {
-	switch e {
-	case ApplicationJSON:
-		return true
-	case TextPlain:
 		return true
 	default:
 		return false
@@ -426,21 +391,6 @@ const (
 func (e DisabledSandboxMode) Valid() bool {
 	switch e {
 	case Disabled:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for DocumentCitationSourceKind.
-const (
-	Document DocumentCitationSourceKind = "document"
-)
-
-// Valid indicates whether the value is a known member of the DocumentCitationSourceKind enum.
-func (e DocumentCitationSourceKind) Valid() bool {
-	switch e {
-	case Document:
 		return true
 	default:
 		return false
@@ -1005,48 +955,30 @@ func (e IsolatedSkillSyncMode) Valid() bool {
 	}
 }
 
-// Defines values for ItemKind.
+// Defines values for ItemCreationOp.
 const (
-	ItemKindObservation      ItemKind = "observation"
-	ItemKindReasoningMessage ItemKind = "reasoning_message"
-	ItemKindTextMessage      ItemKind = "text_message"
-	ItemKindToolCall         ItemKind = "tool_call"
+	Create ItemCreationOp = "create"
 )
 
-// Valid indicates whether the value is a known member of the ItemKind enum.
-func (e ItemKind) Valid() bool {
+// Valid indicates whether the value is a known member of the ItemCreationOp enum.
+func (e ItemCreationOp) Valid() bool {
 	switch e {
-	case ItemKindObservation:
-		return true
-	case ItemKindReasoningMessage:
-		return true
-	case ItemKindTextMessage:
-		return true
-	case ItemKindToolCall:
+	case Create:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for ItemState.
+// Defines values for ItemUpdateOp.
 const (
-	ItemStateCompleted   ItemState = "completed"
-	ItemStateFailed      ItemState = "failed"
-	ItemStateInProgress  ItemState = "in_progress"
-	ItemStateInterrupted ItemState = "interrupted"
+	Update ItemUpdateOp = "update"
 )
 
-// Valid indicates whether the value is a known member of the ItemState enum.
-func (e ItemState) Valid() bool {
+// Valid indicates whether the value is a known member of the ItemUpdateOp enum.
+func (e ItemUpdateOp) Valid() bool {
 	switch e {
-	case ItemStateCompleted:
-		return true
-	case ItemStateFailed:
-		return true
-	case ItemStateInProgress:
-		return true
-	case ItemStateInterrupted:
+	case Update:
 		return true
 	default:
 		return false
@@ -1134,60 +1066,6 @@ func (e MemoryAccess) Valid() bool {
 	case Read:
 		return true
 	case Write:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for MemorySourceKind.
-const (
-	File   MemorySourceKind = "file"
-	Record MemorySourceKind = "record"
-)
-
-// Valid indicates whether the value is a known member of the MemorySourceKind enum.
-func (e MemorySourceKind) Valid() bool {
-	switch e {
-	case File:
-		return true
-	case Record:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for MemorySourceStatus.
-const (
-	MemorySourceStatusChanges     MemorySourceStatus = "changes"
-	MemorySourceStatusFailed      MemorySourceStatus = "failed"
-	MemorySourceStatusFull        MemorySourceStatus = "full"
-	MemorySourceStatusOmitted     MemorySourceStatus = "omitted"
-	MemorySourceStatusRecalled    MemorySourceStatus = "recalled"
-	MemorySourceStatusTimeout     MemorySourceStatus = "timeout"
-	MemorySourceStatusUnavailable MemorySourceStatus = "unavailable"
-	MemorySourceStatusUnchanged   MemorySourceStatus = "unchanged"
-)
-
-// Valid indicates whether the value is a known member of the MemorySourceStatus enum.
-func (e MemorySourceStatus) Valid() bool {
-	switch e {
-	case MemorySourceStatusChanges:
-		return true
-	case MemorySourceStatusFailed:
-		return true
-	case MemorySourceStatusFull:
-		return true
-	case MemorySourceStatusOmitted:
-		return true
-	case MemorySourceStatusRecalled:
-		return true
-	case MemorySourceStatusTimeout:
-		return true
-	case MemorySourceStatusUnavailable:
-		return true
-	case MemorySourceStatusUnchanged:
 		return true
 	default:
 		return false
@@ -1565,13 +1443,13 @@ func (e SubagentsMode) Valid() bool {
 
 // Defines values for TextPartType.
 const (
-	TextPartTypeText TextPartType = "text"
+	Text TextPartType = "text"
 )
 
 // Valid indicates whether the value is a known member of the TextPartType enum.
 func (e TextPartType) Valid() bool {
 	switch e {
-	case TextPartTypeText:
+	case Text:
 		return true
 	default:
 		return false
@@ -1860,42 +1738,6 @@ func (e WaitReason) Valid() bool {
 	}
 }
 
-// Defines values for WebCitationSourceKind.
-const (
-	WebCitationSourceKindWeb WebCitationSourceKind = "web"
-)
-
-// Valid indicates whether the value is a known member of the WebCitationSourceKind enum.
-func (e WebCitationSourceKind) Valid() bool {
-	switch e {
-	case WebCitationSourceKindWeb:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for PartCursorKind.
-const (
-	PartCursorKindReasoning PartCursorKind = "reasoning"
-	PartCursorKindText      PartCursorKind = "text"
-	PartCursorKindToolCall  PartCursorKind = "tool_call"
-)
-
-// Valid indicates whether the value is a known member of the PartCursorKind enum.
-func (e PartCursorKind) Valid() bool {
-	switch e {
-	case PartCursorKindReasoning:
-		return true
-	case PartCursorKindText:
-		return true
-	case PartCursorKindToolCall:
-		return true
-	default:
-		return false
-	}
-}
-
 // AgentModelCharacteristics The agent's context policy, layered over what the model declares.
 type AgentModelCharacteristics struct {
 	CompactThreshold                    *float32         `json:"compact_threshold,omitempty"`
@@ -2054,27 +1896,6 @@ type ChildEnvironmentPolicy struct {
 // ChildEnvironmentPolicyMode defines model for ChildEnvironmentPolicy.Mode.
 type ChildEnvironmentPolicyMode string
 
-// Citation defines model for Citation.
-type Citation struct {
-	Anchor  opt.Opt[CitationAnchor] `json:"anchor,omitzero"`
-	Sources []CitationSource        `json:"sources"`
-}
-
-// CitationAnchor Half-open Unicode code-point range in the item's text.
-type CitationAnchor struct {
-	End   int                `json:"end"`
-	Kind  CitationAnchorKind `json:"kind"`
-	Start int                `json:"start"`
-}
-
-// CitationAnchorKind defines model for CitationAnchor.Kind.
-type CitationAnchorKind string
-
-// CitationSource defines model for CitationSource.
-type CitationSource struct {
-	union json.RawMessage
-}
-
 // ClientOutputAlternative defines model for ClientOutputAlternative.
 type ClientOutputAlternative struct {
 	Description opt.Opt[string]              `json:"description,omitzero"`
@@ -2129,17 +1950,8 @@ type ConnectionSelection struct {
 	Tools        opt.Opt[[]string]                 `json:"tools,omitzero"`
 }
 
-// ContentRef An immutable Host-owned value, loaded through that Host's authorized content API.
-type ContentRef struct {
-	ID        string              `json:"id"`
-	MediaType ContentRefMediaType `json:"media_type"`
-	Preview   string              `json:"preview"`
-	SizeBytes int                 `json:"size_bytes"`
-	Truncated *bool               `json:"truncated,omitempty"`
-}
-
-// ContentRefMediaType defines model for ContentRef.MediaType.
-type ContentRefMediaType string
+// ContentRef defines model for ContentRef.
+type ContentRef = wire.ContentRef
 
 // CronSchedule defines model for CronSchedule.
 type CronSchedule struct {
@@ -2167,11 +1979,11 @@ type DelegationContextPolicyTaskState string
 // Delivery defines model for Delivery.
 type Delivery string
 
-// Delta One raw AG-UI event, sequenced by the producer and correlated to its display item.
+// Delta One sequenced AG-UI event and its ordered display changes.
 type Delta struct {
 	Attempt  int                        `json:"attempt"`
 	Event    map[string]json.RawMessage `json:"event"`
-	Item     opt.Opt[ItemRef]           `json:"item"`
+	Item     opt.Opt[ItemPatch]         `json:"item"`
 	RunID    string                     `json:"run_id"`
 	Sequence int                        `json:"sequence"`
 	ThreadID string                     `json:"thread_id"`
@@ -2193,35 +2005,6 @@ type DisabledSandbox struct {
 
 // DisabledSandboxMode defines model for DisabledSandbox.Mode.
 type DisabledSandboxMode string
-
-// DisplayContinuation Parsing state at a semantic cut; Host paging may retire only immutable items.
-type DisplayContinuation struct {
-	Arguments opt.Opt[UnderscoreArguments] `json:"arguments,omitzero"`
-
-	// Fragments Incomplete custom payloads, not a journal of completed events.
-	Fragments     *FragmentState             `json:"fragments,omitempty"`
-	FullContent   *bool                      `json:"full_content,omitempty"`
-	MemorySources *map[string][]MemorySource `json:"memory_sources,omitempty"`
-	NextOrdinal   int                        `json:"next_ordinal"`
-
-	// Observer Native conversion cursors required to resume mid-part, without raw history.
-	Observer         *ObserverContinuation `json:"observer,omitempty"`
-	OpenRequestItems *map[string][]string  `json:"open_request_items,omitempty"`
-	Position         StreamPosition        `json:"position"`
-	ResponseGroups   *map[string]string    `json:"response_groups,omitempty"`
-	RunID            string                `json:"run_id"`
-}
-
-// DocumentCitationSource defines model for DocumentCitationSource.
-type DocumentCitationSource struct {
-	DocumentID opt.Opt[string]             `json:"document_id,omitzero"`
-	Excerpts   *[]string                   `json:"excerpts,omitempty"`
-	Kind       *DocumentCitationSourceKind `json:"kind,omitempty"`
-	Title      opt.Opt[string]             `json:"title,omitzero"`
-}
-
-// DocumentCitationSourceKind defines model for DocumentCitationSource.Kind.
-type DocumentCitationSourceKind string
 
 // DynamicSubagents Root-only task-specific delegation within the parent's capability boundary.
 type DynamicSubagents struct {
@@ -2261,27 +2044,28 @@ type EntryStatus string
 
 // EntryView defines model for EntryView.
 type EntryView struct {
-	AgentID                   opt.Opt[string]    `json:"agent_id"`
-	AgentRevisionID           opt.Opt[string]    `json:"agent_revision_id"`
-	AppID                     opt.Opt[string]    `json:"app_id,omitzero"`
-	AssignedRunID             opt.Opt[string]    `json:"assigned_run_id"`
-	ChildRunID                opt.Opt[string]    `json:"child_run_id"`
-	CreatedAt                 time.Time          `json:"created_at"`
-	Delivery                  Delivery           `json:"delivery"`
-	Failure                   opt.Opt[Failure]   `json:"failure"`
-	FinishedAt                opt.Opt[time.Time] `json:"finished_at"`
-	ID                        string             `json:"id"`
-	IncorporatedCheckpointSeq opt.Opt[int]       `json:"incorporated_checkpoint_seq"`
-	Kind                      EntryViewKind      `json:"kind"`
+	AgentID                   opt.Opt[string]      `json:"agent_id"`
+	AgentRevisionID           opt.Opt[string]      `json:"agent_revision_id"`
+	AppID                     opt.Opt[string]      `json:"app_id,omitzero"`
+	AssignedRunID             opt.Opt[string]      `json:"assigned_run_id"`
+	BlockedByRunID            opt.Opt[string]      `json:"blocked_by_run_id,omitzero"`
+	ChildRunID                opt.Opt[string]      `json:"child_run_id"`
+	CreatedAt                 time.Time            `json:"created_at"`
+	Delivery                  Delivery             `json:"delivery"`
+	Failure                   opt.Opt[Failure]     `json:"failure"`
+	FinishedAt                opt.Opt[time.Time]   `json:"finished_at"`
+	ID                        string               `json:"id"`
+	IncorporatedCheckpointSeq opt.Opt[int]         `json:"incorporated_checkpoint_seq"`
+	Input                     map[string]JSONValue `json:"input"`
+	Kind                      EntryViewKind        `json:"kind"`
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
-	Options     RunOptions           `json:"options"`
-	OriginRunID opt.Opt[string]      `json:"origin_run_id"`
-	Payload     map[string]JSONValue `json:"payload"`
-	Position    int                  `json:"position"`
-	PrincipalID string               `json:"principal_id"`
-	Status      EntryStatus          `json:"status"`
-	ThreadID    string               `json:"thread_id"`
+	Options     RunOptions      `json:"options"`
+	OriginRunID opt.Opt[string] `json:"origin_run_id"`
+	Position    int             `json:"position"`
+	PrincipalID string          `json:"principal_id"`
+	Status      EntryStatus     `json:"status"`
+	ThreadID    string          `json:"thread_id"`
 }
 
 // EntryViewKind defines model for EntryView.Kind.
@@ -2346,22 +2130,6 @@ type Failure struct {
 	Message string `json:"message"`
 }
 
-// FileSource defines model for FileSource.
-type FileSource struct {
-	Bytes     int    `json:"bytes"`
-	Path      string `json:"path"`
-	Sha256    string `json:"sha256"`
-	Truncated *bool  `json:"truncated,omitempty"`
-}
-
-// FragmentState Incomplete custom payloads, not a journal of completed events.
-type FragmentState struct {
-	Gap        *bool                          `json:"gap,omitempty"`
-	MaxBytes   *int                           `json:"max_bytes,omitempty"`
-	MaxPending *int                           `json:"max_pending,omitempty"`
-	Pending    *map[string]UnderscoreAssembly `json:"pending,omitempty"`
-}
-
 // FreshRunEnvironment Reserve a primary instance for this accepted Run without changing Thread mounts.
 type FreshRunEnvironment struct {
 	Mode                 FreshRunEnvironmentMode       `json:"mode"`
@@ -2410,36 +2178,59 @@ type IsolatedSkillSync struct {
 type IsolatedSkillSyncMode string
 
 // Item defines model for Item.
-type Item struct {
-	Content       map[string]JSONValue   `json:"content"`
-	ContentRefs   *map[string]ContentRef `json:"content_refs,omitempty"`
-	EndedAt       opt.Opt[time.Time]     `json:"ended_at,omitzero"`
-	FirstStreamID string                 `json:"first_stream_id"`
-	ID            string                 `json:"id"`
-	Kind          ItemKind               `json:"kind"`
-	LastStreamID  string                 `json:"last_stream_id"`
-	Ordinal       int                    `json:"ordinal"`
-	StartedAt     time.Time              `json:"started_at"`
-	State         ItemState              `json:"state"`
+type Item = wire.Item
+
+// ItemAppend defines model for ItemAppend.
+type ItemAppend struct {
+	Path []string `json:"path"`
+	Text string   `json:"text"`
+}
+
+// ItemChange defines model for ItemChange.
+type ItemChange struct {
+	union json.RawMessage
+}
+
+// ItemCreation defines model for ItemCreation.
+type ItemCreation struct {
+	Item Item            `json:"item"`
+	Op   *ItemCreationOp `json:"op,omitempty"`
+}
+
+// ItemCreationOp defines model for ItemCreation.Op.
+type ItemCreationOp string
+
+// ItemFields defines model for ItemFields.
+type ItemFields struct {
+	EndedAt      opt.Opt[time.Time] `json:"ended_at,omitzero"`
+	Kind         *ItemKind          `json:"kind,omitempty"`
+	LastStreamID *string            `json:"last_stream_id,omitempty"`
+	State        *ItemState         `json:"state,omitempty"`
 }
 
 // ItemKind defines model for ItemKind.
-type ItemKind string
+type ItemKind = wire.ItemKind
 
-// ItemRef The item a live event changed, and its state after the event.
-type ItemRef struct {
-	Citations     opt.Opt[[]Citation]           `json:"citations,omitzero"`
-	Failure       opt.Opt[map[string]JSONValue] `json:"failure,omitzero"`
-	ID            string                        `json:"id"`
-	Kind          ItemKind                      `json:"kind"`
-	MemorySources opt.Opt[[]MemorySource]       `json:"memory_sources,omitzero"`
-	Ordinal       opt.Opt[int]                  `json:"ordinal,omitzero"`
-	ResponseGroup opt.Opt[string]               `json:"response_group,omitzero"`
-	State         ItemState                     `json:"state"`
+// ItemPatch The ordered display changes produced by one event.
+type ItemPatch struct {
+	Changes []ItemChange `json:"changes"`
 }
 
 // ItemState defines model for ItemState.
-type ItemState string
+type ItemState = wire.ItemState
+
+// ItemUpdate defines model for ItemUpdate.
+type ItemUpdate struct {
+	Append *[]ItemAppend         `json:"append,omitempty"`
+	Fields *ItemFields           `json:"fields,omitempty"`
+	ID     string                `json:"id"`
+	Op     *ItemUpdateOp         `json:"op,omitempty"`
+	Set    *map[string]JSONValue `json:"set,omitempty"`
+	Unset  *[]string             `json:"unset,omitempty"`
+}
+
+// ItemUpdateOp defines model for ItemUpdate.Op.
+type ItemUpdateOp string
 
 // JSONPart defines model for JsonPart.
 type JSONPart struct {
@@ -2498,24 +2289,6 @@ type MemoryMount struct {
 	Recall   *bool        `json:"recall,omitempty"`
 }
 
-// MemorySource One automatic delivery in this Run; content remains in the memory or execution archive.
-type MemorySource struct {
-	Cursor           opt.Opt[string]    `json:"cursor,omitzero"`
-	Files            *[]FileSource      `json:"files,omitempty"`
-	Kind             MemorySourceKind   `json:"kind"`
-	Memory           string             `json:"memory"`
-	MemoryID         opt.Opt[string]    `json:"memory_id,omitzero"`
-	Records          *[]RecordSource    `json:"records,omitempty"`
-	SourcesTruncated *bool              `json:"sources_truncated,omitempty"`
-	Status           MemorySourceStatus `json:"status"`
-}
-
-// MemorySourceKind defines model for MemorySource.Kind.
-type MemorySourceKind string
-
-// MemorySourceStatus defines model for MemorySource.Status.
-type MemorySourceStatus string
-
 // MessagePayload defines model for MessagePayload.
 type MessagePayload struct {
 	Content []Part `json:"content"`
@@ -2547,13 +2320,6 @@ type NoPrimaryEnvironment struct {
 
 // NoPrimaryEnvironmentMode defines model for NoPrimaryEnvironment.Mode.
 type NoPrimaryEnvironmentMode string
-
-// ObserverContinuation Native conversion cursors required to resume mid-part, without raw history.
-type ObserverContinuation struct {
-	RunID    opt.Opt[string]          `json:"run_id,omitzero"`
-	State    *UnderscoreObserverState `json:"state,omitempty"`
-	ThreadID opt.Opt[string]          `json:"thread_id,omitzero"`
-}
 
 // OccurrenceEvent defines model for OccurrenceEvent.
 type OccurrenceEvent struct {
@@ -2697,12 +2463,6 @@ type PublicDestinations struct {
 // PublicDestinationsMode defines model for PublicDestinations.Mode.
 type PublicDestinationsMode string
 
-// RecordSource defines model for RecordSource.
-type RecordSource struct {
-	ID     string `json:"id"`
-	Sha256 string `json:"sha256"`
-}
-
 // RequestContext Explicit business headers, frozen in accepted Run options and kept out of model projections.
 type RequestContext struct {
 	Headers *map[string]string `json:"headers,omitempty"`
@@ -2779,12 +2539,11 @@ type RunOptions struct {
 // RunSnapshot A run's committed items from ordinal `first` on. The receiver deletes the items it holds from `first` on and
 // inserts these; earlier items are final. `complete` marks the run's final display.
 type RunSnapshot struct {
-	Complete     bool                         `json:"complete"`
-	Continuation opt.Opt[DisplayContinuation] `json:"continuation"`
-	First        int                          `json:"first"`
-	Items        []Item                       `json:"items"`
-	RunID        string                       `json:"run_id"`
-	ThreadID     string                       `json:"thread_id"`
+	Complete bool   `json:"complete"`
+	First    int    `json:"first"`
+	Items    []Item `json:"items"`
+	RunID    string `json:"run_id"`
+	ThreadID string `json:"thread_id"`
 }
 
 // RunStatus defines model for RunStatus.
@@ -2936,12 +2695,6 @@ type SkillSync struct {
 
 // Steering defines model for Steering.
 type Steering string
-
-// StreamPosition defines model for StreamPosition.
-type StreamPosition struct {
-	Attempt  int `json:"attempt"`
-	Sequence int `json:"sequence"`
-}
 
 // StructuredOutputAlternative defines model for StructuredOutputAlternative.
 type StructuredOutputAlternative struct {
@@ -3182,57 +2935,6 @@ type VMMount struct {
 
 // WaitReason defines model for WaitReason.
 type WaitReason string
-
-// WebCitationSource defines model for WebCitationSource.
-type WebCitationSource struct {
-	Excerpts *[]string              `json:"excerpts,omitempty"`
-	Kind     *WebCitationSourceKind `json:"kind,omitempty"`
-	Title    opt.Opt[string]        `json:"title,omitzero"`
-	URL      string                 `json:"url"`
-}
-
-// WebCitationSourceKind defines model for WebCitationSource.Kind.
-type WebCitationSourceKind string
-
-// UnderscoreArguments A tool-call part's streamed arguments so far and the one observation item that holds them.
-type UnderscoreArguments struct {
-	At       time.Time                       `json:"at"`
-	Event    opt.Opt[map[string]interface{}] `json:"event"`
-	Key      string                          `json:"key"`
-	Sequence int                             `json:"sequence"`
-	Size     int                             `json:"size"`
-	Stream   JSONValue                       `json:"stream"`
-}
-
-// UnderscoreAssembly defines model for _Assembly.
-type UnderscoreAssembly struct {
-	Count int       `json:"count"`
-	Parts *[]string `json:"parts,omitempty"`
-	Size  *int      `json:"size,omitempty"`
-}
-
-// UnderscoreObserverState defines model for _ObserverState.
-type UnderscoreObserverState struct {
-	Children          *map[string]UnderscoreObserverState `json:"children,omitempty"`
-	Parts             *map[string]UnderscorePartCursor    `json:"parts,omitempty"`
-	PartsRequestIndex opt.Opt[int]                        `json:"parts_request_index,omitzero"`
-	RequestIndex      *int                                `json:"request_index,omitempty"`
-	TextMessageIds    *map[string]string                  `json:"text_message_ids,omitempty"`
-	Threads           *map[string]string                  `json:"threads,omitempty"`
-}
-
-// UnderscorePartCursor defines model for _PartCursor.
-type UnderscorePartCursor struct {
-	Citations        *[]Citation     `json:"citations,omitempty"`
-	EmittedContent   *bool           `json:"emitted_content,omitempty"`
-	EmittedSignature *bool           `json:"emitted_signature,omitempty"`
-	Kind             PartCursorKind  `json:"kind"`
-	PartID           string          `json:"part_id"`
-	ToolName         opt.Opt[string] `json:"tool_name,omitzero"`
-}
-
-// PartCursorKind defines model for PartCursor.Kind.
-type PartCursorKind string
 
 // AsAgentOverrideLazyEnvironment0 returns the union data inside the AgentOverride_LazyEnvironment as a AgentOverrideLazyEnvironment0
 func (t AgentOverride_LazyEnvironment) AsAgentOverrideLazyEnvironment0() (AgentOverrideLazyEnvironment0, error) {
@@ -3560,107 +3262,6 @@ func (t *CallResult) UnmarshalJSON(b []byte) error {
 	return err
 }
 
-// AsWebCitationSource returns the union data inside the CitationSource as a WebCitationSource
-func (t CitationSource) AsWebCitationSource() (WebCitationSource, error) {
-	var body WebCitationSource
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebCitationSource overwrites any union data inside the CitationSource as the provided WebCitationSource
-func (t *CitationSource) FromWebCitationSource(v WebCitationSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"web"}`))
-	t.union = b
-	return err
-}
-
-// MergeWebCitationSource performs a merge with any union data inside the CitationSource, using the provided WebCitationSource
-func (t *CitationSource) MergeWebCitationSource(v WebCitationSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"web"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsDocumentCitationSource returns the union data inside the CitationSource as a DocumentCitationSource
-func (t CitationSource) AsDocumentCitationSource() (DocumentCitationSource, error) {
-	var body DocumentCitationSource
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromDocumentCitationSource overwrites any union data inside the CitationSource as the provided DocumentCitationSource
-func (t *CitationSource) FromDocumentCitationSource(v DocumentCitationSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"document"}`))
-	t.union = b
-	return err
-}
-
-// MergeDocumentCitationSource performs a merge with any union data inside the CitationSource, using the provided DocumentCitationSource
-func (t *CitationSource) MergeDocumentCitationSource(v DocumentCitationSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"document"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t CitationSource) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"kind"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t CitationSource) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "document":
-		return t.AsDocumentCitationSource()
-	case "web":
-		return t.AsWebCitationSource()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t CitationSource) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *CitationSource) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
 // AsDynamicSubagentsDefaultThinking0 returns the union data inside the DynamicSubagents_DefaultThinking as a DynamicSubagentsDefaultThinking0
 func (t DynamicSubagents_DefaultThinking) AsDynamicSubagentsDefaultThinking0() (DynamicSubagentsDefaultThinking0, error) {
 	var body DynamicSubagentsDefaultThinking0
@@ -3820,6 +3421,107 @@ func (t EgressDestinations) MarshalJSON() ([]byte, error) {
 }
 
 func (t *EgressDestinations) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsItemCreation returns the union data inside the ItemChange as a ItemCreation
+func (t ItemChange) AsItemCreation() (ItemCreation, error) {
+	var body ItemCreation
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromItemCreation overwrites any union data inside the ItemChange as the provided ItemCreation
+func (t *ItemChange) FromItemCreation(v ItemCreation) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"op":"create"}`))
+	t.union = b
+	return err
+}
+
+// MergeItemCreation performs a merge with any union data inside the ItemChange, using the provided ItemCreation
+func (t *ItemChange) MergeItemCreation(v ItemCreation) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"op":"create"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsItemUpdate returns the union data inside the ItemChange as a ItemUpdate
+func (t ItemChange) AsItemUpdate() (ItemUpdate, error) {
+	var body ItemUpdate
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromItemUpdate overwrites any union data inside the ItemChange as the provided ItemUpdate
+func (t *ItemChange) FromItemUpdate(v ItemUpdate) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"op":"update"}`))
+	t.union = b
+	return err
+}
+
+// MergeItemUpdate performs a merge with any union data inside the ItemChange, using the provided ItemUpdate
+func (t *ItemChange) MergeItemUpdate(v ItemUpdate) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"op":"update"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ItemChange) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"op"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ItemChange) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "create":
+		return t.AsItemCreation()
+	case "update":
+		return t.AsItemUpdate()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ItemChange) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ItemChange) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

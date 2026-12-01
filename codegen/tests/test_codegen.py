@@ -22,19 +22,19 @@ def inputs() -> tuple[dict, dict]:
 def test_overlay_matches_every_operation_and_generated_dispatch() -> None:
     document, overlay = inputs()
     operations = projection.load_operations(document, overlay)
-    assert len(operations) == 430
+    assert len(operations) == 433
     callable_ops = {key for key, (entry, _) in operations.items() if not entry["excluded"]}
-    assert len(callable_ops) == 426
+    assert len(callable_ops) == 429
     assert len(overlay["top_level_resources"]) == 24
     assert Counter(entry.get("pagination") for entry, _ in operations.values()) == {
-        "none": 348,
+        "none": 351,
         "cursor": 76,
         "hybrid": 1,
         "ordinal": 1,
         None: 4,
     }
     assert sum(entry.get("retry") == "idempotent_keyed_post" for entry, _ in operations.values()) == 9
-    assert sum(entry.get("retry") == "safe_repeat_post" for entry, _ in operations.values()) == 8
+    assert sum(entry.get("retry") == "safe_repeat_post" for entry, _ in operations.values()) == 10
     declarations = (ROOT / "resources.gen.go").read_text()
     actual = re.findall(r'operation\{name: "([^"]+)"', declarations)
     assert len(actual) == len(set(actual)) == len(callable_ops)
@@ -54,6 +54,22 @@ def test_rejects_missing_operation_and_method_collision() -> None:
         projection.load_operations(document, overlay)
     overlay["operations"]["update_agent"]["sdk_method"] = "revisions"
     with pytest.raises(ValueError, match="field/method collision"):
+        projection.load_operations(document, overlay)
+
+
+def test_dispatch_policy_comes_from_openapi() -> None:
+    document, overlay = inputs()
+    operations = projection.load_operations(document, overlay)
+    submit, _ = operations["submit_message"]
+    assert submit["rate_limited"] and submit["success_statuses"] == [200, 201]
+    assert operations["cancel_run"][0]["retry"] == "safe_repeat_post"
+    for operation in ("start_environment", "upgrade_cloudflare_deployment", "cancel_cloudflare_deployment_upgrade"):
+        assert operations[operation][0]["if_match"] == "required"
+    assert operations["restore_memory_revision"][0]["if_match"] == "conditional"
+
+    _, cancel = operations["cancel_run"]
+    del cancel["x-a13n-safe-repeat"]
+    with pytest.raises(ValueError, match="wrong retry policy for cancel_run"):
         projection.load_operations(document, overlay)
 
 

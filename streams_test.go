@@ -28,7 +28,7 @@ func TestSessionFramesCitationsFragmentsAndReconnect(t *testing.T) {
 		if request > 1 {
 			return
 		}
-		for event, data := range map[string]string{"items": `{"run_id":"run","thread_id":"thr","first":0,"items":[],"complete":false,"continuation":null}`, "gap": `{"run_id":"run","thread_id":"thr"}`, "app_ready": `{"run_id":"run","thread_id":"thr","apps":[]}`, "schedule": `{"session_id":"ses","schedule_id":"sch","configuration":{},"progress":{}}`, "occurrence": `{"session_id":"ses","schedule_id":"sch","occurrence":{"id":"occ"}}`, "interactions": `{"thread_id":"thr","requests":[]}`} {
+		for event, data := range map[string]string{"items": `{"run_id":"run","thread_id":"thr","first":0,"items":[],"complete":false}`, "gap": `{"run_id":"run","thread_id":"thr"}`, "app_ready": `{"run_id":"run","thread_id":"thr","apps":[]}`, "schedule": `{"session_id":"ses","schedule_id":"sch","configuration":{},"progress":{}}`, "occurrence": `{"session_id":"ses","schedule_id":"sch","occurrence":{"id":"occ"}}`, "interactions": `{"thread_id":"thr","requests":[]}`} {
 			_, _ = fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event, data)
 		}
 		original := `{"type":"CUSTOM","name":"a13n.text_citations","value":{"event":{"message_id":"m","replace":true,"citations":[{"sources":[{"kind":"web","url":"https://example.com/"}]}]}}}`
@@ -236,35 +236,5 @@ func TestRealtimeRefusalRetainsAPIError(t *testing.T) {
 	var status *a13n.APIStatusError
 	if !errors.As(err, &status) || status.Code != "forbidden" || status.Reason != "ticket_scope" || status.RequestID != "req" {
 		t.Fatalf("refusal evidence was lost: %v", err)
-	}
-}
-
-func TestSessionContinuesAnIncompleteCustomEventFromSnapshot(t *testing.T) {
-	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/event-stream")
-		first := `{"type":"CUSTOM","name":"a13n.text_citations",`
-		rest := `"value":{"event":{"message_id":"m","citations":[]}}}`
-		_, _ = fmt.Fprintf(w, `event: items
-data: {"thread_id":"thr","run_id":"run","first":0,"items":[],"complete":false,"continuation":{"run_id":"run","fragments":{"pending":{"f":{"count":2,"parts":[%q]}}}}}
-
-event: delta
-data: {"run_id":"run","thread_id":"thr","attempt":1,"sequence":2,"item":null,"event":{"type":"CUSTOM","name":"a13n.stream.fragment","value":{"id":"f","index":1,"count":2,"data":%q}}}
-
-`, first, rest)
-	})
-	stream, err := c.Sessions.Handle("ses").Stream(context.Background())
-	stream = must(t, stream, err)
-	seen := false
-	for frame, err := range stream.Events() {
-		if err != nil {
-			t.Fatal(err)
-		}
-		if delta, ok := frame.(*a13n.SessionDeltaFrame); ok {
-			citation, ok := delta.AGUI.(*a13n.TextCitationsEvent)
-			seen = ok && citation.MessageID == "m"
-		}
-	}
-	if !seen {
-		t.Fatal("fragment continuation did not produce its complete event")
 	}
 }

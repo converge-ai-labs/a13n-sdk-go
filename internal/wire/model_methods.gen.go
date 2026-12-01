@@ -41,6 +41,8 @@ func (DeploymentCreate) String() string          { return "DeploymentCreate{[RED
 func (v DeploymentCreate) GoString() string      { return v.String() }
 func (DeploymentRetry) String() string           { return "DeploymentRetry{[REDACTED]}" }
 func (v DeploymentRetry) GoString() string       { return v.String() }
+func (DeploymentUpgrade) String() string         { return "DeploymentUpgrade{[REDACTED]}" }
+func (v DeploymentUpgrade) GoString() string     { return v.String() }
 func (m Device) ETag() string                    { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (DeviceCredential) String() string          { return "DeviceCredential{[REDACTED]}" }
 func (v DeviceCredential) GoString() string      { return v.String() }
