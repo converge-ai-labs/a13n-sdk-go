@@ -709,13 +709,46 @@ func (e ClientConnectionObservationState) Valid() bool {
 
 // Defines values for ClientOutputAlternativeKind.
 const (
-	ClientTool ClientOutputAlternativeKind = "client_tool"
+	ClientOutputAlternativeKindClientTool ClientOutputAlternativeKind = "client_tool"
 )
 
 // Valid indicates whether the value is a known member of the ClientOutputAlternativeKind enum.
 func (e ClientOutputAlternativeKind) Valid() bool {
 	switch e {
-	case ClientTool:
+	case ClientOutputAlternativeKindClientTool:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientOutputAlternativeMode.
+const (
+	ClientOutputAlternativeModeBlocking ClientOutputAlternativeMode = "blocking"
+)
+
+// Valid indicates whether the value is a known member of the ClientOutputAlternativeMode enum.
+func (e ClientOutputAlternativeMode) Valid() bool {
+	switch e {
+	case ClientOutputAlternativeModeBlocking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientToolDefinitionMode.
+const (
+	ClientToolDefinitionModeAsync    ClientToolDefinitionMode = "async"
+	ClientToolDefinitionModeBlocking ClientToolDefinitionMode = "blocking"
+)
+
+// Valid indicates whether the value is a known member of the ClientToolDefinitionMode enum.
+func (e ClientToolDefinitionMode) Valid() bool {
+	switch e {
+	case ClientToolDefinitionModeAsync:
+		return true
+	case ClientToolDefinitionModeBlocking:
 		return true
 	default:
 		return false
@@ -857,6 +890,7 @@ func (e ComputerCheckStatus) Valid() bool {
 // Defines values for ConfigSection.
 const (
 	ConfigSectionAll                          ConfigSection = "all"
+	ConfigSectionAsyncUserQuestions           ConfigSection = "async_user_questions"
 	ConfigSectionBuiltinSkills                ConfigSection = "builtin_skills"
 	ConfigSectionClientTools                  ConfigSection = "client_tools"
 	ConfigSectionConnectionTools              ConfigSection = "connection_tools"
@@ -887,6 +921,8 @@ const (
 func (e ConfigSection) Valid() bool {
 	switch e {
 	case ConfigSectionAll:
+		return true
+	case ConfigSectionAsyncUserQuestions:
 		return true
 	case ConfigSectionBuiltinSkills:
 		return true
@@ -1037,6 +1073,57 @@ func (e ConnectionTestOutcomeStatus) Valid() bool {
 	case ConnectionTestOutcomeStatusFailed:
 		return true
 	case ConnectionTestOutcomeStatusSucceeded:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConnectorEventState.
+const (
+	ConnectorEventStateFailed    ConnectorEventState = "failed"
+	ConnectorEventStateIgnored   ConnectorEventState = "ignored"
+	ConnectorEventStatePending   ConnectorEventState = "pending"
+	ConnectorEventStateStored    ConnectorEventState = "stored"
+	ConnectorEventStateSubmitted ConnectorEventState = "submitted"
+	ConnectorEventStateUnmatched ConnectorEventState = "unmatched"
+)
+
+// Valid indicates whether the value is a known member of the ConnectorEventState enum.
+func (e ConnectorEventState) Valid() bool {
+	switch e {
+	case ConnectorEventStateFailed:
+		return true
+	case ConnectorEventStateIgnored:
+		return true
+	case ConnectorEventStatePending:
+		return true
+	case ConnectorEventStateStored:
+		return true
+	case ConnectorEventStateSubmitted:
+		return true
+	case ConnectorEventStateUnmatched:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConnectorTriggerState.
+const (
+	ConnectorTriggerStateEnabled ConnectorTriggerState = "enabled"
+	ConnectorTriggerStatePaused  ConnectorTriggerState = "paused"
+	ConnectorTriggerStateRetired ConnectorTriggerState = "retired"
+)
+
+// Valid indicates whether the value is a known member of the ConnectorTriggerState enum.
+func (e ConnectorTriggerState) Valid() bool {
+	switch e {
+	case ConnectorTriggerStateEnabled:
+		return true
+	case ConnectorTriggerStatePaused:
+		return true
+	case ConnectorTriggerStateRetired:
 		return true
 	default:
 		return false
@@ -1363,16 +1450,16 @@ func (e DeploymentCleanup) Valid() bool {
 
 // Defines values for DeploymentOperation.
 const (
-	Deploy DeploymentOperation = "deploy"
-	Retire DeploymentOperation = "retire"
+	DeploymentOperationDeploy DeploymentOperation = "deploy"
+	DeploymentOperationRetire DeploymentOperation = "retire"
 )
 
 // Valid indicates whether the value is a known member of the DeploymentOperation enum.
 func (e DeploymentOperation) Valid() bool {
 	switch e {
-	case Deploy:
+	case DeploymentOperationDeploy:
 		return true
-	case Retire:
+	case DeploymentOperationRetire:
 		return true
 	default:
 		return false
@@ -2234,6 +2321,42 @@ func (e ErrorCode) Valid() bool {
 	}
 }
 
+// Defines values for EventThreadTargetMode.
+const (
+	EventThreadTargetModeNewThread EventThreadTargetMode = "new_thread"
+)
+
+// Valid indicates whether the value is a known member of the EventThreadTargetMode enum.
+func (e EventThreadTargetMode) Valid() bool {
+	switch e {
+	case EventThreadTargetModeNewThread:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExecutionKind.
+const (
+	ExecutionKindExternal ExecutionKind = "external"
+	ExecutionKindMcpTask  ExecutionKind = "mcp_task"
+	ExecutionKindShell    ExecutionKind = "shell"
+)
+
+// Valid indicates whether the value is a known member of the ExecutionKind enum.
+func (e ExecutionKind) Valid() bool {
+	switch e {
+	case ExecutionKindExternal:
+		return true
+	case ExecutionKindMcpTask:
+		return true
+	case ExecutionKindShell:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExecutionObservationSource.
 const (
 	ExecutionObservationSourceLive        ExecutionObservationSource = "live"
@@ -2315,6 +2438,21 @@ func (e ExistingRunEnvironmentOutputMode) Valid() bool {
 	}
 }
 
+// Defines values for ExistingThreadTargetMode.
+const (
+	ExistingThreadTargetModeThread ExistingThreadTargetMode = "thread"
+)
+
+// Valid indicates whether the value is a known member of the ExistingThreadTargetMode enum.
+func (e ExistingThreadTargetMode) Valid() bool {
+	switch e {
+	case ExistingThreadTargetModeThread:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExportProtocol.
 const (
 	Grpc         ExportProtocol = "grpc"
@@ -2333,6 +2471,24 @@ func (e ExportProtocol) Valid() bool {
 	}
 }
 
+// Defines values for ExternalExecutionKind.
+const (
+	ExternalExecutionKindAskUserQuestion ExternalExecutionKind = "ask_user_question"
+	ExternalExecutionKindClientTool      ExternalExecutionKind = "client_tool"
+)
+
+// Valid indicates whether the value is a known member of the ExternalExecutionKind enum.
+func (e ExternalExecutionKind) Valid() bool {
+	switch e {
+	case ExternalExecutionKindAskUserQuestion:
+		return true
+	case ExternalExecutionKindClientTool:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FailedStatus.
 const (
 	FailedStatusFailed FailedStatus = "failed"
@@ -2342,6 +2498,21 @@ const (
 func (e FailedStatus) Valid() bool {
 	switch e {
 	case FailedStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FailedResponseStatus.
+const (
+	FailedResponseStatusFailed FailedResponseStatus = "failed"
+)
+
+// Valid indicates whether the value is a known member of the FailedResponseStatus enum.
+func (e FailedResponseStatus) Valid() bool {
+	switch e {
+	case FailedResponseStatusFailed:
 		return true
 	default:
 		return false
@@ -3542,7 +3713,9 @@ const (
 	PlatformGroupConnections          PlatformGroup = "connections"
 	PlatformGroupEgressCredentials    PlatformGroup = "egress_credentials"
 	PlatformGroupEnvironmentTemplates PlatformGroup = "environment_templates"
+	PlatformGroupEnvironments         PlatformGroup = "environments"
 	PlatformGroupExecution            PlatformGroup = "execution"
+	PlatformGroupExecutionControl     PlatformGroup = "execution_control"
 	PlatformGroupModels               PlatformGroup = "models"
 	PlatformGroupProviders            PlatformGroup = "providers"
 	PlatformGroupSchedules            PlatformGroup = "schedules"
@@ -3562,7 +3735,11 @@ func (e PlatformGroup) Valid() bool {
 		return true
 	case PlatformGroupEnvironmentTemplates:
 		return true
+	case PlatformGroupEnvironments:
+		return true
 	case PlatformGroupExecution:
+		return true
+	case PlatformGroupExecutionControl:
 		return true
 	case PlatformGroupModels:
 		return true
@@ -3761,6 +3938,51 @@ func (e ReadView) Valid() bool {
 	case ReadViewCompact:
 		return true
 	case ReadViewDetailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RealtimeAvailabilityMaturity.
+const (
+	RealtimeAvailabilityMaturityAlpha RealtimeAvailabilityMaturity = "alpha"
+)
+
+// Valid indicates whether the value is a known member of the RealtimeAvailabilityMaturity enum.
+func (e RealtimeAvailabilityMaturity) Valid() bool {
+	switch e {
+	case RealtimeAvailabilityMaturityAlpha:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RealtimeSessionTicketMaturity.
+const (
+	RealtimeSessionTicketMaturityAlpha RealtimeSessionTicketMaturity = "alpha"
+)
+
+// Valid indicates whether the value is a known member of the RealtimeSessionTicketMaturity enum.
+func (e RealtimeSessionTicketMaturity) Valid() bool {
+	switch e {
+	case RealtimeSessionTicketMaturityAlpha:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RealtimeSessionTicketSubprotocol.
+const (
+	A13nRealtimeV1 RealtimeSessionTicketSubprotocol = "a13n.realtime.v1"
+)
+
+// Valid indicates whether the value is a known member of the RealtimeSessionTicketSubprotocol enum.
+func (e RealtimeSessionTicketSubprotocol) Valid() bool {
+	switch e {
+	case A13nRealtimeV1:
 		return true
 	default:
 		return false
@@ -4064,6 +4286,21 @@ func (e RunViewRevisionSelection) Valid() bool {
 	case RunViewRevisionSelectionPinned:
 		return true
 	case RunViewRevisionSelectionSnapshot:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SavedNewThreadTargetMode.
+const (
+	SavedNewThreadTargetModeNewThread SavedNewThreadTargetMode = "new_thread"
+)
+
+// Valid indicates whether the value is a known member of the SavedNewThreadTargetMode enum.
+func (e SavedNewThreadTargetMode) Valid() bool {
+	switch e {
+	case SavedNewThreadTargetModeNewThread:
 		return true
 	default:
 		return false
@@ -4514,6 +4751,21 @@ func (e Steering) Valid() bool {
 	}
 }
 
+// Defines values for StoreOnlyMode.
+const (
+	StoreOnlyModeStoreOnly StoreOnlyMode = "store_only"
+)
+
+// Valid indicates whether the value is a known member of the StoreOnlyMode enum.
+func (e StoreOnlyMode) Valid() bool {
+	switch e {
+	case StoreOnlyModeStoreOnly:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StructuredOutputAlternativeKind.
 const (
 	Structured StructuredOutputAlternativeKind = "structured"
@@ -4559,6 +4811,21 @@ func (e SubagentsOutputMode) Valid() bool {
 	case SubagentsOutputModeAsync:
 		return true
 	case SubagentsOutputModeInline:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SuccessfulResponseStatus.
+const (
+	SuccessfulResponseStatusSucceeded SuccessfulResponseStatus = "succeeded"
+)
+
+// Valid indicates whether the value is a known member of the SuccessfulResponseStatus enum.
+func (e SuccessfulResponseStatus) Valid() bool {
+	switch e {
+	case SuccessfulResponseStatusSucceeded:
 		return true
 	default:
 		return false
@@ -4625,6 +4892,45 @@ const (
 func (e TextReadRepresentation) Valid() bool {
 	switch e {
 	case Fragment:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ThreadDetailOrigin.
+const (
+	ThreadDetailOriginChild ThreadDetailOrigin = "child"
+	ThreadDetailOriginFork  ThreadDetailOrigin = "fork"
+	ThreadDetailOriginNew   ThreadDetailOrigin = "new"
+)
+
+// Valid indicates whether the value is a known member of the ThreadDetailOrigin enum.
+func (e ThreadDetailOrigin) Valid() bool {
+	switch e {
+	case ThreadDetailOriginChild:
+		return true
+	case ThreadDetailOriginFork:
+		return true
+	case ThreadDetailOriginNew:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ThreadDetailPurpose.
+const (
+	ThreadDetailPurposeConversation       ThreadDetailPurpose = "conversation"
+	ThreadDetailPurposeMemoryOrganization ThreadDetailPurpose = "memory_organization"
+)
+
+// Valid indicates whether the value is a known member of the ThreadDetailPurpose enum.
+func (e ThreadDetailPurpose) Valid() bool {
+	switch e {
+	case ThreadDetailPurposeConversation:
+		return true
+	case ThreadDetailPurposeMemoryOrganization:
 		return true
 	default:
 		return false
@@ -4886,6 +5192,24 @@ func (e TraceBackendType) Valid() bool {
 	}
 }
 
+// Defines values for Transport.
+const (
+	Webrtc    Transport = "webrtc"
+	Websocket Transport = "websocket"
+)
+
+// Valid indicates whether the value is a known member of the Transport enum.
+func (e Transport) Valid() bool {
+	switch e {
+	case Webrtc:
+		return true
+	case Websocket:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Trigger.
 const (
 	TriggerBrowserHandback Trigger = "browser_handback"
@@ -4894,6 +5218,7 @@ const (
 	TriggerDesktopHandback Trigger = "desktop_handback"
 	TriggerInput           Trigger = "input"
 	TriggerQueued          Trigger = "queued"
+	TriggerRealtime        Trigger = "realtime"
 	TriggerResume          Trigger = "resume"
 	TriggerSpawned         Trigger = "spawned"
 	TriggerToolResult      Trigger = "tool_result"
@@ -4913,6 +5238,8 @@ func (e Trigger) Valid() bool {
 	case TriggerInput:
 		return true
 	case TriggerQueued:
+		return true
+	case TriggerRealtime:
 		return true
 	case TriggerResume:
 		return true
@@ -5330,6 +5657,7 @@ func (e A13nServiceRunsEnvironmentsDesktopSchemasViewerMode) Valid() bool {
 // Defines values for CompareAgentRevisionsParamsSection.
 const (
 	CompareAgentRevisionsParamsSectionAll                          CompareAgentRevisionsParamsSection = "all"
+	CompareAgentRevisionsParamsSectionAsyncUserQuestions           CompareAgentRevisionsParamsSection = "async_user_questions"
 	CompareAgentRevisionsParamsSectionBuiltinSkills                CompareAgentRevisionsParamsSection = "builtin_skills"
 	CompareAgentRevisionsParamsSectionClientTools                  CompareAgentRevisionsParamsSection = "client_tools"
 	CompareAgentRevisionsParamsSectionConnectionTools              CompareAgentRevisionsParamsSection = "connection_tools"
@@ -5360,6 +5688,8 @@ const (
 func (e CompareAgentRevisionsParamsSection) Valid() bool {
 	switch e {
 	case CompareAgentRevisionsParamsSectionAll:
+		return true
+	case CompareAgentRevisionsParamsSectionAsyncUserQuestions:
 		return true
 	case CompareAgentRevisionsParamsSectionBuiltinSkills:
 		return true
@@ -5465,6 +5795,30 @@ func (e ListAssetsParamsOrder) Valid() bool {
 	case Id:
 		return true
 	case Newest:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TransitionConnectorTriggerParamsCommand.
+const (
+	TransitionConnectorTriggerParamsCommandEnable    TransitionConnectorTriggerParamsCommand = "enable"
+	TransitionConnectorTriggerParamsCommandPause     TransitionConnectorTriggerParamsCommand = "pause"
+	TransitionConnectorTriggerParamsCommandReconcile TransitionConnectorTriggerParamsCommand = "reconcile"
+	TransitionConnectorTriggerParamsCommandRetire    TransitionConnectorTriggerParamsCommand = "retire"
+)
+
+// Valid indicates whether the value is a known member of the TransitionConnectorTriggerParamsCommand enum.
+func (e TransitionConnectorTriggerParamsCommand) Valid() bool {
+	switch e {
+	case TransitionConnectorTriggerParamsCommandEnable:
+		return true
+	case TransitionConnectorTriggerParamsCommandPause:
+		return true
+	case TransitionConnectorTriggerParamsCommandReconcile:
+		return true
+	case TransitionConnectorTriggerParamsCommandRetire:
 		return true
 	default:
 		return false
@@ -5636,6 +5990,7 @@ func (e GetRunAgentParamsSection) Valid() bool {
 // Defines values for GetRunAgentParamsPart.
 const (
 	GetRunAgentParamsPartAll                          GetRunAgentParamsPart = "all"
+	GetRunAgentParamsPartAsyncUserQuestions           GetRunAgentParamsPart = "async_user_questions"
 	GetRunAgentParamsPartBuiltinSkills                GetRunAgentParamsPart = "builtin_skills"
 	GetRunAgentParamsPartClientTools                  GetRunAgentParamsPart = "client_tools"
 	GetRunAgentParamsPartConnectionTools              GetRunAgentParamsPart = "connection_tools"
@@ -5666,6 +6021,8 @@ const (
 func (e GetRunAgentParamsPart) Valid() bool {
 	switch e {
 	case GetRunAgentParamsPartAll:
+		return true
+	case GetRunAgentParamsPartAsyncUserQuestions:
 		return true
 	case GetRunAgentParamsPartBuiltinSkills:
 		return true
@@ -6212,6 +6569,8 @@ type Agent struct {
 
 // AgentConfigInput defines model for AgentConfig-Input.
 type AgentConfigInput struct {
+	AsyncUserQuestions *bool `json:"async_user_questions,omitempty"`
+
 	// BackgroundCompaction Host-selected overlap policy, separate from the common compaction trigger.
 	BackgroundCompaction         *BackgroundCompactionPolicy             `json:"background_compaction,omitempty"`
 	BuiltinSkills                *[]BuiltinSkillName                     `json:"builtin_skills,omitempty"`
@@ -6267,6 +6626,8 @@ type AgentConfigInput_ToolSearch struct {
 
 // AgentConfigOutput defines model for AgentConfig-Output.
 type AgentConfigOutput struct {
+	AsyncUserQuestions *bool `json:"async_user_questions,omitempty"`
+
 	// BackgroundCompaction Host-selected overlap policy, separate from the common compaction trigger.
 	BackgroundCompaction         *BackgroundCompactionPolicy             `json:"background_compaction,omitempty"`
 	BuiltinSkills                *[]BuiltinSkillName                     `json:"builtin_skills,omitempty"`
@@ -6540,7 +6901,10 @@ type Analysis struct {
 
 // AnalysisCreate defines model for AnalysisCreate.
 type AnalysisCreate struct {
-	AgentId       nullable.Nullable[string]    `json:"agent_id,omitempty"`
+	AgentId nullable.Nullable[string] `json:"agent_id,omitempty"`
+
+	// Attribute Root-span key:value selectors matching the trace listing rules, combined with AND. With agent_id, searches the Agent's newest 100 ended Runs in the window.
+	Attribute     *[]string                    `json:"attribute,omitempty"`
 	Instructions  *string                      `json:"instructions,omitempty"`
 	MaxTraces     *int                         `json:"max_traces,omitempty"`
 	Presets       *[]Preset                    `json:"presets,omitempty"`
@@ -7079,6 +7443,7 @@ type CatalogModel struct {
 	// Characteristics Resolved Harness characteristics of the active Agent model.
 	Characteristics HarnessModelCharacteristicsOutput          `json:"characteristics"`
 	Identity        string                                     `json:"identity"`
+	ModelApi        nullable.Nullable[string]                  `json:"model_api,omitempty"`
 	Name            string                                     `json:"name"`
 	Pricing         nullable.Nullable[ModelPricingEntryOutput] `json:"pricing"`
 	PricingWarning  nullable.Nullable[string]                  `json:"pricing_warning"`
@@ -7179,25 +7544,33 @@ type ClientEnvironmentConfiguration struct {
 
 // ClientOutputAlternative defines model for ClientOutputAlternative.
 type ClientOutputAlternative struct {
-	Description nullable.Nullable[string]   `json:"description,omitempty"`
-	Kind        ClientOutputAlternativeKind `json:"kind"`
-	Name        string                      `json:"name"`
-	Resources   *map[string]interface{}     `json:"resources,omitempty"`
-	Schema      map[string]JsonValue        `json:"schema"`
+	Description nullable.Nullable[string]    `json:"description,omitempty"`
+	Kind        ClientOutputAlternativeKind  `json:"kind"`
+	Mode        *ClientOutputAlternativeMode `json:"mode,omitempty"`
+	Name        string                       `json:"name"`
+	Resources   *map[string]interface{}      `json:"resources,omitempty"`
+	Schema      map[string]JsonValue         `json:"schema"`
 }
 
 // ClientOutputAlternativeKind defines model for ClientOutputAlternative.Kind.
 type ClientOutputAlternativeKind string
+
+// ClientOutputAlternativeMode defines model for ClientOutputAlternative.Mode.
+type ClientOutputAlternativeMode string
 
 // ClientToolDefinition Portable model guidance for one externally executed client tool.
 type ClientToolDefinition struct {
 	Description          string                          `json:"description"`
 	Instruction          nullable.Nullable[string]       `json:"instruction,omitempty"`
 	Metadata             *map[string]JsonValue           `json:"metadata,omitempty"`
+	Mode                 *ClientToolDefinitionMode       `json:"mode,omitempty"`
 	Name                 string                          `json:"name"`
 	ParametersJsonSchema map[string]JsonValue            `json:"parameters_json_schema"`
 	Permission           *ClientToolDefinitionPermission `json:"permission,omitempty"`
 }
+
+// ClientToolDefinitionMode defines model for ClientToolDefinition.Mode.
+type ClientToolDefinitionMode string
 
 // ClientToolDefinitionPermission defines model for ClientToolDefinition.Permission.
 type ClientToolDefinitionPermission string
@@ -7408,8 +7781,17 @@ type ConnectorApp struct {
 
 // ConnectorAppPage defines model for ConnectorAppPage.
 type ConnectorAppPage struct {
-	Items      []ConnectorApp            `json:"items"`
+	Items      []ConnectorAppSummary     `json:"items"`
 	NextCursor nullable.Nullable[string] `json:"next_cursor"`
+}
+
+// ConnectorAppSummary defines model for ConnectorAppSummary.
+type ConnectorAppSummary struct {
+	AuthenticationMethods []string                  `json:"authentication_methods"`
+	Description           nullable.Nullable[string] `json:"description"`
+	Key                   string                    `json:"key"`
+	LogoUrl               nullable.Nullable[string] `json:"logo_url"`
+	Name                  string                    `json:"name"`
 }
 
 // ConnectorConfig One app of a connector provider and the actions it exposes; `setup` is validated by the provider type.
@@ -7418,6 +7800,52 @@ type ConnectorConfig struct {
 	App     string                `json:"app"`
 	Setup   *map[string]JsonValue `json:"setup,omitempty"`
 }
+
+// ConnectorEvent defines model for ConnectorEvent.
+type ConnectorEvent struct {
+	Attempts   int                                     `json:"attempts"`
+	CreatedAt  time.Time                               `json:"created_at"`
+	EventType  string                                  `json:"event_type"`
+	Failure    nullable.Nullable[string]               `json:"failure"`
+	Id         string                                  `json:"id"`
+	InboxId    nullable.Nullable[string]               `json:"inbox_id"`
+	OccurredAt time.Time                               `json:"occurred_at"`
+	Payload    nullable.Nullable[map[string]JsonValue] `json:"payload"`
+	ProviderId string                                  `json:"provider_id"`
+	Retryable  *bool                                   `json:"retryable,omitempty"`
+	SourceId   string                                  `json:"source_id"`
+	State      ConnectorEventState                     `json:"state"`
+	ThreadId   nullable.Nullable[string]               `json:"thread_id"`
+	TriggerId  nullable.Nullable[string]               `json:"trigger_id"`
+	Version    int                                     `json:"version"`
+}
+
+// ConnectorEventState defines model for ConnectorEvent.State.
+type ConnectorEventState string
+
+// ConnectorTrigger defines model for ConnectorTrigger.
+type ConnectorTrigger struct {
+	ConnectionId  string                    `json:"connection_id"`
+	CreatedAt     time.Time                 `json:"created_at"`
+	Definition    EventType                 `json:"definition"`
+	EventType     string                    `json:"event_type"`
+	Failure       nullable.Nullable[string] `json:"failure"`
+	Id            string                    `json:"id"`
+	Name          string                    `json:"name"`
+	OperationKind nullable.Nullable[string] `json:"operation_kind"`
+	Parameters    map[string]JsonValue      `json:"parameters"`
+	ProviderId    string                    `json:"provider_id"`
+	RemoteId      nullable.Nullable[string] `json:"remote_id"`
+	Retryable     *bool                     `json:"retryable,omitempty"`
+	State         ConnectorTriggerState     `json:"state"`
+	Target        SavedTarget               `json:"target"`
+	UpdatedAt     time.Time                 `json:"updated_at"`
+	Version       int                       `json:"version"`
+	WorkspaceId   string                    `json:"workspace_id"`
+}
+
+// ConnectorTriggerState defines model for ConnectorTrigger.State.
+type ConnectorTriggerState string
 
 // ContentRef An immutable Host-owned value, loaded through that Host's authorized content API.
 type ContentRef struct {
@@ -8251,6 +8679,44 @@ type Event struct {
 	Type           nullable.Nullable[string] `json:"type,omitempty"`
 }
 
+// EventPage defines model for EventPage.
+type EventPage struct {
+	Items      []ConnectorEvent          `json:"items"`
+	NextCursor nullable.Nullable[string] `json:"next_cursor"`
+}
+
+// EventThreadTarget defines model for EventThreadTarget.
+type EventThreadTarget struct {
+	AgentId         string                    `json:"agent_id"`
+	AgentRevisionId nullable.Nullable[string] `json:"agent_revision_id,omitempty"`
+	Instruction     *string                   `json:"instruction,omitempty"`
+	Mode            *EventThreadTargetMode    `json:"mode,omitempty"`
+	PrincipalId     string                    `json:"principal_id"`
+	SessionId       string                    `json:"session_id"`
+}
+
+// EventThreadTargetMode defines model for EventThreadTarget.Mode.
+type EventThreadTargetMode string
+
+// EventType defines model for EventType.
+type EventType struct {
+	App                   string                                  `json:"app"`
+	ConfigSchema          map[string]JsonValue                    `json:"config_schema"`
+	Description           *string                                 `json:"description,omitempty"`
+	Instructions          *string                                 `json:"instructions,omitempty"`
+	Key                   string                                  `json:"key"`
+	Name                  string                                  `json:"name"`
+	PayloadSchema         nullable.Nullable[map[string]JsonValue] `json:"payload_schema,omitempty"`
+	RequiresProviderSetup *bool                                   `json:"requires_provider_setup,omitempty"`
+	Version               nullable.Nullable[string]               `json:"version,omitempty"`
+}
+
+// EventTypePage defines model for EventTypePage.
+type EventTypePage struct {
+	Items      []EventType            `json:"items"`
+	NextCursor nullable.Nullable[any] `json:"next_cursor,omitempty"`
+}
+
 // Evidence defines model for Evidence.
 type Evidence struct {
 	RunId   string    `json:"run_id"`
@@ -8258,9 +8724,12 @@ type Evidence struct {
 	TraceId string    `json:"trace_id"`
 }
 
+// ExecutionKind defines model for ExecutionKind.
+type ExecutionKind string
+
 // ExecutionObservation defines model for ExecutionObservation.
 type ExecutionObservation struct {
-	// Execution Run identity is the Service Run; attempt and worker identify the retained owner.
+	// Execution Attempt identifies the origin. Worker identifies the owner of a worker-backed execution.
 	Execution ExecutionView                   `json:"execution"`
 	Shell     nullable.Nullable[ShellPreview] `json:"shell,omitempty"`
 	Source    ExecutionObservationSource      `json:"source"`
@@ -8282,26 +8751,28 @@ type ExecutionPage struct {
 	NextCursor nullable.Nullable[string] `json:"next_cursor"`
 }
 
-// ExecutionView Run identity is the Service Run; attempt and worker identify the retained owner.
+// ExecutionView Attempt identifies the origin. Worker identifies the owner of a worker-backed execution.
 type ExecutionView struct {
-	AttemptId            string                       `json:"attempt_id"`
-	CancelRequested      *bool                        `json:"cancel_requested,omitempty"`
-	CancelRequestedAt    nullable.Nullable[time.Time] `json:"cancel_requested_at"`
-	CompletedAt          nullable.Nullable[time.Time] `json:"completed_at,omitempty"`
-	CreatedAt            *time.Time                   `json:"created_at,omitempty"`
-	DeliveryAcknowledged *bool                        `json:"delivery_acknowledged,omitempty"`
-	Error                nullable.Nullable[string]    `json:"error,omitempty"`
-	ExecutionId          string                       `json:"execution_id"`
-	ExpiresAt            nullable.Nullable[time.Time] `json:"expires_at"`
-	FirstDeliveredAt     nullable.Nullable[time.Time] `json:"first_delivered_at"`
-	ForegroundReleased   *bool                        `json:"foreground_released,omitempty"`
-	ResultAvailable      *bool                        `json:"result_available,omitempty"`
-	RunId                string                       `json:"run_id"`
-	Status               *ExecutionViewStatus         `json:"status,omitempty"`
-	ThreadId             string                       `json:"thread_id"`
-	ToolCallId           string                       `json:"tool_call_id"`
-	ToolName             string                       `json:"tool_name"`
-	WorkerId             string                       `json:"worker_id"`
+	AttemptId            string                                   `json:"attempt_id"`
+	CancelRequested      *bool                                    `json:"cancel_requested,omitempty"`
+	CancelRequestedAt    nullable.Nullable[time.Time]             `json:"cancel_requested_at"`
+	CompletedAt          nullable.Nullable[time.Time]             `json:"completed_at,omitempty"`
+	CreatedAt            *time.Time                               `json:"created_at,omitempty"`
+	DeliveryAcknowledged *bool                                    `json:"delivery_acknowledged,omitempty"`
+	Error                nullable.Nullable[string]                `json:"error,omitempty"`
+	ExecutionId          string                                   `json:"execution_id"`
+	ExpiresAt            nullable.Nullable[time.Time]             `json:"expires_at"`
+	External             nullable.Nullable[ExternalExecutionView] `json:"external,omitempty"`
+	ExternalKind         nullable.Nullable[ExternalExecutionKind] `json:"external_kind,omitempty"`
+	FirstDeliveredAt     nullable.Nullable[time.Time]             `json:"first_delivered_at"`
+	ForegroundReleased   *bool                                    `json:"foreground_released,omitempty"`
+	ResultAvailable      *bool                                    `json:"result_available,omitempty"`
+	RunId                string                                   `json:"run_id"`
+	Status               *ExecutionViewStatus                     `json:"status,omitempty"`
+	ThreadId             string                                   `json:"thread_id"`
+	ToolCallId           string                                   `json:"tool_call_id"`
+	ToolName             string                                   `json:"tool_name"`
+	WorkerId             nullable.Nullable[string]                `json:"worker_id,omitempty"`
 }
 
 // ExecutionViewStatus defines model for ExecutionView.Status.
@@ -8333,6 +8804,19 @@ type ExistingRunEnvironmentOutput struct {
 // ExistingRunEnvironmentOutputMode defines model for ExistingRunEnvironmentOutput.Mode.
 type ExistingRunEnvironmentOutputMode string
 
+// ExistingThreadTarget defines model for ExistingThreadTarget.
+type ExistingThreadTarget struct {
+	AgentId         string                    `json:"agent_id"`
+	AgentRevisionId nullable.Nullable[string] `json:"agent_revision_id,omitempty"`
+	Instruction     *string                   `json:"instruction,omitempty"`
+	Mode            *ExistingThreadTargetMode `json:"mode,omitempty"`
+	PrincipalId     string                    `json:"principal_id"`
+	ThreadId        string                    `json:"thread_id"`
+}
+
+// ExistingThreadTargetMode defines model for ExistingThreadTarget.Mode.
+type ExistingThreadTargetMode string
+
 // Export defines model for Export.
 type Export struct {
 	Endpoint        string          `json:"endpoint"`
@@ -8352,6 +8836,16 @@ type ExportHealth struct {
 	Queued        *int                         `json:"queued,omitempty"`
 }
 
+// ExternalExecutionKind defines model for ExternalExecutionKind.
+type ExternalExecutionKind string
+
+// ExternalExecutionView defines model for ExternalExecutionView.
+type ExternalExecutionView struct {
+	Arguments        map[string]JsonValue  `json:"arguments"`
+	AwaitingResponse bool                  `json:"awaiting_response"`
+	Kind             ExternalExecutionKind `json:"kind"`
+}
+
 // ExternalTargetCreate An envd daemon someone runs, registered by its endpoint and the token it accepts.
 type ExternalTargetCreate struct {
 	Endpoint            string                    `json:"endpoint"`
@@ -8369,6 +8863,15 @@ type Failed struct {
 
 // FailedStatus defines model for Failed.Status.
 type FailedStatus string
+
+// FailedResponse defines model for FailedResponse.
+type FailedResponse struct {
+	Error  string               `json:"error"`
+	Status FailedResponseStatus `json:"status"`
+}
+
+// FailedResponseStatus defines model for FailedResponse.Status.
+type FailedResponseStatus string
 
 // Failure defines model for Failure.
 type Failure struct {
@@ -8657,6 +9160,24 @@ type HistoryPurge struct {
 
 // Hosts defines model for Hosts.
 type Hosts = []string
+
+// IceServer defines model for IceServer.
+type IceServer struct {
+	Credential nullable.Nullable[string] `json:"credential,omitempty"`
+	Urls       IceServer_Urls            `json:"urls"`
+	Username   nullable.Nullable[string] `json:"username,omitempty"`
+}
+
+// IceServerUrls0 defines model for IceServer.Urls.0.
+type IceServerUrls0 = string
+
+// IceServerUrls1 defines model for IceServer.Urls.1.
+type IceServerUrls1 = []string
+
+// IceServer_Urls defines model for IceServer.Urls.
+type IceServer_Urls struct {
+	union json.RawMessage
+}
 
 // ImageInputPolicy Preparation limits for one model's image input, not native ModelSettings.
 type ImageInputPolicy struct {
@@ -10449,27 +10970,29 @@ type ProviderTestStatus string
 
 // ProviderType defines model for ProviderType.
 type ProviderType struct {
-	Authentication         Authentication                                     `json:"authentication"`
-	BrowserRecipeSchema    nullable.Nullable[map[string]JsonValue]            `json:"browser_recipe_schema,omitempty"`
-	CatalogProviders       nullable.Nullable[[]string]                        `json:"catalog_providers,omitempty"`
-	ConfigurationSchema    map[string]JsonValue                               `json:"configuration_schema"`
-	CredentialSchema       nullable.Nullable[map[string]JsonValue]            `json:"credential_schema"`
-	DefaultModelApi        nullable.Nullable[string]                          `json:"default_model_api,omitempty"`
-	DisplayName            string                                             `json:"display_name"`
-	EnvironmentSchema      nullable.Nullable[map[string]JsonValue]            `json:"environment_schema,omitempty"`
-	ModelApiLabels         nullable.Nullable[map[string]string]               `json:"model_api_labels,omitempty"`
-	ModelApis              nullable.Nullable[[]string]                        `json:"model_apis,omitempty"`
-	OauthScheme            nullable.Nullable[string]                          `json:"oauth_scheme,omitempty"`
-	Operations             nullable.Nullable[[]WebOperation]                  `json:"operations,omitempty"`
-	SettingsSchemas        nullable.Nullable[map[string]map[string]JsonValue] `json:"settings_schemas,omitempty"`
-	SetupLabel             nullable.Nullable[string]                          `json:"setup_label"`
-	SetupUrl               nullable.Nullable[string]                          `json:"setup_url"`
-	SupportsDestroy        nullable.Nullable[bool]                            `json:"supports_destroy,omitempty"`
-	SupportsModelDiscovery *bool                                              `json:"supports_model_discovery,omitempty"`
-	SupportsStop           nullable.Nullable[bool]                            `json:"supports_stop,omitempty"`
-	SupportsTest           bool                                               `json:"supports_test"`
-	SupportsViewer         nullable.Nullable[bool]                            `json:"supports_viewer,omitempty"`
-	Type                   string                                             `json:"type"`
+	Authentication           Authentication                                     `json:"authentication"`
+	BrowserRecipeSchema      nullable.Nullable[map[string]JsonValue]            `json:"browser_recipe_schema,omitempty"`
+	CatalogProviders         nullable.Nullable[[]string]                        `json:"catalog_providers,omitempty"`
+	ConfigurationSchema      map[string]JsonValue                               `json:"configuration_schema"`
+	CredentialSchema         nullable.Nullable[map[string]JsonValue]            `json:"credential_schema"`
+	DefaultModelApi          nullable.Nullable[string]                          `json:"default_model_api,omitempty"`
+	DisplayName              string                                             `json:"display_name"`
+	EnvironmentSchema        nullable.Nullable[map[string]JsonValue]            `json:"environment_schema,omitempty"`
+	ModelApiLabels           nullable.Nullable[map[string]string]               `json:"model_api_labels,omitempty"`
+	ModelApis                nullable.Nullable[[]string]                        `json:"model_apis,omitempty"`
+	OauthScheme              nullable.Nullable[string]                          `json:"oauth_scheme,omitempty"`
+	Operations               nullable.Nullable[[]WebOperation]                  `json:"operations,omitempty"`
+	RealtimeModelApis        nullable.Nullable[[]string]                        `json:"realtime_model_apis,omitempty"`
+	SettingsSchemas          nullable.Nullable[map[string]map[string]JsonValue] `json:"settings_schemas,omitempty"`
+	SetupLabel               nullable.Nullable[string]                          `json:"setup_label"`
+	SetupUrl                 nullable.Nullable[string]                          `json:"setup_url"`
+	SupportsDestroy          nullable.Nullable[bool]                            `json:"supports_destroy,omitempty"`
+	SupportsModelDiscovery   *bool                                              `json:"supports_model_discovery,omitempty"`
+	SupportsRestrictedScrape nullable.Nullable[bool]                            `json:"supports_restricted_scrape,omitempty"`
+	SupportsStop             nullable.Nullable[bool]                            `json:"supports_stop,omitempty"`
+	SupportsTest             bool                                               `json:"supports_test"`
+	SupportsViewer           nullable.Nullable[bool]                            `json:"supports_viewer,omitempty"`
+	Type                     string                                             `json:"type"`
 }
 
 // ProviderTypePage defines model for ProviderTypePage.
@@ -10535,6 +11058,77 @@ type RangeQueryKind string
 
 // ReadView defines model for ReadView.
 type ReadView string
+
+// RealtimeAvailability defines model for RealtimeAvailability.
+type RealtimeAvailability struct {
+	AcceptsImages        *bool                         `json:"accepts_images,omitempty"`
+	AcceptsText          *bool                         `json:"accepts_text,omitempty"`
+	AudioInputHz         nullable.Nullable[int]        `json:"audio_input_hz,omitempty"`
+	AudioOutputHz        nullable.Nullable[int]        `json:"audio_output_hz,omitempty"`
+	CanStart             *bool                         `json:"can_start,omitempty"`
+	Maturity             *RealtimeAvailabilityMaturity `json:"maturity,omitempty"`
+	MaxDurationSeconds   nullable.Nullable[int]        `json:"max_duration_seconds,omitempty"`
+	MaxImagesPerInput    *int                          `json:"max_images_per_input,omitempty"`
+	Realtime             *bool                         `json:"realtime,omitempty"`
+	Reason               nullable.Nullable[string]     `json:"reason,omitempty"`
+	SupportedImageTypes  *[]string                     `json:"supported_image_types,omitempty"`
+	SupportsInterruption *bool                         `json:"supports_interruption,omitempty"`
+	Transports           *[]Transport                  `json:"transports,omitempty"`
+}
+
+// RealtimeAvailabilityMaturity defines model for RealtimeAvailability.Maturity.
+type RealtimeAvailabilityMaturity string
+
+// RealtimeSessionCreate defines model for RealtimeSessionCreate.
+type RealtimeSessionCreate struct {
+	AgentId            string                                   `json:"agent_id"`
+	AgentRevisionId    nullable.Nullable[string]                `json:"agent_revision_id,omitempty"`
+	Audio              *bool                                    `json:"audio,omitempty"`
+	Draft              *string                                  `json:"draft,omitempty"`
+	DraftAssetIds      *[]string                                `json:"draft_asset_ids,omitempty"`
+	Environments       *InitialMounts                           `json:"environments,omitempty"`
+	ForkRunId          nullable.Nullable[string]                `json:"fork_run_id,omitempty"`
+	FreshEnvironments  *bool                                    `json:"fresh_environments,omitempty"`
+	MaxDurationSeconds nullable.Nullable[int]                   `json:"max_duration_seconds,omitempty"`
+	MaxUsage           nullable.Nullable[UsageLimit]            `json:"max_usage,omitempty"`
+	Memories           *[]MemoryMount                           `json:"memories,omitempty"`
+	Memory             nullable.Nullable[SessionMemorySettings] `json:"memory,omitempty"`
+
+	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
+	Options   *RunOptionsInput          `json:"options,omitempty"`
+	ThreadId  nullable.Nullable[string] `json:"thread_id,omitempty"`
+	Transport *Transport                `json:"transport,omitempty"`
+}
+
+// RealtimeSessionTicket defines model for RealtimeSessionTicket.
+type RealtimeSessionTicket struct {
+	AudioInputHz  int `json:"audio_input_hz"`
+	AudioOutputHz int `json:"audio_output_hz"`
+
+	// ExpiresIn Ticket lifetime in seconds.
+	ExpiresIn          int                            `json:"expires_in"`
+	IceServers         *[]IceServer                   `json:"ice_servers,omitempty"`
+	Maturity           *RealtimeSessionTicketMaturity `json:"maturity,omitempty"`
+	MaxDurationSeconds int                            `json:"max_duration_seconds"`
+	RunId              string                         `json:"run_id"`
+	SessionId          string                         `json:"session_id"`
+
+	// Subprotocol Offer this protocol first and the ticket second.
+	Subprotocol RealtimeSessionTicketSubprotocol `json:"subprotocol"`
+	ThreadId    string                           `json:"thread_id"`
+
+	// Ticket Single-use connection credential. Pass it as the second WebSocket subprotocol.
+	Ticket string `json:"ticket"`
+
+	// WebsocketPath WebSocket path relative to the Service origin.
+	WebsocketPath string `json:"websocket_path"`
+}
+
+// RealtimeSessionTicketMaturity defines model for RealtimeSessionTicket.Maturity.
+type RealtimeSessionTicketMaturity string
+
+// RealtimeSessionTicketSubprotocol Offer this protocol first and the ticket second.
+type RealtimeSessionTicketSubprotocol string
 
 // RecipeOverrides defines model for RecipeOverrides.
 type RecipeOverrides struct {
@@ -11015,6 +11609,24 @@ type SandboxGrant struct {
 
 // SandboxPolicy defines model for SandboxPolicy.
 type SandboxPolicy struct {
+	union json.RawMessage
+}
+
+// SavedNewThreadTarget Old saved targets without a Session retain their original delivery behavior.
+type SavedNewThreadTarget struct {
+	AgentId         string                    `json:"agent_id"`
+	AgentRevisionId nullable.Nullable[string] `json:"agent_revision_id,omitempty"`
+	Instruction     *string                   `json:"instruction,omitempty"`
+	Mode            *SavedNewThreadTargetMode `json:"mode,omitempty"`
+	PrincipalId     string                    `json:"principal_id"`
+	SessionId       nullable.Nullable[string] `json:"session_id,omitempty"`
+}
+
+// SavedNewThreadTargetMode defines model for SavedNewThreadTarget.Mode.
+type SavedNewThreadTargetMode string
+
+// SavedTarget defines model for SavedTarget.
+type SavedTarget struct {
 	union json.RawMessage
 }
 
@@ -11770,6 +12382,14 @@ type StatusChangeStatus string
 // Steering defines model for Steering.
 type Steering string
 
+// StoreOnly defines model for StoreOnly.
+type StoreOnly struct {
+	Mode *StoreOnlyMode `json:"mode,omitempty"`
+}
+
+// StoreOnlyMode defines model for StoreOnly.Mode.
+type StoreOnlyMode string
+
 // StructuredOutputAlternative defines model for StructuredOutputAlternative.
 type StructuredOutputAlternative struct {
 	Description nullable.Nullable[string]       `json:"description,omitempty"`
@@ -11889,6 +12509,15 @@ type SubscriptionUpdate struct {
 	Url           nullable.Nullable[string]             `json:"url,omitempty"`
 }
 
+// SuccessfulResponse defines model for SuccessfulResponse.
+type SuccessfulResponse struct {
+	Status SuccessfulResponseStatus `json:"status"`
+	Value  JsonValue                `json:"value"`
+}
+
+// SuccessfulResponseStatus defines model for SuccessfulResponse.Status.
+type SuccessfulResponseStatus string
+
 // SystemInfo defines model for SystemInfo.
 type SystemInfo struct {
 	Architecture  nullable.Nullable[string] `json:"architecture,omitempty"`
@@ -11920,6 +12549,11 @@ type SystemMetrics struct {
 
 // SystemPreset defines model for SystemPreset.
 type SystemPreset string
+
+// Target defines model for Target.
+type Target struct {
+	union json.RawMessage
+}
 
 // Template defines model for Template.
 type Template struct {
@@ -12013,6 +12647,37 @@ type TextReadMediaType string
 
 // TextReadRepresentation defines model for TextRead.Representation.
 type TextReadRepresentation string
+
+// ThreadDetail defines model for ThreadDetail.
+type ThreadDetail struct {
+	AppId                nullable.Nullable[string]            `json:"app_id,omitempty"`
+	ArchivedAt           nullable.Nullable[time.Time]         `json:"archived_at"`
+	CreatedAt            time.Time                            `json:"created_at"`
+	CurrentRunId         nullable.Nullable[string]            `json:"current_run_id"`
+	EnvironmentMounts    []MountView                          `json:"environment_mounts"`
+	Execution            nullable.Nullable[ExecutionOverride] `json:"execution,omitempty"`
+	Id                   string                               `json:"id"`
+	Labels               map[string]string                    `json:"labels"`
+	LastRunId            nullable.Nullable[string]            `json:"last_run_id"`
+	McpHeaders           map[string]map[string]string         `json:"mcp_headers"`
+	Origin               ThreadDetailOrigin                   `json:"origin"`
+	OriginRunId          nullable.Nullable[string]            `json:"origin_run_id"`
+	OriginThreadId       nullable.Nullable[string]            `json:"origin_thread_id"`
+	OriginToolCallId     nullable.Nullable[string]            `json:"origin_tool_call_id"`
+	Purpose              *ThreadDetailPurpose                 `json:"purpose,omitempty"`
+	ScheduleOccurrenceId nullable.Nullable[string]            `json:"schedule_occurrence_id,omitempty"`
+	SessionId            string                               `json:"session_id"`
+	Subagent             nullable.Nullable[string]            `json:"subagent"`
+	UpdatedAt            time.Time                            `json:"updated_at"`
+	Version              int                                  `json:"version"`
+	WorkspaceId          string                               `json:"workspace_id"`
+}
+
+// ThreadDetailOrigin defines model for ThreadDetail.Origin.
+type ThreadDetailOrigin string
+
+// ThreadDetailPurpose defines model for ThreadDetail.Purpose.
+type ThreadDetailPurpose string
 
 // ThreadNavigation Bounded navigation metadata; positions count the complete Session before filtering.
 type ThreadNavigation struct {
@@ -12308,8 +12973,32 @@ type TraceSearchPage struct {
 	Total       int                       `json:"total"`
 }
 
+// Transport defines model for Transport.
+type Transport string
+
 // Trigger defines model for Trigger.
 type Trigger string
+
+// TriggerCreate defines model for TriggerCreate.
+type TriggerCreate struct {
+	ConnectionId string                `json:"connection_id"`
+	EventType    string                `json:"event_type"`
+	Name         string                `json:"name"`
+	Parameters   *map[string]JsonValue `json:"parameters,omitempty"`
+	Target       *Target               `json:"target,omitempty"`
+}
+
+// TriggerPage defines model for TriggerPage.
+type TriggerPage struct {
+	Items      []ConnectorTrigger        `json:"items"`
+	NextCursor nullable.Nullable[string] `json:"next_cursor"`
+}
+
+// TriggerUpdate defines model for TriggerUpdate.
+type TriggerUpdate struct {
+	Name   nullable.Nullable[string] `json:"name,omitempty"`
+	Target nullable.Nullable[Target] `json:"target,omitempty"`
+}
 
 // TypedQuery defines model for TypedQuery.
 type TypedQuery struct {
@@ -12546,6 +13235,19 @@ type WaitReason string
 
 // WebOperation defines model for WebOperation.
 type WebOperation string
+
+// Webhook defines model for Webhook.
+type Webhook struct {
+	Configured    bool                      `json:"configured"`
+	Failure       nullable.Nullable[string] `json:"failure"`
+	Operation     nullable.Nullable[string] `json:"operation"`
+	ProviderId    string                    `json:"provider_id"`
+	RemoteId      nullable.Nullable[string] `json:"remote_id"`
+	Retryable     bool                      `json:"retryable"`
+	SecretVersion int                       `json:"secret_version"`
+	Url           nullable.Nullable[string] `json:"url"`
+	Version       int                       `json:"version"`
+}
 
 // WebhookDelivery One webhook outbox row; its ID is the delivery ID receivers deduplicate by.
 type WebhookDelivery struct {
@@ -13236,6 +13938,31 @@ type IndexConnectionToolsParams struct {
 	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
 }
 
+// ListConnectorEventsParams defines parameters for ListConnectorEvents.
+type ListConnectorEventsParams struct {
+	TriggerId *string `form:"trigger_id,omitempty" json:"trigger_id,omitempty"`
+	Limit     *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// GetConnectorEventParams defines parameters for GetConnectorEvent.
+type GetConnectorEventParams struct {
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// RetryConnectorEventParams defines parameters for RetryConnectorEvent.
+type RetryConnectorEventParams struct {
+	// IfMatch The resource's ETag: `"{id}:{version}"` of its current view, `"{key}:{version}"` for a model
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
 // ListConnectorProvidersParams defines parameters for ListConnectorProviders.
 type ListConnectorProvidersParams struct {
 	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
@@ -13333,11 +14060,87 @@ type IndexConnectorActionsParams struct {
 	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
 }
 
+// ListConnectorEventTypesParams defines parameters for ListConnectorEventTypes.
+type ListConnectorEventTypesParams struct {
+	Refresh *bool `form:"refresh,omitempty" json:"refresh,omitempty"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// GetConnectorEventTypeParams defines parameters for GetConnectorEventType.
+type GetConnectorEventTypeParams struct {
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// GetConnectorEventWebhookParams defines parameters for GetConnectorEventWebhook.
+type GetConnectorEventWebhookParams struct {
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// ConfigureConnectorEventWebhookParams defines parameters for ConfigureConnectorEventWebhook.
+type ConfigureConnectorEventWebhookParams struct {
+	Rotate *bool `form:"rotate,omitempty" json:"rotate,omitempty"`
+
+	// IfMatch The resource's ETag: `"{id}:{version}"` of its current view, `"{key}:{version}"` for a model
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
 // TestConnectorProviderParams defines parameters for TestConnectorProvider.
 type TestConnectorProviderParams struct {
 	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
 	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
 }
+
+// ListConnectorTriggersParams defines parameters for ListConnectorTriggers.
+type ListConnectorTriggersParams struct {
+	ConnectionId *string `form:"connection_id,omitempty" json:"connection_id,omitempty"`
+	Limit        *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor       *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// CreateConnectorTriggerParams defines parameters for CreateConnectorTrigger.
+type CreateConnectorTriggerParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// GetConnectorTriggerParams defines parameters for GetConnectorTrigger.
+type GetConnectorTriggerParams struct {
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// UpdateConnectorTriggerParams defines parameters for UpdateConnectorTrigger.
+type UpdateConnectorTriggerParams struct {
+	// IfMatch The resource's ETag: `"{id}:{version}"` of its current view, `"{key}:{version}"` for a model
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// TransitionConnectorTriggerParams defines parameters for TransitionConnectorTrigger.
+type TransitionConnectorTriggerParams struct {
+	// IfMatch The resource's ETag: `"{id}:{version}"` of its current view, `"{key}:{version}"` for a model
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// TransitionConnectorTriggerParamsCommand defines parameters for TransitionConnectorTrigger.
+type TransitionConnectorTriggerParamsCommand string
 
 // ListDevicesParams defines parameters for ListDevices.
 type ListDevicesParams struct {
@@ -14517,6 +15320,24 @@ type ListPluginsParams struct {
 // ListProviderTypesParamsKind defines parameters for ListProviderTypes.
 type ListProviderTypesParamsKind string
 
+// RealtimeAvailabilityParams defines parameters for RealtimeAvailability.
+type RealtimeAvailabilityParams struct {
+	AgentId         string  `form:"agent_id" json:"agent_id"`
+	AgentRevisionId *string `form:"agent_revision_id,omitempty" json:"agent_revision_id,omitempty"`
+	ThreadId        *string `form:"thread_id,omitempty" json:"thread_id,omitempty"`
+	ForkRunId       *string `form:"fork_run_id,omitempty" json:"fork_run_id,omitempty"`
+	Model           *string `form:"model,omitempty" json:"model,omitempty"`
+
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// CreateRealtimeSessionParams defines parameters for CreateRealtimeSession.
+type CreateRealtimeSessionParams struct {
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
 // ListRunsParams defines parameters for ListRuns.
 type ListRunsParams struct {
 	// TextQuery All search terms must match one run's retained user/assistant text
@@ -15425,10 +16246,11 @@ type ThreadStreamParams struct {
 
 // ListToolExecutionsParams defines parameters for ListToolExecutions.
 type ListToolExecutionsParams struct {
-	RunId  *string `form:"run_id,omitempty" json:"run_id,omitempty"`
-	Active *bool   `form:"active,omitempty" json:"active,omitempty"`
-	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+	RunId  *string        `form:"run_id,omitempty" json:"run_id,omitempty"`
+	Active *bool          `form:"active,omitempty" json:"active,omitempty"`
+	Limit  *int           `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string        `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Kind   *ExecutionKind `form:"kind,omitempty" json:"kind,omitempty"`
 
 	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
 	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
@@ -15448,6 +16270,17 @@ type CancelToolExecutionParams struct {
 
 // ObserveToolExecutionParams defines parameters for ObserveToolExecution.
 type ObserveToolExecutionParams struct {
+	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
+	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
+}
+
+// RespondToToolExecutionJSONBody defines parameters for RespondToToolExecution.
+type RespondToToolExecutionJSONBody struct {
+	union json.RawMessage
+}
+
+// RespondToToolExecutionParams defines parameters for RespondToToolExecution.
+type RespondToToolExecutionParams struct {
 	// XWorkspaceID The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.
 	XWorkspaceID *string `json:"X-Workspace-ID,omitempty"`
 }
@@ -15522,6 +16355,9 @@ type ListTracesParams struct {
 	ThreadId  *string `form:"thread_id,omitempty" json:"thread_id,omitempty"`
 	RunId     *string `form:"run_id,omitempty" json:"run_id,omitempty"`
 
+	// AgentId Match the owning Service Run's recorded Agent ID. Traces without Agent correlation are excluded; omit this filter to retain historical lookup behavior.
+	AgentId *string `form:"agent_id,omitempty" json:"agent_id,omitempty"`
+
 	// Attribute key:value, an exact root span attribute
 	Attribute     *[]string  `form:"attribute,omitempty" json:"attribute,omitempty"`
 	StartedAfter  *time.Time `form:"started_after,omitempty" json:"started_after,omitempty"`
@@ -15550,9 +16386,12 @@ type ListTraces200JSONResponseBody struct {
 // SearchTracesParams defines parameters for SearchTraces.
 type SearchTracesParams struct {
 	// SessionId Scope a comparison across Threads to this Session.
-	SessionId     *string                      `form:"session_id,omitempty" json:"session_id,omitempty"`
-	ThreadId      *string                      `form:"thread_id,omitempty" json:"thread_id,omitempty"`
-	RunId         *string                      `form:"run_id,omitempty" json:"run_id,omitempty"`
+	SessionId *string `form:"session_id,omitempty" json:"session_id,omitempty"`
+	ThreadId  *string `form:"thread_id,omitempty" json:"thread_id,omitempty"`
+	RunId     *string `form:"run_id,omitempty" json:"run_id,omitempty"`
+
+	// AgentId Match the owning Service Run's recorded Agent ID. Traces without Agent correlation are excluded; omit this filter to retain historical lookup behavior.
+	AgentId       *string                      `form:"agent_id,omitempty" json:"agent_id,omitempty"`
 	Attribute     *[]string                    `form:"attribute,omitempty" json:"attribute,omitempty"`
 	StartedAfter  time.Time                    `form:"started_after" json:"started_after"`
 	StartedBefore time.Time                    `form:"started_before" json:"started_before"`
@@ -16064,6 +16903,12 @@ type CreateConnectorProviderJSONRequestBody = ProviderCreate
 // UpdateConnectorProviderJSONRequestBody defines body for UpdateConnectorProvider for application/json ContentType.
 type UpdateConnectorProviderJSONRequestBody = ProviderUpdate
 
+// CreateConnectorTriggerJSONRequestBody defines body for CreateConnectorTrigger for application/json ContentType.
+type CreateConnectorTriggerJSONRequestBody = TriggerCreate
+
+// UpdateConnectorTriggerJSONRequestBody defines body for UpdateConnectorTrigger for application/json ContentType.
+type UpdateConnectorTriggerJSONRequestBody = TriggerUpdate
+
 // CreateDeviceJSONRequestBody defines body for CreateDevice for application/json ContentType.
 type CreateDeviceJSONRequestBody = DeviceCreate
 
@@ -16238,6 +17083,9 @@ type CreateOrganizationInvitationJSONRequestBody = InvitationCreate
 // CreateWorkspaceJSONRequestBody defines body for CreateWorkspace for application/json ContentType.
 type CreateWorkspaceJSONRequestBody = WorkspaceCreate
 
+// CreateRealtimeSessionJSONRequestBody defines body for CreateRealtimeSession for application/json ContentType.
+type CreateRealtimeSessionJSONRequestBody = RealtimeSessionCreate
+
 // UpdateRunJSONRequestBody defines body for UpdateRun for application/json ContentType.
 type UpdateRunJSONRequestBody = RunLabels
 
@@ -16336,6 +17184,9 @@ type UpdateMemoryMountJSONRequestBody = MemoryMountUpdate
 
 // UpdateSessionBindingJSONRequestBody defines body for UpdateSessionBinding for application/json ContentType.
 type UpdateSessionBindingJSONRequestBody = SessionBindingUpdate
+
+// RespondToToolExecutionJSONRequestBody defines body for RespondToToolExecution for application/json ContentType.
+type RespondToToolExecutionJSONRequestBody RespondToToolExecutionJSONBody
 
 // CreateUploadMultipartRequestBody defines body for CreateUpload for multipart/form-data ContentType.
 type CreateUploadMultipartRequestBody = UploadCreate
@@ -17735,6 +18586,68 @@ func (t EnvironmentQuery_Metric) MarshalJSON() ([]byte, error) {
 }
 
 func (t *EnvironmentQuery_Metric) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsIceServerUrls0 returns the union data inside the IceServer_Urls as a IceServerUrls0
+func (t IceServer_Urls) AsIceServerUrls0() (IceServerUrls0, error) {
+	var body IceServerUrls0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromIceServerUrls0 overwrites any union data inside the IceServer_Urls as the provided IceServerUrls0
+func (t *IceServer_Urls) FromIceServerUrls0(v IceServerUrls0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeIceServerUrls0 performs a merge with any union data inside the IceServer_Urls, using the provided IceServerUrls0
+func (t *IceServer_Urls) MergeIceServerUrls0(v IceServerUrls0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsIceServerUrls1 returns the union data inside the IceServer_Urls as a IceServerUrls1
+func (t IceServer_Urls) AsIceServerUrls1() (IceServerUrls1, error) {
+	var body IceServerUrls1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromIceServerUrls1 overwrites any union data inside the IceServer_Urls as the provided IceServerUrls1
+func (t *IceServer_Urls) FromIceServerUrls1(v IceServerUrls1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeIceServerUrls1 performs a merge with any union data inside the IceServer_Urls, using the provided IceServerUrls1
+func (t *IceServer_Urls) MergeIceServerUrls1(v IceServerUrls1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t IceServer_Urls) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *IceServer_Urls) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -19314,6 +20227,143 @@ func (t *SandboxPolicy) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsStoreOnly returns the union data inside the SavedTarget as a StoreOnly
+func (t SavedTarget) AsStoreOnly() (StoreOnly, error) {
+	var body StoreOnly
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromStoreOnly overwrites any union data inside the SavedTarget as the provided StoreOnly
+func (t *SavedTarget) FromStoreOnly(v StoreOnly) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	t.union = b
+	return err
+}
+
+// MergeStoreOnly performs a merge with any union data inside the SavedTarget, using the provided StoreOnly
+func (t *SavedTarget) MergeStoreOnly(v StoreOnly) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSavedNewThreadTarget returns the union data inside the SavedTarget as a SavedNewThreadTarget
+func (t SavedTarget) AsSavedNewThreadTarget() (SavedNewThreadTarget, error) {
+	var body SavedNewThreadTarget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSavedNewThreadTarget overwrites any union data inside the SavedTarget as the provided SavedNewThreadTarget
+func (t *SavedTarget) FromSavedNewThreadTarget(v SavedNewThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	t.union = b
+	return err
+}
+
+// MergeSavedNewThreadTarget performs a merge with any union data inside the SavedTarget, using the provided SavedNewThreadTarget
+func (t *SavedTarget) MergeSavedNewThreadTarget(v SavedNewThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsExistingThreadTarget returns the union data inside the SavedTarget as a ExistingThreadTarget
+func (t SavedTarget) AsExistingThreadTarget() (ExistingThreadTarget, error) {
+	var body ExistingThreadTarget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExistingThreadTarget overwrites any union data inside the SavedTarget as the provided ExistingThreadTarget
+func (t *SavedTarget) FromExistingThreadTarget(v ExistingThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	t.union = b
+	return err
+}
+
+// MergeExistingThreadTarget performs a merge with any union data inside the SavedTarget, using the provided ExistingThreadTarget
+func (t *SavedTarget) MergeExistingThreadTarget(v ExistingThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SavedTarget) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"mode"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t SavedTarget) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "new_thread":
+		return t.AsSavedNewThreadTarget()
+	case "store_only":
+		return t.AsStoreOnly()
+	case "thread":
+		return t.AsExistingThreadTarget()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t SavedTarget) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SavedTarget) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsCronSchedule returns the union data inside the ScheduleRule as a CronSchedule
 func (t ScheduleRule) AsCronSchedule() (CronSchedule, error) {
 	var body CronSchedule
@@ -20167,6 +21217,143 @@ func (t SpanReadPage_Items_Item) MarshalJSON() ([]byte, error) {
 }
 
 func (t *SpanReadPage_Items_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsStoreOnly returns the union data inside the Target as a StoreOnly
+func (t Target) AsStoreOnly() (StoreOnly, error) {
+	var body StoreOnly
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromStoreOnly overwrites any union data inside the Target as the provided StoreOnly
+func (t *Target) FromStoreOnly(v StoreOnly) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	t.union = b
+	return err
+}
+
+// MergeStoreOnly performs a merge with any union data inside the Target, using the provided StoreOnly
+func (t *Target) MergeStoreOnly(v StoreOnly) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEventThreadTarget returns the union data inside the Target as a EventThreadTarget
+func (t Target) AsEventThreadTarget() (EventThreadTarget, error) {
+	var body EventThreadTarget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEventThreadTarget overwrites any union data inside the Target as the provided EventThreadTarget
+func (t *Target) FromEventThreadTarget(v EventThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	t.union = b
+	return err
+}
+
+// MergeEventThreadTarget performs a merge with any union data inside the Target, using the provided EventThreadTarget
+func (t *Target) MergeEventThreadTarget(v EventThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsExistingThreadTarget returns the union data inside the Target as a ExistingThreadTarget
+func (t Target) AsExistingThreadTarget() (ExistingThreadTarget, error) {
+	var body ExistingThreadTarget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExistingThreadTarget overwrites any union data inside the Target as the provided ExistingThreadTarget
+func (t *Target) FromExistingThreadTarget(v ExistingThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	t.union = b
+	return err
+}
+
+// MergeExistingThreadTarget performs a merge with any union data inside the Target, using the provided ExistingThreadTarget
+func (t *Target) MergeExistingThreadTarget(v ExistingThreadTarget) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Target) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"mode"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t Target) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "new_thread":
+		return t.AsEventThreadTarget()
+	case "store_only":
+		return t.AsStoreOnly()
+	case "thread":
+		return t.AsExistingThreadTarget()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t Target) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *Target) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -21606,6 +22793,107 @@ func (t *GetInboxEntry200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsSuccessfulResponse returns the union data inside the RespondToToolExecutionJSONBody as a SuccessfulResponse
+func (t RespondToToolExecutionJSONBody) AsSuccessfulResponse() (SuccessfulResponse, error) {
+	var body SuccessfulResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSuccessfulResponse overwrites any union data inside the RespondToToolExecutionJSONBody as the provided SuccessfulResponse
+func (t *RespondToToolExecutionJSONBody) FromSuccessfulResponse(v SuccessfulResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"status":"succeeded"}`))
+	t.union = b
+	return err
+}
+
+// MergeSuccessfulResponse performs a merge with any union data inside the RespondToToolExecutionJSONBody, using the provided SuccessfulResponse
+func (t *RespondToToolExecutionJSONBody) MergeSuccessfulResponse(v SuccessfulResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"status":"succeeded"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFailedResponse returns the union data inside the RespondToToolExecutionJSONBody as a FailedResponse
+func (t RespondToToolExecutionJSONBody) AsFailedResponse() (FailedResponse, error) {
+	var body FailedResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFailedResponse overwrites any union data inside the RespondToToolExecutionJSONBody as the provided FailedResponse
+func (t *RespondToToolExecutionJSONBody) FromFailedResponse(v FailedResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"status":"failed"}`))
+	t.union = b
+	return err
+}
+
+// MergeFailedResponse performs a merge with any union data inside the RespondToToolExecutionJSONBody, using the provided FailedResponse
+func (t *RespondToToolExecutionJSONBody) MergeFailedResponse(v FailedResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"status":"failed"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RespondToToolExecutionJSONBody) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"status"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t RespondToToolExecutionJSONBody) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "failed":
+		return t.AsFailedResponse()
+	case "succeeded":
+		return t.AsSuccessfulResponse()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t RespondToToolExecutionJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RespondToToolExecutionJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsDefinitions returns the union data inside the DefineToolsets200JSONResponseBody as a Definitions
 func (t DefineToolsets200JSONResponseBody) AsDefinitions() (Definitions, error) {
 	var body Definitions
@@ -22658,6 +23946,21 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/connections/{connection_id}/tools/index (the `IndexConnectionTools` operationId).
 	IndexConnectionTools(ctx context.Context, connectionId string, params *IndexConnectionToolsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListConnectorEvents List Connector Events
+	//
+	// Corresponds with GET /api/v1/connector-events (the `ListConnectorEvents` operationId).
+	ListConnectorEvents(ctx context.Context, params *ListConnectorEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetConnectorEvent Get Connector Event
+	//
+	// Corresponds with GET /api/v1/connector-events/{event_id} (the `GetConnectorEvent` operationId).
+	GetConnectorEvent(ctx context.Context, eventId string, params *GetConnectorEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RetryConnectorEvent Retry Connector Event
+	//
+	// Corresponds with POST /api/v1/connector-events/{event_id}/retry (the `RetryConnectorEvent` operationId).
+	RetryConnectorEvent(ctx context.Context, eventId string, params *RetryConnectorEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListConnectorProviders List connector providers
 	//
 	// Corresponds with GET /api/v1/connector-providers (the `ListConnectorProviders` operationId).
@@ -22734,10 +24037,80 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/actions/index (the `IndexConnectorActions` operationId).
 	IndexConnectorActions(ctx context.Context, providerId string, app string, params *IndexConnectorActionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListConnectorEventTypes List Connector Event Types
+	//
+	// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types (the `ListConnectorEventTypes` operationId).
+	ListConnectorEventTypes(ctx context.Context, providerId string, app string, params *ListConnectorEventTypesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetConnectorEventType Get Connector Event Type
+	//
+	// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types/{event_type} (the `GetConnectorEventType` operationId).
+	GetConnectorEventType(ctx context.Context, providerId string, app string, eventType string, params *GetConnectorEventTypeParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetConnectorEventWebhook Get Connector Event Webhook
+	//
+	// Corresponds with GET /api/v1/connector-providers/{provider_id}/event-webhook (the `GetConnectorEventWebhook` operationId).
+	GetConnectorEventWebhook(ctx context.Context, providerId string, params *GetConnectorEventWebhookParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfigureConnectorEventWebhook Configure Connector Event Webhook
+	//
+	// Corresponds with POST /api/v1/connector-providers/{provider_id}/event-webhook (the `ConfigureConnectorEventWebhook` operationId).
+	ConfigureConnectorEventWebhook(ctx context.Context, providerId string, params *ConfigureConnectorEventWebhookParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// TestConnectorProvider Test connector provider
 	//
 	// Corresponds with POST /api/v1/connector-providers/{provider_id}/test (the `TestConnectorProvider` operationId).
 	TestConnectorProvider(ctx context.Context, providerId string, params *TestConnectorProviderParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListConnectorTriggers List Connector Triggers
+	//
+	// Corresponds with GET /api/v1/connector-triggers (the `ListConnectorTriggers` operationId).
+	ListConnectorTriggers(ctx context.Context, params *ListConnectorTriggersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateConnectorTriggerWithBody Create Connector Trigger
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/connector-triggers (the `CreateConnectorTrigger` operationId).
+	CreateConnectorTriggerWithBody(ctx context.Context, params *CreateConnectorTriggerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateConnectorTrigger Create Connector Trigger
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/connector-triggers (the `CreateConnectorTrigger` operationId).
+	CreateConnectorTrigger(ctx context.Context, params *CreateConnectorTriggerParams, body CreateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetConnectorTrigger Get Connector Trigger
+	//
+	// Corresponds with GET /api/v1/connector-triggers/{trigger_id} (the `GetConnectorTrigger` operationId).
+	GetConnectorTrigger(ctx context.Context, triggerId string, params *GetConnectorTriggerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateConnectorTriggerWithBody Update Connector Trigger
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
+	UpdateConnectorTriggerWithBody(ctx context.Context, triggerId string, params *UpdateConnectorTriggerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateConnectorTrigger Update Connector Trigger
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
+	UpdateConnectorTrigger(ctx context.Context, triggerId string, params *UpdateConnectorTriggerParams, body UpdateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TransitionConnectorTrigger Transition Connector Trigger
+	//
+	// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/{command} (the `TransitionConnectorTrigger` operationId).
+	TransitionConnectorTrigger(ctx context.Context, triggerId string, command TransitionConnectorTriggerParamsCommand, params *TransitionConnectorTriggerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReceiveConnectorWebhook Receive Connector Webhook
+	//
+	// Authenticate the sender's signature; receipt confirms durable storage, not Agent completion.
+	//
+	// Corresponds with POST /api/v1/connector-webhooks/{provider_id} (the `ReceiveConnectorWebhook` operationId).
+	ReceiveConnectorWebhook(ctx context.Context, providerId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListDevices List Devices
 	//
@@ -24156,6 +25529,31 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/provider-types/{kind} (the `ListProviderTypes` operationId).
 	ListProviderTypes(ctx context.Context, kind ListProviderTypesParamsKind, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RealtimeAvailability Check Realtime availability (Alpha)
+	//
+	// Report Alpha native live API capabilities for the selected Agent and Thread.
+	//
+	// Corresponds with GET /api/v1/realtime (the `RealtimeAvailability` operationId).
+	RealtimeAvailability(ctx context.Context, params *RealtimeAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateRealtimeSessionWithBody Create a Realtime session ticket (Alpha)
+	//
+	// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
+	CreateRealtimeSessionWithBody(ctx context.Context, params *CreateRealtimeSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateRealtimeSession Create a Realtime session ticket (Alpha)
+	//
+	// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
+	CreateRealtimeSession(ctx context.Context, params *CreateRealtimeSessionParams, body CreateRealtimeSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListRuns List Runs
 	//
 	// Corresponds with GET /api/v1/runs (the `ListRuns` operationId).
@@ -25018,6 +26416,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/threads/{thread_id}/tool-executions/{execution_id}/observation (the `ObserveToolExecution` operationId).
 	ObserveToolExecution(ctx context.Context, threadId string, executionId string, params *ObserveToolExecutionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RespondToToolExecutionWithBody Respond To Tool Execution
+	//
+	// Settle an external tool execution and queue its result for the conversation.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+	RespondToToolExecutionWithBody(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RespondToToolExecution Respond To Tool Execution
+	//
+	// Settle an external tool execution and queue its result for the conversation.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+	RespondToToolExecution(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetToolExecutionResult Get Tool Execution Result
 	//
@@ -27306,6 +28722,51 @@ func (c *Client) IndexConnectionTools(ctx context.Context, connectionId string, 
 	return c.Client.Do(req)
 }
 
+// ListConnectorEvents List Connector Events
+//
+// Corresponds with GET /api/v1/connector-events (the `ListConnectorEvents` operationId).
+func (c *Client) ListConnectorEvents(ctx context.Context, params *ListConnectorEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListConnectorEventsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetConnectorEvent Get Connector Event
+//
+// Corresponds with GET /api/v1/connector-events/{event_id} (the `GetConnectorEvent` operationId).
+func (c *Client) GetConnectorEvent(ctx context.Context, eventId string, params *GetConnectorEventParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetConnectorEventRequest(c.Server, eventId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RetryConnectorEvent Retry Connector Event
+//
+// Corresponds with POST /api/v1/connector-events/{event_id}/retry (the `RetryConnectorEvent` operationId).
+func (c *Client) RetryConnectorEvent(ctx context.Context, eventId string, params *RetryConnectorEventParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRetryConnectorEventRequest(c.Server, eventId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListConnectorProviders List connector providers
 //
 // Corresponds with GET /api/v1/connector-providers (the `ListConnectorProviders` operationId).
@@ -27502,11 +28963,201 @@ func (c *Client) IndexConnectorActions(ctx context.Context, providerId string, a
 	return c.Client.Do(req)
 }
 
+// ListConnectorEventTypes List Connector Event Types
+//
+// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types (the `ListConnectorEventTypes` operationId).
+func (c *Client) ListConnectorEventTypes(ctx context.Context, providerId string, app string, params *ListConnectorEventTypesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListConnectorEventTypesRequest(c.Server, providerId, app, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetConnectorEventType Get Connector Event Type
+//
+// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types/{event_type} (the `GetConnectorEventType` operationId).
+func (c *Client) GetConnectorEventType(ctx context.Context, providerId string, app string, eventType string, params *GetConnectorEventTypeParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetConnectorEventTypeRequest(c.Server, providerId, app, eventType, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetConnectorEventWebhook Get Connector Event Webhook
+//
+// Corresponds with GET /api/v1/connector-providers/{provider_id}/event-webhook (the `GetConnectorEventWebhook` operationId).
+func (c *Client) GetConnectorEventWebhook(ctx context.Context, providerId string, params *GetConnectorEventWebhookParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetConnectorEventWebhookRequest(c.Server, providerId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfigureConnectorEventWebhook Configure Connector Event Webhook
+//
+// Corresponds with POST /api/v1/connector-providers/{provider_id}/event-webhook (the `ConfigureConnectorEventWebhook` operationId).
+func (c *Client) ConfigureConnectorEventWebhook(ctx context.Context, providerId string, params *ConfigureConnectorEventWebhookParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfigureConnectorEventWebhookRequest(c.Server, providerId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // TestConnectorProvider Test connector provider
 //
 // Corresponds with POST /api/v1/connector-providers/{provider_id}/test (the `TestConnectorProvider` operationId).
 func (c *Client) TestConnectorProvider(ctx context.Context, providerId string, params *TestConnectorProviderParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewTestConnectorProviderRequest(c.Server, providerId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListConnectorTriggers List Connector Triggers
+//
+// Corresponds with GET /api/v1/connector-triggers (the `ListConnectorTriggers` operationId).
+func (c *Client) ListConnectorTriggers(ctx context.Context, params *ListConnectorTriggersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListConnectorTriggersRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateConnectorTriggerWithBody Create Connector Trigger
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/connector-triggers (the `CreateConnectorTrigger` operationId).
+func (c *Client) CreateConnectorTriggerWithBody(ctx context.Context, params *CreateConnectorTriggerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateConnectorTriggerRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateConnectorTrigger Create Connector Trigger
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/connector-triggers (the `CreateConnectorTrigger` operationId).
+func (c *Client) CreateConnectorTrigger(ctx context.Context, params *CreateConnectorTriggerParams, body CreateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateConnectorTriggerRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetConnectorTrigger Get Connector Trigger
+//
+// Corresponds with GET /api/v1/connector-triggers/{trigger_id} (the `GetConnectorTrigger` operationId).
+func (c *Client) GetConnectorTrigger(ctx context.Context, triggerId string, params *GetConnectorTriggerParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetConnectorTriggerRequest(c.Server, triggerId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateConnectorTriggerWithBody Update Connector Trigger
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
+func (c *Client) UpdateConnectorTriggerWithBody(ctx context.Context, triggerId string, params *UpdateConnectorTriggerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateConnectorTriggerRequestWithBody(c.Server, triggerId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateConnectorTrigger Update Connector Trigger
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
+func (c *Client) UpdateConnectorTrigger(ctx context.Context, triggerId string, params *UpdateConnectorTriggerParams, body UpdateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateConnectorTriggerRequest(c.Server, triggerId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TransitionConnectorTrigger Transition Connector Trigger
+//
+// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/{command} (the `TransitionConnectorTrigger` operationId).
+func (c *Client) TransitionConnectorTrigger(ctx context.Context, triggerId string, command TransitionConnectorTriggerParamsCommand, params *TransitionConnectorTriggerParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTransitionConnectorTriggerRequest(c.Server, triggerId, command, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReceiveConnectorWebhook Receive Connector Webhook
+//
+// Authenticate the sender's signature; receipt confirms durable storage, not Agent completion.
+//
+// Corresponds with POST /api/v1/connector-webhooks/{provider_id} (the `ReceiveConnectorWebhook` operationId).
+func (c *Client) ReceiveConnectorWebhook(ctx context.Context, providerId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReceiveConnectorWebhookRequest(c.Server, providerId)
 	if err != nil {
 		return nil, err
 	}
@@ -31144,6 +32795,61 @@ func (c *Client) ListProviderTypes(ctx context.Context, kind ListProviderTypesPa
 	return c.Client.Do(req)
 }
 
+// RealtimeAvailability Check Realtime availability (Alpha)
+//
+// Report Alpha native live API capabilities for the selected Agent and Thread.
+//
+// Corresponds with GET /api/v1/realtime (the `RealtimeAvailability` operationId).
+func (c *Client) RealtimeAvailability(ctx context.Context, params *RealtimeAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRealtimeAvailabilityRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateRealtimeSessionWithBody Create a Realtime session ticket (Alpha)
+//
+// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
+func (c *Client) CreateRealtimeSessionWithBody(ctx context.Context, params *CreateRealtimeSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateRealtimeSessionRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateRealtimeSession Create a Realtime session ticket (Alpha)
+//
+// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
+func (c *Client) CreateRealtimeSession(ctx context.Context, params *CreateRealtimeSessionParams, body CreateRealtimeSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateRealtimeSessionRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListRuns List Runs
 //
 // Corresponds with GET /api/v1/runs (the `ListRuns` operationId).
@@ -33237,6 +34943,44 @@ func (c *Client) CancelToolExecution(ctx context.Context, threadId string, execu
 // Corresponds with GET /api/v1/threads/{thread_id}/tool-executions/{execution_id}/observation (the `ObserveToolExecution` operationId).
 func (c *Client) ObserveToolExecution(ctx context.Context, threadId string, executionId string, params *ObserveToolExecutionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewObserveToolExecutionRequest(c.Server, threadId, executionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RespondToToolExecutionWithBody Respond To Tool Execution
+//
+// Settle an external tool execution and queue its result for the conversation.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+func (c *Client) RespondToToolExecutionWithBody(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRespondToToolExecutionRequestWithBody(c.Server, threadId, executionId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RespondToToolExecution Respond To Tool Execution
+//
+// Settle an external tool execution and queue its result for the conversation.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+func (c *Client) RespondToToolExecution(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRespondToToolExecutionRequest(c.Server, threadId, executionId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -39472,6 +41216,208 @@ func NewIndexConnectionToolsRequest(server string, connectionId string, params *
 	return req, nil
 }
 
+// NewListConnectorEventsRequest constructs an http.Request for the ListConnectorEvents method
+func NewListConnectorEventsRequest(server string, params *ListConnectorEventsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-events")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.TriggerId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "trigger_id", *params.TriggerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetConnectorEventRequest constructs an http.Request for the GetConnectorEvent method
+func NewGetConnectorEventRequest(server string, eventId string, params *GetConnectorEventParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "event_id", eventId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-events/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewRetryConnectorEventRequest constructs an http.Request for the RetryConnectorEvent method
+func NewRetryConnectorEventRequest(server string, eventId string, params *RetryConnectorEventParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "event_id", eventId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-events/%s/retry", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.XWorkspaceID != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewListConnectorProvidersRequest constructs an http.Request for the ListConnectorProviders method
 func NewListConnectorProvidersRequest(server string, params *ListConnectorProvidersParams) (*http.Request, error) {
 	var err error
@@ -40252,6 +42198,288 @@ func NewIndexConnectorActionsRequest(server string, providerId string, app strin
 	return req, nil
 }
 
+// NewListConnectorEventTypesRequest constructs an http.Request for the ListConnectorEventTypes method
+func NewListConnectorEventTypesRequest(server string, providerId string, app string, params *ListConnectorEventTypesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "provider_id", providerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "app", app, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-providers/%s/apps/%s/event-types", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Refresh != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "refresh", *params.Refresh, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetConnectorEventTypeRequest constructs an http.Request for the GetConnectorEventType method
+func NewGetConnectorEventTypeRequest(server string, providerId string, app string, eventType string, params *GetConnectorEventTypeParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "provider_id", providerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "app", app, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "event_type", eventType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-providers/%s/apps/%s/event-types/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetConnectorEventWebhookRequest constructs an http.Request for the GetConnectorEventWebhook method
+func NewGetConnectorEventWebhookRequest(server string, providerId string, params *GetConnectorEventWebhookParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "provider_id", providerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-providers/%s/event-webhook", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewConfigureConnectorEventWebhookRequest constructs an http.Request for the ConfigureConnectorEventWebhook method
+func NewConfigureConnectorEventWebhookRequest(server string, providerId string, params *ConfigureConnectorEventWebhookParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "provider_id", providerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-providers/%s/event-webhook", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Rotate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "rotate", *params.Rotate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.XWorkspaceID != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewTestConnectorProviderRequest constructs an http.Request for the TestConnectorProvider method
 func NewTestConnectorProviderRequest(server string, providerId string, params *TestConnectorProviderParams) (*http.Request, error) {
 	var err error
@@ -40296,6 +42524,386 @@ func NewTestConnectorProviderRequest(server string, providerId string, params *T
 			req.Header.Set("X-Workspace-ID", headerParam0)
 		}
 
+	}
+
+	return req, nil
+}
+
+// NewListConnectorTriggersRequest constructs an http.Request for the ListConnectorTriggers method
+func NewListConnectorTriggersRequest(server string, params *ListConnectorTriggersParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ConnectionId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "connection_id", *params.ConnectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewCreateConnectorTriggerRequest calls the generic CreateConnectorTrigger builder with application/json body
+func NewCreateConnectorTriggerRequest(server string, params *CreateConnectorTriggerParams, body CreateConnectorTriggerJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateConnectorTriggerRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateConnectorTriggerRequestWithBody constructs an http.Request for the CreateConnectorTrigger method, with any body, and a specified content type
+func NewCreateConnectorTriggerRequestWithBody(server string, params *CreateConnectorTriggerParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+		if params.XWorkspaceID != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetConnectorTriggerRequest constructs an http.Request for the GetConnectorTrigger method
+func NewGetConnectorTriggerRequest(server string, triggerId string, params *GetConnectorTriggerParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "trigger_id", triggerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewUpdateConnectorTriggerRequest calls the generic UpdateConnectorTrigger builder with application/json body
+func NewUpdateConnectorTriggerRequest(server string, triggerId string, params *UpdateConnectorTriggerParams, body UpdateConnectorTriggerJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateConnectorTriggerRequestWithBody(server, triggerId, params, "application/json", bodyReader)
+}
+
+// NewUpdateConnectorTriggerRequestWithBody constructs an http.Request for the UpdateConnectorTrigger method, with any body, and a specified content type
+func NewUpdateConnectorTriggerRequestWithBody(server string, triggerId string, params *UpdateConnectorTriggerParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "trigger_id", triggerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.XWorkspaceID != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewTransitionConnectorTriggerRequest constructs an http.Request for the TransitionConnectorTrigger method
+func NewTransitionConnectorTriggerRequest(server string, triggerId string, command TransitionConnectorTriggerParamsCommand, params *TransitionConnectorTriggerParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "trigger_id", triggerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "command", command, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers/%s/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.XWorkspaceID != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewReceiveConnectorWebhookRequest constructs an http.Request for the ReceiveConnectorWebhook method
+func NewReceiveConnectorWebhookRequest(server string, providerId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "provider_id", providerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-webhooks/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
 	}
 
 	return req, nil
@@ -50634,6 +53242,174 @@ func NewListProviderTypesRequest(server string, kind ListProviderTypesParamsKind
 	return req, nil
 }
 
+// NewRealtimeAvailabilityRequest constructs an http.Request for the RealtimeAvailability method
+func NewRealtimeAvailabilityRequest(server string, params *RealtimeAvailabilityParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/realtime")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_id", params.AgentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.AgentRevisionId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_revision_id", *params.AgentRevisionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ThreadId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "thread_id", *params.ThreadId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ForkRunId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "fork_run_id", *params.ForkRunId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Model != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "model", *params.Model, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewCreateRealtimeSessionRequest calls the generic CreateRealtimeSession builder with application/json body
+func NewCreateRealtimeSessionRequest(server string, params *CreateRealtimeSessionParams, body CreateRealtimeSessionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateRealtimeSessionRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateRealtimeSessionRequestWithBody constructs an http.Request for the CreateRealtimeSession method, with any body, and a specified content type
+func NewCreateRealtimeSessionRequestWithBody(server string, params *CreateRealtimeSessionParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/realtime/sessions")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewListRunsRequest constructs an http.Request for the ListRuns method
 func NewListRunsRequest(server string, params *ListRunsParams) (*http.Request, error) {
 	var err error
@@ -57679,6 +60455,18 @@ func NewListToolExecutionsRequest(server string, threadId string, params *ListTo
 
 		}
 
+		if params.Kind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "kind", *params.Kind, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -57857,6 +60645,75 @@ func NewObserveToolExecutionRequest(server string, threadId string, executionId 
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		if params.XWorkspaceID != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Workspace-ID", *params.XWorkspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Workspace-ID", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewRespondToToolExecutionRequest calls the generic RespondToToolExecution builder with application/json body
+func NewRespondToToolExecutionRequest(server string, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRespondToToolExecutionRequestWithBody(server, threadId, executionId, params, "application/json", bodyReader)
+}
+
+// NewRespondToToolExecutionRequestWithBody constructs an http.Request for the RespondToToolExecution method, with any body, and a specified content type
+func NewRespondToToolExecutionRequestWithBody(server string, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "thread_id", threadId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "execution_id", executionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/threads/%s/tool-executions/%s/respond", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -58368,6 +61225,18 @@ func NewListTracesRequest(server string, params *ListTracesParams) (*http.Reques
 
 		}
 
+		if params.AgentId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_id", *params.AgentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Attribute != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "attribute", *params.Attribute, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
@@ -58560,6 +61429,18 @@ func NewSearchTracesRequest(server string, params *SearchTracesParams) (*http.Re
 		if params.RunId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "run_id", *params.RunId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AgentId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_id", *params.AgentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -63509,6 +66390,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/connections/{connection_id}/tools/index (the `IndexConnectionTools` operationId).
 	IndexConnectionToolsWithResponse(ctx context.Context, connectionId string, params *IndexConnectionToolsParams, reqEditors ...RequestEditorFn) (*IndexConnectionToolsResponse, error)
 
+	// ListConnectorEventsWithResponse List Connector Events
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/connector-events (the `ListConnectorEvents` operationId).
+	ListConnectorEventsWithResponse(ctx context.Context, params *ListConnectorEventsParams, reqEditors ...RequestEditorFn) (*ListConnectorEventsResponse, error)
+
+	// GetConnectorEventWithResponse Get Connector Event
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/connector-events/{event_id} (the `GetConnectorEvent` operationId).
+	GetConnectorEventWithResponse(ctx context.Context, eventId string, params *GetConnectorEventParams, reqEditors ...RequestEditorFn) (*GetConnectorEventResponse, error)
+
+	// RetryConnectorEventWithResponse Retry Connector Event
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/connector-events/{event_id}/retry (the `RetryConnectorEvent` operationId).
+	RetryConnectorEventWithResponse(ctx context.Context, eventId string, params *RetryConnectorEventParams, reqEditors ...RequestEditorFn) (*RetryConnectorEventResponse, error)
+
 	// ListConnectorProvidersWithResponse List connector providers
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -63601,12 +66503,98 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/actions/index (the `IndexConnectorActions` operationId).
 	IndexConnectorActionsWithResponse(ctx context.Context, providerId string, app string, params *IndexConnectorActionsParams, reqEditors ...RequestEditorFn) (*IndexConnectorActionsResponse, error)
 
+	// ListConnectorEventTypesWithResponse List Connector Event Types
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types (the `ListConnectorEventTypes` operationId).
+	ListConnectorEventTypesWithResponse(ctx context.Context, providerId string, app string, params *ListConnectorEventTypesParams, reqEditors ...RequestEditorFn) (*ListConnectorEventTypesResponse, error)
+
+	// GetConnectorEventTypeWithResponse Get Connector Event Type
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types/{event_type} (the `GetConnectorEventType` operationId).
+	GetConnectorEventTypeWithResponse(ctx context.Context, providerId string, app string, eventType string, params *GetConnectorEventTypeParams, reqEditors ...RequestEditorFn) (*GetConnectorEventTypeResponse, error)
+
+	// GetConnectorEventWebhookWithResponse Get Connector Event Webhook
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/connector-providers/{provider_id}/event-webhook (the `GetConnectorEventWebhook` operationId).
+	GetConnectorEventWebhookWithResponse(ctx context.Context, providerId string, params *GetConnectorEventWebhookParams, reqEditors ...RequestEditorFn) (*GetConnectorEventWebhookResponse, error)
+
+	// ConfigureConnectorEventWebhookWithResponse Configure Connector Event Webhook
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/connector-providers/{provider_id}/event-webhook (the `ConfigureConnectorEventWebhook` operationId).
+	ConfigureConnectorEventWebhookWithResponse(ctx context.Context, providerId string, params *ConfigureConnectorEventWebhookParams, reqEditors ...RequestEditorFn) (*ConfigureConnectorEventWebhookResponse, error)
+
 	// TestConnectorProviderWithResponse Test connector provider
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/connector-providers/{provider_id}/test (the `TestConnectorProvider` operationId).
 	TestConnectorProviderWithResponse(ctx context.Context, providerId string, params *TestConnectorProviderParams, reqEditors ...RequestEditorFn) (*TestConnectorProviderResponse, error)
+
+	// ListConnectorTriggersWithResponse List Connector Triggers
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/connector-triggers (the `ListConnectorTriggers` operationId).
+	ListConnectorTriggersWithResponse(ctx context.Context, params *ListConnectorTriggersParams, reqEditors ...RequestEditorFn) (*ListConnectorTriggersResponse, error)
+
+	// CreateConnectorTriggerWithBodyWithResponse Create Connector Trigger
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/connector-triggers (the `CreateConnectorTrigger` operationId).
+	CreateConnectorTriggerWithBodyWithResponse(ctx context.Context, params *CreateConnectorTriggerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateConnectorTriggerResponse, error)
+
+	// CreateConnectorTriggerWithResponse Create Connector Trigger
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/connector-triggers (the `CreateConnectorTrigger` operationId).
+	CreateConnectorTriggerWithResponse(ctx context.Context, params *CreateConnectorTriggerParams, body CreateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateConnectorTriggerResponse, error)
+
+	// GetConnectorTriggerWithResponse Get Connector Trigger
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/connector-triggers/{trigger_id} (the `GetConnectorTrigger` operationId).
+	GetConnectorTriggerWithResponse(ctx context.Context, triggerId string, params *GetConnectorTriggerParams, reqEditors ...RequestEditorFn) (*GetConnectorTriggerResponse, error)
+
+	// UpdateConnectorTriggerWithBodyWithResponse Update Connector Trigger
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
+	UpdateConnectorTriggerWithBodyWithResponse(ctx context.Context, triggerId string, params *UpdateConnectorTriggerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateConnectorTriggerResponse, error)
+
+	// UpdateConnectorTriggerWithResponse Update Connector Trigger
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
+	UpdateConnectorTriggerWithResponse(ctx context.Context, triggerId string, params *UpdateConnectorTriggerParams, body UpdateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateConnectorTriggerResponse, error)
+
+	// TransitionConnectorTriggerWithResponse Transition Connector Trigger
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/{command} (the `TransitionConnectorTrigger` operationId).
+	TransitionConnectorTriggerWithResponse(ctx context.Context, triggerId string, command TransitionConnectorTriggerParamsCommand, params *TransitionConnectorTriggerParams, reqEditors ...RequestEditorFn) (*TransitionConnectorTriggerResponse, error)
+
+	// ReceiveConnectorWebhookWithResponse Receive Connector Webhook
+	//
+	// Authenticate the sender's signature; receipt confirms durable storage, not Agent completion.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/connector-webhooks/{provider_id} (the `ReceiveConnectorWebhook` operationId).
+	ReceiveConnectorWebhookWithResponse(ctx context.Context, providerId string, reqEditors ...RequestEditorFn) (*ReceiveConnectorWebhookResponse, error)
 
 	// ListDevicesWithResponse List Devices
 	//
@@ -65233,6 +68221,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/provider-types/{kind} (the `ListProviderTypes` operationId).
 	ListProviderTypesWithResponse(ctx context.Context, kind ListProviderTypesParamsKind, reqEditors ...RequestEditorFn) (*ListProviderTypesResponse, error)
 
+	// RealtimeAvailabilityWithResponse Check Realtime availability (Alpha)
+	//
+	// Report Alpha native live API capabilities for the selected Agent and Thread.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/realtime (the `RealtimeAvailability` operationId).
+	RealtimeAvailabilityWithResponse(ctx context.Context, params *RealtimeAvailabilityParams, reqEditors ...RequestEditorFn) (*RealtimeAvailabilityResponse, error)
+
+	// CreateRealtimeSessionWithBodyWithResponse Create a Realtime session ticket (Alpha)
+	//
+	// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
+	CreateRealtimeSessionWithBodyWithResponse(ctx context.Context, params *CreateRealtimeSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateRealtimeSessionResponse, error)
+
+	// CreateRealtimeSessionWithResponse Create a Realtime session ticket (Alpha)
+	//
+	// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
+	CreateRealtimeSessionWithResponse(ctx context.Context, params *CreateRealtimeSessionParams, body CreateRealtimeSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateRealtimeSessionResponse, error)
+
 	// ListRunsWithResponse List Runs
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -66211,6 +69226,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/threads/{thread_id}/tool-executions/{execution_id}/observation (the `ObserveToolExecution` operationId).
 	ObserveToolExecutionWithResponse(ctx context.Context, threadId string, executionId string, params *ObserveToolExecutionParams, reqEditors ...RequestEditorFn) (*ObserveToolExecutionResponse, error)
+
+	// RespondToToolExecutionWithBodyWithResponse Respond To Tool Execution
+	//
+	// Settle an external tool execution and queue its result for the conversation.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+	RespondToToolExecutionWithBodyWithResponse(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RespondToToolExecutionResponse, error)
+
+	// RespondToToolExecutionWithResponse Respond To Tool Execution
+	//
+	// Settle an external tool execution and queue its result for the conversation.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+	RespondToToolExecutionWithResponse(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*RespondToToolExecutionResponse, error)
 
 	// GetToolExecutionResultWithResponse Get Tool Execution Result
 	//
@@ -72187,6 +75220,213 @@ func (r IndexConnectionToolsResponse) ContentType() string {
 	return ""
 }
 
+// ListConnectorEventsResponse400Headers the declared response headers of an HTTP 400 response for ListConnectorEvents
+type ListConnectorEventsResponse400Headers struct {
+	XRequestId *string
+}
+
+// ListConnectorEventsResponseDefaultHeaders the declared response headers of an HTTP default response for ListConnectorEvents
+type ListConnectorEventsResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type ListConnectorEventsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EventPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ListConnectorEventsResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ListConnectorEventsResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListConnectorEventsResponse) GetJSON200() *EventPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListConnectorEventsResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListConnectorEventsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListConnectorEventsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListConnectorEventsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListConnectorEventsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListConnectorEventsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetConnectorEventResponse400Headers the declared response headers of an HTTP 400 response for GetConnectorEvent
+type GetConnectorEventResponse400Headers struct {
+	XRequestId *string
+}
+
+// GetConnectorEventResponseDefaultHeaders the declared response headers of an HTTP default response for GetConnectorEvent
+type GetConnectorEventResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type GetConnectorEventResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ConnectorEvent
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetConnectorEventResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetConnectorEventResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetConnectorEventResponse) GetJSON200() *ConnectorEvent {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetConnectorEventResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetConnectorEventResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetConnectorEventResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetConnectorEventResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetConnectorEventResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetConnectorEventResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// RetryConnectorEventResponse400Headers the declared response headers of an HTTP 400 response for RetryConnectorEvent
+type RetryConnectorEventResponse400Headers struct {
+	XRequestId *string
+}
+
+// RetryConnectorEventResponseDefaultHeaders the declared response headers of an HTTP default response for RetryConnectorEvent
+type RetryConnectorEventResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type RetryConnectorEventResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ConnectorEvent
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *RetryConnectorEventResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *RetryConnectorEventResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RetryConnectorEventResponse) GetJSON200() *ConnectorEvent {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RetryConnectorEventResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RetryConnectorEventResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RetryConnectorEventResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RetryConnectorEventResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RetryConnectorEventResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RetryConnectorEventResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // ListConnectorProvidersResponse400Headers the declared response headers of an HTTP 400 response for ListConnectorProviders
 type ListConnectorProvidersResponse400Headers struct {
 	XRequestId *string
@@ -72870,6 +76110,282 @@ func (r IndexConnectorActionsResponse) ContentType() string {
 	return ""
 }
 
+// ListConnectorEventTypesResponse400Headers the declared response headers of an HTTP 400 response for ListConnectorEventTypes
+type ListConnectorEventTypesResponse400Headers struct {
+	XRequestId *string
+}
+
+// ListConnectorEventTypesResponseDefaultHeaders the declared response headers of an HTTP default response for ListConnectorEventTypes
+type ListConnectorEventTypesResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type ListConnectorEventTypesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EventTypePage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ListConnectorEventTypesResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ListConnectorEventTypesResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListConnectorEventTypesResponse) GetJSON200() *EventTypePage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListConnectorEventTypesResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListConnectorEventTypesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListConnectorEventTypesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListConnectorEventTypesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListConnectorEventTypesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListConnectorEventTypesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetConnectorEventTypeResponse400Headers the declared response headers of an HTTP 400 response for GetConnectorEventType
+type GetConnectorEventTypeResponse400Headers struct {
+	XRequestId *string
+}
+
+// GetConnectorEventTypeResponseDefaultHeaders the declared response headers of an HTTP default response for GetConnectorEventType
+type GetConnectorEventTypeResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type GetConnectorEventTypeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EventType
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetConnectorEventTypeResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetConnectorEventTypeResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetConnectorEventTypeResponse) GetJSON200() *EventType {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetConnectorEventTypeResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetConnectorEventTypeResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetConnectorEventTypeResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetConnectorEventTypeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetConnectorEventTypeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetConnectorEventTypeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetConnectorEventWebhookResponse400Headers the declared response headers of an HTTP 400 response for GetConnectorEventWebhook
+type GetConnectorEventWebhookResponse400Headers struct {
+	XRequestId *string
+}
+
+// GetConnectorEventWebhookResponseDefaultHeaders the declared response headers of an HTTP default response for GetConnectorEventWebhook
+type GetConnectorEventWebhookResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type GetConnectorEventWebhookResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Webhook
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetConnectorEventWebhookResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetConnectorEventWebhookResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetConnectorEventWebhookResponse) GetJSON200() *Webhook {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetConnectorEventWebhookResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetConnectorEventWebhookResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetConnectorEventWebhookResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetConnectorEventWebhookResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetConnectorEventWebhookResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetConnectorEventWebhookResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ConfigureConnectorEventWebhookResponse400Headers the declared response headers of an HTTP 400 response for ConfigureConnectorEventWebhook
+type ConfigureConnectorEventWebhookResponse400Headers struct {
+	XRequestId *string
+}
+
+// ConfigureConnectorEventWebhookResponseDefaultHeaders the declared response headers of an HTTP default response for ConfigureConnectorEventWebhook
+type ConfigureConnectorEventWebhookResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type ConfigureConnectorEventWebhookResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Webhook
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ConfigureConnectorEventWebhookResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ConfigureConnectorEventWebhookResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ConfigureConnectorEventWebhookResponse) GetJSON200() *Webhook {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ConfigureConnectorEventWebhookResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ConfigureConnectorEventWebhookResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ConfigureConnectorEventWebhookResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConfigureConnectorEventWebhookResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConfigureConnectorEventWebhookResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConfigureConnectorEventWebhookResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // TestConnectorProviderResponse400Headers the declared response headers of an HTTP 400 response for TestConnectorProvider
 type TestConnectorProviderResponse400Headers struct {
 	XRequestId *string
@@ -72933,6 +76449,413 @@ func (r TestConnectorProviderResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r TestConnectorProviderResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ListConnectorTriggersResponse400Headers the declared response headers of an HTTP 400 response for ListConnectorTriggers
+type ListConnectorTriggersResponse400Headers struct {
+	XRequestId *string
+}
+
+// ListConnectorTriggersResponseDefaultHeaders the declared response headers of an HTTP default response for ListConnectorTriggers
+type ListConnectorTriggersResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type ListConnectorTriggersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TriggerPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ListConnectorTriggersResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ListConnectorTriggersResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListConnectorTriggersResponse) GetJSON200() *TriggerPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListConnectorTriggersResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListConnectorTriggersResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListConnectorTriggersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListConnectorTriggersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListConnectorTriggersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListConnectorTriggersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CreateConnectorTriggerResponse400Headers the declared response headers of an HTTP 400 response for CreateConnectorTrigger
+type CreateConnectorTriggerResponse400Headers struct {
+	XRequestId *string
+}
+
+// CreateConnectorTriggerResponseDefaultHeaders the declared response headers of an HTTP default response for CreateConnectorTrigger
+type CreateConnectorTriggerResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type CreateConnectorTriggerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ConnectorTrigger
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateConnectorTriggerResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateConnectorTriggerResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateConnectorTriggerResponse) GetJSON200() *ConnectorTrigger {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateConnectorTriggerResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateConnectorTriggerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateConnectorTriggerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateConnectorTriggerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateConnectorTriggerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateConnectorTriggerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetConnectorTriggerResponse400Headers the declared response headers of an HTTP 400 response for GetConnectorTrigger
+type GetConnectorTriggerResponse400Headers struct {
+	XRequestId *string
+}
+
+// GetConnectorTriggerResponseDefaultHeaders the declared response headers of an HTTP default response for GetConnectorTrigger
+type GetConnectorTriggerResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type GetConnectorTriggerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ConnectorTrigger
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetConnectorTriggerResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *GetConnectorTriggerResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetConnectorTriggerResponse) GetJSON200() *ConnectorTrigger {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetConnectorTriggerResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetConnectorTriggerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetConnectorTriggerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetConnectorTriggerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetConnectorTriggerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetConnectorTriggerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// UpdateConnectorTriggerResponse400Headers the declared response headers of an HTTP 400 response for UpdateConnectorTrigger
+type UpdateConnectorTriggerResponse400Headers struct {
+	XRequestId *string
+}
+
+// UpdateConnectorTriggerResponseDefaultHeaders the declared response headers of an HTTP default response for UpdateConnectorTrigger
+type UpdateConnectorTriggerResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type UpdateConnectorTriggerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ConnectorTrigger
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *UpdateConnectorTriggerResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *UpdateConnectorTriggerResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateConnectorTriggerResponse) GetJSON200() *ConnectorTrigger {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateConnectorTriggerResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UpdateConnectorTriggerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateConnectorTriggerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateConnectorTriggerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateConnectorTriggerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateConnectorTriggerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// TransitionConnectorTriggerResponse400Headers the declared response headers of an HTTP 400 response for TransitionConnectorTrigger
+type TransitionConnectorTriggerResponse400Headers struct {
+	XRequestId *string
+}
+
+// TransitionConnectorTriggerResponseDefaultHeaders the declared response headers of an HTTP default response for TransitionConnectorTrigger
+type TransitionConnectorTriggerResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type TransitionConnectorTriggerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ConnectorTrigger
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *TransitionConnectorTriggerResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *TransitionConnectorTriggerResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r TransitionConnectorTriggerResponse) GetJSON200() *ConnectorTrigger {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r TransitionConnectorTriggerResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r TransitionConnectorTriggerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r TransitionConnectorTriggerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TransitionConnectorTriggerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TransitionConnectorTriggerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TransitionConnectorTriggerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ReceiveConnectorWebhookResponse400Headers the declared response headers of an HTTP 400 response for ReceiveConnectorWebhook
+type ReceiveConnectorWebhookResponse400Headers struct {
+	XRequestId *string
+}
+
+// ReceiveConnectorWebhookResponseDefaultHeaders the declared response headers of an HTTP default response for ReceiveConnectorWebhook
+type ReceiveConnectorWebhookResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type ReceiveConnectorWebhookResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ReceiveConnectorWebhookResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *ReceiveConnectorWebhookResponseDefaultHeaders
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReceiveConnectorWebhookResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ReceiveConnectorWebhookResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ReceiveConnectorWebhookResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReceiveConnectorWebhookResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReceiveConnectorWebhookResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReceiveConnectorWebhookResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -84095,6 +88018,144 @@ func (r ListProviderTypesResponse) ContentType() string {
 	return ""
 }
 
+// RealtimeAvailabilityResponse400Headers the declared response headers of an HTTP 400 response for RealtimeAvailability
+type RealtimeAvailabilityResponse400Headers struct {
+	XRequestId *string
+}
+
+// RealtimeAvailabilityResponseDefaultHeaders the declared response headers of an HTTP default response for RealtimeAvailability
+type RealtimeAvailabilityResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type RealtimeAvailabilityResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RealtimeAvailability
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *RealtimeAvailabilityResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *RealtimeAvailabilityResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RealtimeAvailabilityResponse) GetJSON200() *RealtimeAvailability {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RealtimeAvailabilityResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RealtimeAvailabilityResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RealtimeAvailabilityResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RealtimeAvailabilityResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RealtimeAvailabilityResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RealtimeAvailabilityResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CreateRealtimeSessionResponse400Headers the declared response headers of an HTTP 400 response for CreateRealtimeSession
+type CreateRealtimeSessionResponse400Headers struct {
+	XRequestId *string
+}
+
+// CreateRealtimeSessionResponseDefaultHeaders the declared response headers of an HTTP default response for CreateRealtimeSession
+type CreateRealtimeSessionResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type CreateRealtimeSessionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *RealtimeSessionTicket
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CreateRealtimeSessionResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *CreateRealtimeSessionResponseDefaultHeaders
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateRealtimeSessionResponse) GetJSON201() *RealtimeSessionTicket {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateRealtimeSessionResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateRealtimeSessionResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateRealtimeSessionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateRealtimeSessionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateRealtimeSessionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateRealtimeSessionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // ListRunsResponse400Headers the declared response headers of an HTTP 400 response for ListRuns
 type ListRunsResponse400Headers struct {
 	XRequestId *string
@@ -88497,7 +92558,7 @@ type GetThreadResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ThreadView
+	JSON200 *ThreadDetail
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSONDefault the response for an HTTP default `application/json` response
@@ -88509,7 +92570,7 @@ type GetThreadResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetThreadResponse) GetJSON200() *ThreadView {
+func (r GetThreadResponse) GetJSON200() *ThreadDetail {
 	return r.JSON200
 }
 
@@ -90326,6 +94387,75 @@ func (r ObserveToolExecutionResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ObserveToolExecutionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// RespondToToolExecutionResponse400Headers the declared response headers of an HTTP 400 response for RespondToToolExecution
+type RespondToToolExecutionResponse400Headers struct {
+	XRequestId *string
+}
+
+// RespondToToolExecutionResponseDefaultHeaders the declared response headers of an HTTP default response for RespondToToolExecution
+type RespondToToolExecutionResponseDefaultHeaders struct {
+	XRequestId *string
+}
+
+type RespondToToolExecutionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ExecutionView
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *RespondToToolExecutionResponse400Headers
+	// HeadersDefault the parsed response headers for an HTTP default response
+	HeadersDefault *RespondToToolExecutionResponseDefaultHeaders
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RespondToToolExecutionResponse) GetJSON200() *ExecutionView {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RespondToToolExecutionResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RespondToToolExecutionResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RespondToToolExecutionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RespondToToolExecutionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RespondToToolExecutionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RespondToToolExecutionResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -96282,6 +100412,45 @@ func (c *ClientWithResponses) IndexConnectionToolsWithResponse(ctx context.Conte
 	return ParseIndexConnectionToolsResponse(rsp)
 }
 
+// ListConnectorEventsWithResponse List Connector Events
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/connector-events (the `ListConnectorEvents` operationId).
+func (c *ClientWithResponses) ListConnectorEventsWithResponse(ctx context.Context, params *ListConnectorEventsParams, reqEditors ...RequestEditorFn) (*ListConnectorEventsResponse, error) {
+	rsp, err := c.ListConnectorEvents(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListConnectorEventsResponse(rsp)
+}
+
+// GetConnectorEventWithResponse Get Connector Event
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/connector-events/{event_id} (the `GetConnectorEvent` operationId).
+func (c *ClientWithResponses) GetConnectorEventWithResponse(ctx context.Context, eventId string, params *GetConnectorEventParams, reqEditors ...RequestEditorFn) (*GetConnectorEventResponse, error) {
+	rsp, err := c.GetConnectorEvent(ctx, eventId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetConnectorEventResponse(rsp)
+}
+
+// RetryConnectorEventWithResponse Retry Connector Event
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/connector-events/{event_id}/retry (the `RetryConnectorEvent` operationId).
+func (c *ClientWithResponses) RetryConnectorEventWithResponse(ctx context.Context, eventId string, params *RetryConnectorEventParams, reqEditors ...RequestEditorFn) (*RetryConnectorEventResponse, error) {
+	rsp, err := c.RetryConnectorEvent(ctx, eventId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRetryConnectorEventResponse(rsp)
+}
+
 // ListConnectorProvidersWithResponse List connector providers
 //
 // Returns a wrapper object for the known response body format(s).
@@ -96446,6 +100615,58 @@ func (c *ClientWithResponses) IndexConnectorActionsWithResponse(ctx context.Cont
 	return ParseIndexConnectorActionsResponse(rsp)
 }
 
+// ListConnectorEventTypesWithResponse List Connector Event Types
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types (the `ListConnectorEventTypes` operationId).
+func (c *ClientWithResponses) ListConnectorEventTypesWithResponse(ctx context.Context, providerId string, app string, params *ListConnectorEventTypesParams, reqEditors ...RequestEditorFn) (*ListConnectorEventTypesResponse, error) {
+	rsp, err := c.ListConnectorEventTypes(ctx, providerId, app, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListConnectorEventTypesResponse(rsp)
+}
+
+// GetConnectorEventTypeWithResponse Get Connector Event Type
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types/{event_type} (the `GetConnectorEventType` operationId).
+func (c *ClientWithResponses) GetConnectorEventTypeWithResponse(ctx context.Context, providerId string, app string, eventType string, params *GetConnectorEventTypeParams, reqEditors ...RequestEditorFn) (*GetConnectorEventTypeResponse, error) {
+	rsp, err := c.GetConnectorEventType(ctx, providerId, app, eventType, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetConnectorEventTypeResponse(rsp)
+}
+
+// GetConnectorEventWebhookWithResponse Get Connector Event Webhook
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/connector-providers/{provider_id}/event-webhook (the `GetConnectorEventWebhook` operationId).
+func (c *ClientWithResponses) GetConnectorEventWebhookWithResponse(ctx context.Context, providerId string, params *GetConnectorEventWebhookParams, reqEditors ...RequestEditorFn) (*GetConnectorEventWebhookResponse, error) {
+	rsp, err := c.GetConnectorEventWebhook(ctx, providerId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetConnectorEventWebhookResponse(rsp)
+}
+
+// ConfigureConnectorEventWebhookWithResponse Configure Connector Event Webhook
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/connector-providers/{provider_id}/event-webhook (the `ConfigureConnectorEventWebhook` operationId).
+func (c *ClientWithResponses) ConfigureConnectorEventWebhookWithResponse(ctx context.Context, providerId string, params *ConfigureConnectorEventWebhookParams, reqEditors ...RequestEditorFn) (*ConfigureConnectorEventWebhookResponse, error) {
+	rsp, err := c.ConfigureConnectorEventWebhook(ctx, providerId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfigureConnectorEventWebhookResponse(rsp)
+}
+
 // TestConnectorProviderWithResponse Test connector provider
 //
 // Returns a wrapper object for the known response body format(s).
@@ -96457,6 +100678,112 @@ func (c *ClientWithResponses) TestConnectorProviderWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseTestConnectorProviderResponse(rsp)
+}
+
+// ListConnectorTriggersWithResponse List Connector Triggers
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/connector-triggers (the `ListConnectorTriggers` operationId).
+func (c *ClientWithResponses) ListConnectorTriggersWithResponse(ctx context.Context, params *ListConnectorTriggersParams, reqEditors ...RequestEditorFn) (*ListConnectorTriggersResponse, error) {
+	rsp, err := c.ListConnectorTriggers(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListConnectorTriggersResponse(rsp)
+}
+
+// CreateConnectorTriggerWithBodyWithResponse Create Connector Trigger
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/connector-triggers (the `CreateConnectorTrigger` operationId).
+func (c *ClientWithResponses) CreateConnectorTriggerWithBodyWithResponse(ctx context.Context, params *CreateConnectorTriggerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateConnectorTriggerResponse, error) {
+	rsp, err := c.CreateConnectorTriggerWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateConnectorTriggerResponse(rsp)
+}
+
+// CreateConnectorTriggerWithResponse Create Connector Trigger
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/connector-triggers (the `CreateConnectorTrigger` operationId).
+func (c *ClientWithResponses) CreateConnectorTriggerWithResponse(ctx context.Context, params *CreateConnectorTriggerParams, body CreateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateConnectorTriggerResponse, error) {
+	rsp, err := c.CreateConnectorTrigger(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateConnectorTriggerResponse(rsp)
+}
+
+// GetConnectorTriggerWithResponse Get Connector Trigger
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/connector-triggers/{trigger_id} (the `GetConnectorTrigger` operationId).
+func (c *ClientWithResponses) GetConnectorTriggerWithResponse(ctx context.Context, triggerId string, params *GetConnectorTriggerParams, reqEditors ...RequestEditorFn) (*GetConnectorTriggerResponse, error) {
+	rsp, err := c.GetConnectorTrigger(ctx, triggerId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetConnectorTriggerResponse(rsp)
+}
+
+// UpdateConnectorTriggerWithBodyWithResponse Update Connector Trigger
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
+func (c *ClientWithResponses) UpdateConnectorTriggerWithBodyWithResponse(ctx context.Context, triggerId string, params *UpdateConnectorTriggerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateConnectorTriggerResponse, error) {
+	rsp, err := c.UpdateConnectorTriggerWithBody(ctx, triggerId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateConnectorTriggerResponse(rsp)
+}
+
+// UpdateConnectorTriggerWithResponse Update Connector Trigger
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
+func (c *ClientWithResponses) UpdateConnectorTriggerWithResponse(ctx context.Context, triggerId string, params *UpdateConnectorTriggerParams, body UpdateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateConnectorTriggerResponse, error) {
+	rsp, err := c.UpdateConnectorTrigger(ctx, triggerId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateConnectorTriggerResponse(rsp)
+}
+
+// TransitionConnectorTriggerWithResponse Transition Connector Trigger
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/{command} (the `TransitionConnectorTrigger` operationId).
+func (c *ClientWithResponses) TransitionConnectorTriggerWithResponse(ctx context.Context, triggerId string, command TransitionConnectorTriggerParamsCommand, params *TransitionConnectorTriggerParams, reqEditors ...RequestEditorFn) (*TransitionConnectorTriggerResponse, error) {
+	rsp, err := c.TransitionConnectorTrigger(ctx, triggerId, command, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTransitionConnectorTriggerResponse(rsp)
+}
+
+// ReceiveConnectorWebhookWithResponse Receive Connector Webhook
+//
+// Authenticate the sender's signature; receipt confirms durable storage, not Agent completion.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/connector-webhooks/{provider_id} (the `ReceiveConnectorWebhook` operationId).
+func (c *ClientWithResponses) ReceiveConnectorWebhookWithResponse(ctx context.Context, providerId string, reqEditors ...RequestEditorFn) (*ReceiveConnectorWebhookResponse, error) {
+	rsp, err := c.ReceiveConnectorWebhook(ctx, providerId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReceiveConnectorWebhookResponse(rsp)
 }
 
 // ListDevicesWithResponse List Devices
@@ -99410,6 +103737,51 @@ func (c *ClientWithResponses) ListProviderTypesWithResponse(ctx context.Context,
 	return ParseListProviderTypesResponse(rsp)
 }
 
+// RealtimeAvailabilityWithResponse Check Realtime availability (Alpha)
+//
+// Report Alpha native live API capabilities for the selected Agent and Thread.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/realtime (the `RealtimeAvailability` operationId).
+func (c *ClientWithResponses) RealtimeAvailabilityWithResponse(ctx context.Context, params *RealtimeAvailabilityParams, reqEditors ...RequestEditorFn) (*RealtimeAvailabilityResponse, error) {
+	rsp, err := c.RealtimeAvailability(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRealtimeAvailabilityResponse(rsp)
+}
+
+// CreateRealtimeSessionWithBodyWithResponse Create a Realtime session ticket (Alpha)
+//
+// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
+func (c *ClientWithResponses) CreateRealtimeSessionWithBodyWithResponse(ctx context.Context, params *CreateRealtimeSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateRealtimeSessionResponse, error) {
+	rsp, err := c.CreateRealtimeSessionWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateRealtimeSessionResponse(rsp)
+}
+
+// CreateRealtimeSessionWithResponse Create a Realtime session ticket (Alpha)
+//
+// Issue a single-use ticket for the Alpha Realtime WebSocket at `/api/v1/workspaces/{workspace_id}/realtime`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/realtime/sessions (the `CreateRealtimeSession` operationId).
+func (c *ClientWithResponses) CreateRealtimeSessionWithResponse(ctx context.Context, params *CreateRealtimeSessionParams, body CreateRealtimeSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateRealtimeSessionResponse, error) {
+	rsp, err := c.CreateRealtimeSession(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateRealtimeSessionResponse(rsp)
+}
+
 // ListRunsWithResponse List Runs
 //
 // Returns a wrapper object for the known response body format(s).
@@ -101131,6 +105503,36 @@ func (c *ClientWithResponses) ObserveToolExecutionWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseObserveToolExecutionResponse(rsp)
+}
+
+// RespondToToolExecutionWithBodyWithResponse Respond To Tool Execution
+//
+// Settle an external tool execution and queue its result for the conversation.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+func (c *ClientWithResponses) RespondToToolExecutionWithBodyWithResponse(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RespondToToolExecutionResponse, error) {
+	rsp, err := c.RespondToToolExecutionWithBody(ctx, threadId, executionId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRespondToToolExecutionResponse(rsp)
+}
+
+// RespondToToolExecutionWithResponse Respond To Tool Execution
+//
+// Settle an external tool execution and queue its result for the conversation.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond (the `RespondToToolExecution` operationId).
+func (c *ClientWithResponses) RespondToToolExecutionWithResponse(ctx context.Context, threadId string, executionId string, params *RespondToToolExecutionParams, body RespondToToolExecutionJSONRequestBody, reqEditors ...RequestEditorFn) (*RespondToToolExecutionResponse, error) {
+	rsp, err := c.RespondToToolExecution(ctx, threadId, executionId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRespondToToolExecutionResponse(rsp)
 }
 
 // GetToolExecutionResultWithResponse Get Tool Execution Result
@@ -107122,6 +111524,195 @@ func ParseIndexConnectionToolsResponse(rsp *http.Response) (*IndexConnectionTool
 	return response, nil
 }
 
+// ParseListConnectorEventsResponse parses an HTTP response from a ListConnectorEventsWithResponse call
+func ParseListConnectorEventsResponse(rsp *http.Response) (*ListConnectorEventsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListConnectorEventsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EventPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers ListConnectorEventsResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers ListConnectorEventsResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetConnectorEventResponse parses an HTTP response from a GetConnectorEventWithResponse call
+func ParseGetConnectorEventResponse(rsp *http.Response) (*GetConnectorEventResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetConnectorEventResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ConnectorEvent
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers GetConnectorEventResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers GetConnectorEventResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseRetryConnectorEventResponse parses an HTTP response from a RetryConnectorEventWithResponse call
+func ParseRetryConnectorEventResponse(rsp *http.Response) (*RetryConnectorEventResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RetryConnectorEventResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ConnectorEvent
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers RetryConnectorEventResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers RetryConnectorEventResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
 // ParseListConnectorProvidersResponse parses an HTTP response from a ListConnectorProvidersWithResponse call
 func ParseListConnectorProvidersResponse(rsp *http.Response) (*ListConnectorProvidersResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -107748,6 +112339,258 @@ func ParseIndexConnectorActionsResponse(rsp *http.Response) (*IndexConnectorActi
 	return response, nil
 }
 
+// ParseListConnectorEventTypesResponse parses an HTTP response from a ListConnectorEventTypesWithResponse call
+func ParseListConnectorEventTypesResponse(rsp *http.Response) (*ListConnectorEventTypesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListConnectorEventTypesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EventTypePage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers ListConnectorEventTypesResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers ListConnectorEventTypesResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetConnectorEventTypeResponse parses an HTTP response from a GetConnectorEventTypeWithResponse call
+func ParseGetConnectorEventTypeResponse(rsp *http.Response) (*GetConnectorEventTypeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetConnectorEventTypeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EventType
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers GetConnectorEventTypeResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers GetConnectorEventTypeResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetConnectorEventWebhookResponse parses an HTTP response from a GetConnectorEventWebhookWithResponse call
+func ParseGetConnectorEventWebhookResponse(rsp *http.Response) (*GetConnectorEventWebhookResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetConnectorEventWebhookResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Webhook
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers GetConnectorEventWebhookResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers GetConnectorEventWebhookResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseConfigureConnectorEventWebhookResponse parses an HTTP response from a ConfigureConnectorEventWebhookWithResponse call
+func ParseConfigureConnectorEventWebhookResponse(rsp *http.Response) (*ConfigureConnectorEventWebhookResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConfigureConnectorEventWebhookResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Webhook
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers ConfigureConnectorEventWebhookResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers ConfigureConnectorEventWebhookResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
 // ParseTestConnectorProviderResponse parses an HTTP response from a TestConnectorProviderWithResponse call
 func ParseTestConnectorProviderResponse(rsp *http.Response) (*TestConnectorProviderResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -107798,6 +112641,380 @@ func ParseTestConnectorProviderResponse(rsp *http.Response) (*TestConnectorProvi
 		response.Headers400 = &headers
 	case true:
 		var headers TestConnectorProviderResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseListConnectorTriggersResponse parses an HTTP response from a ListConnectorTriggersWithResponse call
+func ParseListConnectorTriggersResponse(rsp *http.Response) (*ListConnectorTriggersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListConnectorTriggersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TriggerPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers ListConnectorTriggersResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers ListConnectorTriggersResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateConnectorTriggerResponse parses an HTTP response from a CreateConnectorTriggerWithResponse call
+func ParseCreateConnectorTriggerResponse(rsp *http.Response) (*CreateConnectorTriggerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateConnectorTriggerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ConnectorTrigger
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers CreateConnectorTriggerResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers CreateConnectorTriggerResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetConnectorTriggerResponse parses an HTTP response from a GetConnectorTriggerWithResponse call
+func ParseGetConnectorTriggerResponse(rsp *http.Response) (*GetConnectorTriggerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetConnectorTriggerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ConnectorTrigger
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers GetConnectorTriggerResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers GetConnectorTriggerResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseUpdateConnectorTriggerResponse parses an HTTP response from a UpdateConnectorTriggerWithResponse call
+func ParseUpdateConnectorTriggerResponse(rsp *http.Response) (*UpdateConnectorTriggerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateConnectorTriggerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ConnectorTrigger
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers UpdateConnectorTriggerResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers UpdateConnectorTriggerResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseTransitionConnectorTriggerResponse parses an HTTP response from a TransitionConnectorTriggerWithResponse call
+func ParseTransitionConnectorTriggerResponse(rsp *http.Response) (*TransitionConnectorTriggerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TransitionConnectorTriggerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ConnectorTrigger
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers TransitionConnectorTriggerResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers TransitionConnectorTriggerResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseReceiveConnectorWebhookResponse parses an HTTP response from a ReceiveConnectorWebhookWithResponse call
+func ParseReceiveConnectorWebhookResponse(rsp *http.Response) (*ReceiveConnectorWebhookResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReceiveConnectorWebhookResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers ReceiveConnectorWebhookResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers ReceiveConnectorWebhookResponseDefaultHeaders
 		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
@@ -118022,6 +123239,132 @@ func ParseListProviderTypesResponse(rsp *http.Response) (*ListProviderTypesRespo
 	return response, nil
 }
 
+// ParseRealtimeAvailabilityResponse parses an HTTP response from a RealtimeAvailabilityWithResponse call
+func ParseRealtimeAvailabilityResponse(rsp *http.Response) (*RealtimeAvailabilityResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RealtimeAvailabilityResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RealtimeAvailability
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers RealtimeAvailabilityResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers RealtimeAvailabilityResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateRealtimeSessionResponse parses an HTTP response from a CreateRealtimeSessionWithResponse call
+func ParseCreateRealtimeSessionResponse(rsp *http.Response) (*CreateRealtimeSessionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateRealtimeSessionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest RealtimeSessionTicket
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers CreateRealtimeSessionResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers CreateRealtimeSessionResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
 // ParseListRunsResponse parses an HTTP response from a ListRunsWithResponse call
 func ParseListRunsResponse(rsp *http.Response) (*ListRunsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -122050,7 +127393,7 @@ func ParseGetThreadResponse(rsp *http.Response) (*GetThreadResponse, error) {
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ThreadView
+		var dest ThreadDetail
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -123715,6 +129058,69 @@ func ParseObserveToolExecutionResponse(rsp *http.Response) (*ObserveToolExecutio
 		response.Headers400 = &headers
 	case true:
 		var headers ObserveToolExecutionResponseDefaultHeaders
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.HeadersDefault = &headers
+	}
+
+	return response, nil
+}
+
+// ParseRespondToToolExecutionResponse parses an HTTP response from a RespondToToolExecutionWithResponse call
+func ParseRespondToToolExecutionResponse(rsp *http.Response) (*RespondToToolExecutionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RespondToToolExecutionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ExecutionView
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 400:
+		var headers RespondToToolExecutionResponse400Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers400 = &headers
+	case true:
+		var headers RespondToToolExecutionResponseDefaultHeaders
 		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
