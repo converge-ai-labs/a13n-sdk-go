@@ -1,24 +1,25 @@
 package a13n
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"mime"
-	"net/http"
-	"sync"
-	"sync/atomic"
+	"iter"
+	"math/rand/v2"
+	"time"
 
-	"github.com/converge-ai-labs/a13n-sdk-go/generated"
-	"github.com/converge-ai-labs/a13n-sdk-go/generated/sessionstream"
+	"github.com/converge-ai-labs/a13n-sdk-go/internal/wire/sessionstream"
 )
 
 // SessionFrame is one native Session snapshot or live update. The generated
 // sessionstream package owns its complete schema graph. Frames have no cursor.
+type SessionThread = sessionstream.ThreadView
+type SessionRun = sessionstream.RunView
+type SessionItem = sessionstream.Item
+
 type SessionFrame interface {
 	EventType() string
 	RawJSON() []byte
@@ -41,6 +42,7 @@ type SessionItemsFrame struct {
 type SessionDeltaFrame struct {
 	sessionFrameData
 	sessionstream.Delta
+	AGUI AGUIEvent `json:"-"`
 }
 type SessionGapFrame struct {
 	sessionFrameData
@@ -78,106 +80,139 @@ func (SessionItemsFrame) EventType() string  { return "items" }
 func (SessionDeltaFrame) EventType() string  { return "delta" }
 func (SessionGapFrame) EventType() string    { return "gap" }
 
-type SessionStreamOptions struct {
-	// MaxFrameBytes bounds a complete SSE frame, including ignored events and
-	// comments. Zero imposes no SDK limit. A negative bound is invalid.
-	MaxFrameBytes int
-}
-
-// SessionStream owns one connection with one Next reader. Close can run
-// concurrently. EOF never reconnects; reopening SessionEvents starts a fresh
-// snapshot of all Session threads, including child threads.
+// SessionStream carries one connection's fresh snapshot followed by live frames.
 type SessionStream struct {
-	client   *Client
-	ctx      context.Context
-	cancel   context.CancelFunc
-	response *BinaryResult
-	parser   *sseParser
-	closed   atomic.Bool
-	reading  sync.Mutex
+	source    *eventSource
+	fragments map[string]*eventAssembler
 }
 
-// SessionEvents opens the native Session SSE operation. It sends neither
-// Last-Event-ID nor progress query parameters and performs no automatic retry.
-// Callers own reconnection, backoff and applying the native snapshots.
-func (c *Client) SessionEvents(ctx context.Context, sessionID string, options SessionStreamOptions) (*SessionStream, error) {
-	if err := validateClient(c, sessionID); err != nil {
-		return nil, err
-	}
-	if options.MaxFrameBytes < 0 {
-		return nil, fmt.Errorf("stream bound cannot be negative")
-	}
-	ctx, cancel := context.WithCancel(ctx)
-	raw, err := c.api.SessionStream(ctx, sessionID,
-		&generated.SessionStreamParams{XWorkspaceID: c.semanticWorkspace()})
-	response, err := binaryResult(c, raw, err, http.StatusOK)
+func (r SessionHandle) Stream(ctx context.Context, opts ...RequestOption) (*SessionStream, error) {
+	body, err := r.openStream(ctx, opts...)
 	if err != nil {
-		cancel()
 		return nil, err
 	}
-	kind, _, _ := mime.ParseMediaType(response.Header.Get("Content-Type"))
-	if kind != "text/event-stream" {
-		cancel()
-		_ = response.Close()
-		return nil, protocolError(raw, "content_type")
+	source, err := newEventSource(ctx, body, 0)
+	if err != nil {
+		return nil, err
 	}
-	return &SessionStream{client: c, ctx: ctx, cancel: cancel, response: response,
-		parser: &sseParser{reader: bufio.NewReader(response.Body), limit: options.MaxFrameBytes, first: true}}, nil
+	return &SessionStream{source: source, fragments: make(map[string]*eventAssembler)}, nil
 }
-
-func (s *SessionStream) Response() (int, http.Header) {
-	return s.response.StatusCode, s.response.Header.Clone()
-}
-func (s *SessionStream) Close() error {
-	if s.closed.Swap(true) {
-		return nil
+func (s *SessionStream) Close() error                           { return s.source.Close() }
+func (s *SessionStream) Events() iter.Seq2[SessionFrame, error] { return frames(s.next, s.Close) }
+func (s *SessionStream) next() (SessionFrame, error) {
+	if !s.source.readMu.TryLock() {
+		return nil, errors.New("a13n: stream supports one reader")
 	}
-	s.cancel()
-	return s.response.Close()
-}
-func (s *SessionStream) observationError() error {
-	if s.closed.Load() {
-		return io.EOF
-	}
-	if s.client.lifetime.Err() != nil {
-		return ErrClosed
-	}
-	return s.ctx.Err()
-}
-func (s *SessionStream) Next() (SessionFrame, error) {
-	if !s.reading.TryLock() {
-		return nil, fmt.Errorf("SessionStream supports one active reader")
-	}
-	defer s.reading.Unlock()
+	defer s.source.readMu.Unlock()
 	for {
-		if err := s.observationError(); err != nil {
-			_ = s.Close()
-			return nil, err
-		}
-		event, err := s.parser.nextEvent()
-		if stopped := s.observationError(); stopped != nil {
-			err = stopped
-		}
+		event, err := s.source.next()
 		if err != nil {
-			_ = s.Close()
-			return nil, s.frameError(err)
+			if err == io.EOF && len(s.fragments) > 0 {
+				return nil, errTruncatedSSE
+			}
+			return nil, err
 		}
 		frame, err := parseSessionFrame(event)
 		if err != nil {
-			_ = s.Close()
-			return nil, s.frameError(err)
+			return nil, err
 		}
-		if frame != nil {
-			return frame, nil
+		if frame == nil {
+			continue
 		}
+		switch f := frame.(type) {
+		case *SessionItemsFrame:
+			delete(s.fragments, f.RunID)
+			if continuation, ok := f.Continuation.Get(); ok && !f.Complete {
+				a := &eventAssembler{}
+				if err := a.restore(continuation.Fragments); err != nil {
+					return nil, err
+				}
+				if a.pending() {
+					s.fragments[f.RunID] = a
+				}
+			}
+		case *SessionGapFrame:
+			delete(s.fragments, f.RunID)
+		case *SessionDeltaFrame:
+			a := s.fragments[f.RunID]
+			if a == nil {
+				a = &eventAssembler{}
+			}
+			f.AGUI, err = a.read(f.Event)
+			if err != nil {
+				return nil, err
+			}
+			if a.pending() {
+				s.fragments[f.RunID] = a
+			} else {
+				delete(s.fragments, f.RunID)
+			}
+		}
+		return frame, nil
 	}
 }
 
-func (s *SessionStream) frameError(err error) error {
-	if errors.Is(err, ErrProtocol) {
-		return &ProtocolError{Kind: "stream_frame", StatusCode: s.response.StatusCode, RequestID: s.response.Header.Get("X-Request-ID")}
+// SessionSnapshotReset means a reconnection starts a new Session snapshot.
+// Discard the previous provisional display before consuming more frames.
+type SessionSnapshotReset struct{ sessionFrameData }
+
+func (SessionSnapshotReset) EventType() string { return "snapshot_reset" }
+
+// StreamWithReconnect yields a reset before each new connection. Session SSE
+// has no resume cursor, so deltas across a disconnect are not continuous.
+func (r SessionHandle) StreamWithReconnect(ctx context.Context, maxReconnects int, opts ...RequestOption) iter.Seq2[SessionFrame, error] {
+	return func(yield func(SessionFrame, error) bool) {
+		for attempt, failures := 0, 0; ; attempt++ {
+			started := time.Now()
+			s, err := r.Stream(ctx, appendRequestOption(opts, noRetry())...)
+			if err == nil {
+				if attempt > 0 && !yield(SessionSnapshotReset{}, nil) {
+					s.Close()
+					return
+				}
+				for {
+					frame, nextErr := s.next()
+					if nextErr != nil {
+						err = nextErr
+						break
+					}
+					if !yield(frame, nil) {
+						s.Close()
+						return
+					}
+				}
+				s.Close()
+			}
+			var status *APIStatusError
+			refusal := errors.As(err, &status) && status.StatusCode >= 400 && status.StatusCode < 500 && status.StatusCode != 429
+			retry := !refusal && (!errors.Is(err, ErrProtocol) || errors.Is(err, errTruncatedSSE))
+			if !retry || attempt >= maxReconnects || ctx.Err() != nil {
+				if err != io.EOF {
+					yield(nil, err)
+				}
+				return
+			}
+			if time.Since(started) >= 30*time.Second {
+				failures = 0
+			}
+			backoff := min(30*time.Second, 500*time.Millisecond<<min(failures, 6))
+			delay := rand.N(backoff)
+			failures++
+			if status != nil && (status.StatusCode == 429 || status.StatusCode == 503) {
+				if advised, ok := retryAfter(status.retryAfter); ok {
+					if !canWaitForRetryAfter(ctx, advised) {
+						yield(nil, err)
+						return
+					}
+					delay = advised
+				}
+			}
+			if err = sleep(ctx, delay); err != nil {
+				yield(nil, err)
+				return
+			}
+		}
 	}
-	return err
 }
 
 func parseSessionFrame(event sseEvent) (SessionFrame, error) {
@@ -205,17 +240,50 @@ func parseSessionFrame(event sseEvent) (SessionFrame, error) {
 		return nil, nil
 	}
 	invalid := func() (SessionFrame, error) { return nil, fmt.Errorf("%w: malformed Session frame", ErrProtocol) }
-	if event.hasID {
+	var fields map[string]json.RawMessage
+	if event.hasID || json.Unmarshal(event.data, &fields) != nil || fields == nil || decodeJSON(event.data, target) != nil {
 		return invalid()
 	}
-	if err := validateSessionFrame(event.event, event.data); err != nil {
-		return nil, err
+	var required []string
+	var valid bool
+	switch f := target.(type) {
+	case *SessionThreadFrame:
+		required = []string{"current_run", "last_run", "entries"}
+		valid = f.Thread.ID != "" && f.Entries != nil
+	case *SessionItemsFrame:
+		required = []string{"first", "items", "continuation", "complete"}
+		valid = f.ThreadID != "" && f.RunID != "" && f.Items != nil
+	case *SessionDeltaFrame:
+		required = []string{"attempt", "sequence", "event", "item"}
+		kind, _ := rawString(f.Event, "type")
+		valid = f.ThreadID != "" && f.RunID != "" && kind != ""
+	case *SessionGapFrame:
+		valid = f.ThreadID != "" && f.RunID != ""
+	case *SessionAppReadyFrame:
+		valid = f.ThreadID != "" && f.RunID != "" && f.Apps != nil
+	case *SessionInteractionsFrame:
+		valid = f.ThreadID != "" && f.Requests != nil
+	case *SessionScheduleFrame:
+		required = []string{"configuration", "progress"}
+		valid = f.SessionID != "" && f.ScheduleID != ""
+	case *SessionOccurrenceFrame:
+		valid = f.SessionID != "" && f.ScheduleID != "" && f.Occurrence.ID != ""
 	}
-	decoder := json.NewDecoder(bytes.NewReader(event.data))
-	decoder.UseNumber()
-	if decoder.Decode(target) != nil {
+	for _, k := range required {
+		if _, ok := fields[k]; !ok {
+			return invalid()
+		}
+	}
+	if !valid {
 		return invalid()
 	}
-
 	return target.(SessionFrame), nil
+}
+
+// TextMessage decodes the text and annotations on an item in this snapshot.
+func (f *SessionItemsFrame) TextMessage(index int) (TextMessage, error) {
+	if index < 0 || index >= len(f.Items) {
+		return TextMessage{}, errors.New("a13n: display item index is out of range")
+	}
+	return textMessage(f.Items[index].Content)
 }

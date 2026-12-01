@@ -1,7 +1,11 @@
-package: generated
+package: wire
 generate:
   models: true
   client: true
 output-options:
   skip-prune: true
   nullable-type: true
+  name-normalizer: ToCamelCaseWithInitialisms
+  additional-initialisms: [MCP, OIDC, CSRF, TTL, PCM]
+  user-templates:
+    client-with-responses.tmpl: codegen/direct-response.go.tmpl

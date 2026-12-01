@@ -81,7 +81,11 @@ main() {
     bot_git merge --no-edit origin/main
     env -u GH_TOKEN bash scripts/sync-contract.sh "$upstream" "$commit"
     env -u GH_TOKEN make generate
-    git add -A -- contract generated
+    if [[ -f contract/sdk-overlay.json ]]; then
+      git add -A -- contract internal/wire models.gen.go resources.gen.go
+    else
+      git add -A -- contract generated
+    fi
     bot_git commit -m "chore(contract): update Service snapshot to $commit"
     if [[ "$state" == OPEN ]]; then
       live_pr=$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json state,isDraft)

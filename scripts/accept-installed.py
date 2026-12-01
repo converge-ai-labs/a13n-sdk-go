@@ -1,7 +1,7 @@
 """Exercise a module ZIP through a local Go proxy, never a source replacement.
 
 Without --offline, run the consumer against an explicitly configured disposable
-HTTPS Service. This creates no remote release and provisions no infrastructure.
+Service. This creates no remote release and provisions no infrastructure.
 """
 
 import argparse
@@ -26,7 +26,7 @@ def main() -> None:
     )
     parser.add_argument("--save-zip", type=Path, help="Retain the exact installed module ZIP at this path")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="a13n-go-consumer-") as directory:
+    with tempfile.TemporaryDirectory(prefix="a13n-go-consumer-", dir=ROOT) as directory:
         temp = Path(directory)
         proxy = temp / "proxy"
         versions = proxy / MODULE / "@v"
@@ -36,9 +36,12 @@ def main() -> None:
         (versions / "list").write_text(VERSION + "\n")
         sources = [ROOT / name for name in ("go.mod", "go.sum", "LICENSE", "README.md")]
         sources += [file for file in ROOT.glob("*.go") if not file.name.endswith("_test.go")]
-        sources += sorted((ROOT / "generated").rglob("*.go"))
+        sources += sorted((ROOT / "internal").rglob("*.go"))
+        sources += sorted((ROOT / "webhooks").glob("*.go"))
         with zipfile.ZipFile(versions / f"{VERSION}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
             for source in sources:
+                if source.name.endswith("_test.go"):
+                    continue
                 archive.write(source, f"{MODULE}@{VERSION}/{source.relative_to(ROOT)}")
         if args.save_zip is not None:
             args.save_zip.parent.mkdir(parents=True, exist_ok=True)
@@ -58,12 +61,17 @@ def main() -> None:
             "GONOPROXY": "none",
             "GONOSUMDB": MODULE,
             "GOMODCACHE": str(temp / "modules"),
+            "GOPRIVATE": "",
         }
+        executable = temp / "sdk-consumer"
         subprocess.run(
-            ["go", "run", *(["-race"] if args.race else []), "-mod=mod", ".", *(["--offline"] if args.offline else [])],
+            ["go", "build", *(["-race"] if args.race else []), "-mod=mod", "-o", str(executable), "."],
             cwd=consumer,
             env=environment,
             check=True,
+        )
+        subprocess.run(
+            [str(executable), *(["--offline"] if args.offline else [])], cwd=consumer, env=environment, check=True
         )
         if "replace " in (consumer / "go.mod").read_text():
             raise AssertionError("Consumer must resolve the module ZIP, not source replacement")

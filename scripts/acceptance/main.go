@@ -1,24 +1,23 @@
-// This external consumer runs from an installed module ZIP outside the SDK source tree.
+// The same consumer runs against a disposable Service or an offline fixture.
 package main
 
 import (
-	"bytes"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	a13n "github.com/converge-ai-labs/a13n-sdk-go"
-	"github.com/converge-ai-labs/a13n-sdk-go/generated"
-	"github.com/oapi-codegen/nullable"
 )
 
 func must[T any](value T, err error) T {
@@ -37,449 +36,288 @@ func required(name string) string {
 	check(value != "", name+" is required")
 	return value
 }
-func key() string           { return fmt.Sprintf("go-sdk-%d", time.Now().UnixNano()) }
-func ptr[T any](value T) *T { return &value }
 
-// Imported history is the upstream Pydantic AI JSON shape, not an SDK-specific
-// prompt transcript. Only the new Thread receives it; later Sends do not reseed.
-func importedHistory() generated.MessageHistory {
-	return generated.MessageHistory{
-		json.RawMessage(`{"kind":"request","parts":[{"part_kind":"user-prompt","content":"What changed?"}]}`),
-		json.RawMessage(`{"kind":"response","parts":[{"part_kind":"text","content":"The API changed."}]}`),
-		json.RawMessage(`{"kind":"response","parts":[{"part_kind":"tool-call","tool_name":"lookup","tool_call_id":"history-call","args":{"z":9007199254740993,"a":{"last":false,"first":null}}}]}`),
-		json.RawMessage(`{"kind":"request","parts":[{"part_kind":"tool-return","tool_name":"lookup","tool_call_id":"history-call","content":{"z":1,"a":2}}]}`),
+func options() []a13n.ClientOption {
+	if file := os.Getenv("A13N_CA_BUNDLE"); file != "" {
+		pem := must(os.ReadFile(file))
+		pool := must(x509.SystemCertPool())
+		check(pool.AppendCertsFromPEM(pem), "A13N_CA_BUNDLE is not usable")
+		rt := http.DefaultTransport.(*http.Transport).Clone()
+		rt.TLSClientConfig = &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}
+		return []a13n.ClientOption{a13n.WithRoundTripper(rt)}
 	}
-}
-
-func offline() {
-	var submitted, continued, resumeCalls, streams int
-	history := importedHistory()
-	expectedHistory := must(json.Marshal(history))
-	var resumeBody []byte
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("X-Request-ID", "consumer-request")
-		w.Header().Set("Content-Type", "application/json")
-		switch {
-		case r.URL.Path == "/healthz":
-			w.Header().Set("Content-Type", "text/html")
-			_, _ = io.WriteString(w, "not a Service JSON response")
-		case r.URL.Path == "/api/v1/threads" && r.Method == "POST":
-			submitted++
-			check(r.Header.Get("Idempotency-Key") == "offline", "caller key")
-			check(r.Header.Get("Authorization") == "Bearer offline", "auth")
-			check(r.Header.Get("X-Workspace-ID") == "", "API-key scope implicit")
-			var body map[string]json.RawMessage
-			check(json.NewDecoder(r.Body).Decode(&body) == nil && string(body["message_history"]) == string(expectedHistory), "installed imported history wire")
-			if submitted == 1 {
-				w.WriteHeader(201)
-			} else {
-				w.WriteHeader(200)
-			}
-			_, _ = io.WriteString(w, `{"thread":{"id":"thr"},"entry":{"id":"ent","thread_id":"thr"},"run":null}`)
-		case r.URL.Path == "/api/v1/threads/thr/inbox" && r.Method == "POST":
-			continued++
-			var body map[string]json.RawMessage
-			check(json.NewDecoder(r.Body).Decode(&body) == nil, "decode continuation")
-			_, reseeded := body["message_history"]
-			check(!reseeded, "continuation must not re-import history")
-			w.WriteHeader(201)
-			_, _ = io.WriteString(w, `{"thread":{"id":"thr"},"entry":{"id":"ent","thread_id":"thr"},"run":null}`)
-		case r.URL.Path == "/api/v1/threads/thr" && r.Method == "GET":
-			encoded := []byte(`{"id":"thr"}`)
-			_, _ = w.Write(encoded)
-		case r.URL.Path == "/api/v1/runs/wait/resume":
-			resumeCalls++
-			body := must(io.ReadAll(r.Body))
-			check(r.Header.Get("Idempotency-Key") == "resume-offline" && string(body) == string(resumeBody), "installed atomic resume maps and input")
-			if resumeCalls == 1 {
-				w.WriteHeader(201)
-			} else {
-				w.WriteHeader(200)
-			}
-			_, _ = io.WriteString(w, `{"id":"successor","thread_id":"thr","status":"accepted"}`)
-		case r.URL.Path == "/api/v1/threads/thr/inbox/ent":
-			_, _ = io.WriteString(w, `{"id":"ent","thread_id":"thr","status":"consumed","assigned_run_id":"run"}`)
-		case r.URL.Path == "/api/v1/runs/run":
-			_, _ = io.WriteString(w, `{"id":"run","thread_id":"thr","status":"completed"}`)
-		case r.URL.Path == "/api/v1/threads" && r.Method == "GET":
-			w.Header().Set("ETag", `"1"`)
-			_, _ = io.WriteString(w, `{"items":[],"next_cursor":null}`)
-		case r.URL.EscapedPath() == "/api/v1/memories/mem/files/projects%2F%E8%AE%A1%E5%88%92%20%231%25.md":
-			if r.Method == "PUT" {
-				check(r.Header.Get("If-Match") == `"file:v1"`, "memory CAS")
-				_, _ = io.WriteString(w, `{"content":"second","path":"projects/计划 #1%.md"}`)
-			} else {
-				_, _ = io.WriteString(w, `{"content":"first","path":"projects/计划 #1%.md"}`)
-			}
-		case r.URL.Path == "/api/v1/memories/mem/revisions":
-			if r.URL.Query().Get("cursor") == "" {
-				_, _ = io.WriteString(w, `{"items":[{"seq":7,"op":"create"}],"next_cursor":"next"}`)
-			} else {
-				check(r.URL.Query().Get("cursor") == "next", "memory cursor")
-				_, _ = io.WriteString(w, `{"items":[{"seq":8,"op":"update"}],"next_cursor":null}`)
-			}
-		case r.URL.Path == "/api/v1/memories/mem/revisions/8/restore":
-			check(r.Header.Get("If-Match") == `"file:v1"`, "numeric memory restore CAS")
-			_, _ = io.WriteString(w, `{"path":"projects/计划 #1%.md","file":null}`)
-		case strings.HasSuffix(r.URL.Path, "/stream"):
-			streams++
-			w.WriteHeader(500)
-			_, _ = io.WriteString(w, `{"error":{"code":"unexpected","message":"Result-only opened SSE"}}`)
-		default:
-			panic("unexpected consumer route: " + r.URL.Path)
-		}
-	}))
-	defer server.Close()
-	client := must(a13n.NewClient(server.URL, a13n.NewSecret("offline"), nil))
-	defer client.Close()
-	ctx := context.Background()
-	interaction := must(client.Agent("agent").Start(ctx, "Hello", a13n.StartOptions{IdempotencyKey: "offline", MessageHistory: &history}))
-	defer interaction.Close()
-	check(interaction.Receipt().ProvisionalRunID == "" && interaction.ReceiptEvidence().Submission.StatusCode == 201, "queued receipt")
-	outcome := must(interaction.Result(ctx))
-	check(outcome.Run.ID == "run" && outcome.Status == generated.RunStatusCompleted && outcome.Evidence().RequestID() == "consumer-request", "exact Run and metadata")
-	_, err := interaction.Next()
-	check(errors.Is(err, io.EOF) && streams == 0 && submitted == 1, "finite result-only, no duplicate mutation")
-	thread := must(interaction.Thread().Get(ctx))
-	check(thread.Value.Id == "thr" && !strings.Contains(string(thread.RawJSON()), "message_history"), "installed history is submit-only")
-	api := must(client.API())
-	replayResponse, err := api.CreateThread(ctx,
-		&generated.CreateThreadParams{IdempotencyKey: "offline"},
-		generated.NewThread{AgentId: "agent", Payload: testTextPayload("Hello"), MessageHistory: &history})
-	replay := must(a13n.ParseJSON[generated.Submitted](client, replayResponse, err, 200))
-	check(replay.Value.Entry.Id == interaction.Entry().ID && submitted == 2, "installed generated same-key Create replay")
-	followup := must(client.Agent("agent").Send(ctx, interaction.Thread().ID, "Continue.", a13n.SendOptions{IdempotencyKey: "followup-offline"}))
-	defer followup.Close()
-	check(must(followup.Result(ctx)).Run.ID == outcome.Run.ID && continued == 1, "no history reseed on continuation")
-	var call generated.CallResult
-	check(call.FromReturned(generated.Returned{Status: generated.ReturnedStatusReturned, Value: map[string]any{"answer": 42}}) == nil, "typed call result")
-	resume := generated.Resume{Approvals: map[string]generated.ApprovalDecision{},
-		Calls: map[string]generated.CallResult{"call-1": call},
-		Input: nullable.NewNullableWithValue(testTextPayload("Plus this user input."))}
-	resumeBody = must(json.Marshal(resume))
-	successor := must(client.Run("wait").Resume(ctx, a13n.Answers{"call-1": a13n.Returned(map[string]any{"answer": 42})}, a13n.ResumeOptions{IdempotencyKey: "resume-offline", Input: a13n.Value(a13n.Input{Content: []a13n.Part{a13n.TextPart("Plus this user input.")}})}))
-	defer successor.Close()
-	check(successor.Receipt().RunID == "successor" && successor.ReceiptEvidence().Resume.StatusCode == 201, "installed atomic resume successor")
-	replayedResponse, err := api.ResumeRun(ctx, "wait",
-		&generated.ResumeRunParams{IdempotencyKey: "resume-offline"}, resume)
-	replayed := must(a13n.ParseJSON[generated.RunView](client, replayedResponse, err, 200))
-	check(replayed.Value.Id == successor.Receipt().RunID && resumeCalls == 2 && continued == 1, "installed raw resume replay no follow-up input send")
-	pages := 0
-	for page, err := range a13n.Pages(ctx, "", func(ctx context.Context, cursor *string) (a13n.Result[generated.ThreadPage], error) {
-		response, err := api.ListThreads(ctx, &generated.ListThreadsParams{Cursor: cursor})
-		return a13n.ParseJSON[generated.ThreadPage](client, response, err, 200)
-	}, func(page generated.ThreadPage) string { return page.NextCursor.GetOrEmpty() }) {
-		check(err == nil && page.StatusCode == 200 && page.ETag() == `"1"`, "generated pagination/metadata")
-		pages++
-	}
-	check(pages == 1, "pagination")
-	path := "projects/计划 #1%.md"
-	fileResponse, err := api.ReadFile(ctx, "mem", path,
-		&generated.ReadFileParams{})
-	file := must(a13n.ParseJSON[generated.MemoryFile](client, fileResponse, err, 200))
-	check(file.Value.Content == "first", "installed generated Unicode file route")
-	etag := `"file:v1"`
-	fileResponse, err = api.ReplaceFile(ctx, "mem", path,
-		&generated.ReplaceFileParams{IfMatch: &etag}, generated.MemoryFileReplace{Content: "second"})
-	check(must(a13n.ParseJSON[generated.MemoryFile](client, fileResponse, err, 200)).Value.Content == "second", "installed memory CAS")
-	seqs := []int{}
-	for page, err := range a13n.Pages(ctx, "", func(ctx context.Context, cursor *string) (a13n.Result[generated.MemoryRevisionPage], error) {
-		response, err := api.ListMemoryRevisions(ctx, "mem",
-			&generated.ListMemoryRevisionsParams{Path: &path, Cursor: cursor})
-		return a13n.ParseJSON[generated.MemoryRevisionPage](client, response, err, 200)
-	}, func(page generated.MemoryRevisionPage) string { return page.NextCursor.GetOrEmpty() }) {
-		check(err == nil, "installed numeric revision pages")
-		for _, item := range page.Value.Items {
-			seqs = append(seqs, item.Seq)
-		}
-	}
-	check(len(seqs) == 2 && seqs[0] == 7 && seqs[1] == 8, "installed numeric revisions")
-	restoreResponse, err := api.RestoreMemoryRevision(ctx, "mem", seqs[1],
-		&generated.RestoreMemoryRevisionParams{IfMatch: &etag})
-	restored := must(a13n.ParseJSON[generated.MemoryFileState](client, restoreResponse, err, 200))
-	check(restored.Value.File.IsNull(), "installed nullable memory restore")
-	var part generated.Part
-	check(part.FromTextPart(generated.TextPart{Type: "text", Text: "typed"}) == nil, "typed union")
-	body := must(json.Marshal(generated.AgentUpdate{Description: nullable.NewNullNullable[string]()}))
-	check(string(body) == `{"description":null}`, "nullable omission")
-	response, err := api.Health(ctx)
-	_, err = a13n.ParseJSON[map[string]any](client, response, err, 200)
-	var protocol *a13n.ProtocolError
-	check(errors.Is(err, a13n.ErrProtocol) && errors.As(err, &protocol) && protocol.Kind == "content_type", "bounded protocol errors")
-	workflowDXOffline()
-	streamRecoveryOffline()
-	refreshOffline()
-	catchupOffline()
-	memoryComputerOffline()
-	pagedDisplayOffline()
-	sealedHistoryOffline()
-	desktopDiscoveryOffline()
-	fmt.Println("Installed module: interaction, exact Run, lazy pages, metadata, unions, null and diagnostics passed")
-}
-
-func live() {
-	ca := must(os.ReadFile(required("A13N_CA_BUNDLE")))
-	roots := x509.NewCertPool()
-	check(roots.AppendCertsFromPEM(ca), "invalid fixture CA")
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.TLSClientConfig = &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}
-	transport.Proxy = nil
-	client := must(a13n.NewClient(required("A13N_SERVICE_URL"), a13n.NewSecret(required("A13N_API_TOKEN")), transport))
-	defer client.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
-	defer cancel()
-	api := must(client.API())
-	response := must(api.Health(ctx))
-	check(response.StatusCode == 200, "health")
-	_ = response.Body.Close()
-	agent := required("A13N_AGENT")
-	desktopDiscoveryLive(ctx, client, agent)
-	history := importedHistory()
-	firstKey := key()
-	firstText := "[slow] [long] Summarize this project."
-	initialOptions := configurationOptions("initial")
-	first := must(client.Agent(agent).StartInput(ctx, a13n.Input{Content: []a13n.Part{a13n.TextPart(firstText)}},
-		a13n.StartOptions{IdempotencyKey: firstKey, MessageHistory: &history, Options: initialOptions}))
-	defer first.Close()
-	frames := 0 // a Run can seal before SSE attachment; zero retained frames is valid.
-	for {
-		frame, err := first.Next()
-		if errors.Is(err, io.EOF) {
-			break
-		}
-		check(err == nil, fmt.Sprintf("finite interaction stream: %v", err))
-		if frame != nil {
-			frames++
-		}
-	}
-	outcome := must(first.Result(ctx))
-	check(outcome.Status == generated.RunStatusCompleted, "Agent start")
-	checkConfiguration(outcome.Evidence().Value, initialOptions)
-	items := must(outcome.Run.Items(ctx))
-	check(items.Value.Complete && items.Value.Run.Id == outcome.Run.ID, "exact committed Items")
-	thread := must(first.Thread().Get(ctx))
-	check(!strings.Contains(string(thread.RawJSON()), "message_history"), "immutable imported history is submit-only")
-	sessionStreamLive(ctx, client, thread.Value.SessionId, outcome.Run.ID)
-
-	catchupReadback(ctx, client, outcome, first.Entry().ID)
-	memoryComputerReadback(ctx, client, outcome)
-	replayResponse, err := api.CreateThread(ctx,
-		&generated.CreateThreadParams{IdempotencyKey: firstKey},
-		generated.NewThread{AgentId: agent, Payload: testTextPayload(firstText), MessageHistory: &history, Options: initialOptions})
-	replay := must(a13n.ParseJSON[generated.Submitted](client, replayResponse, err, 200))
-	check(replay.Value.Thread.Id == first.Thread().ID && replay.Value.Entry.Id == first.Entry().ID,
-		"same-key imported history replay returns original Entry")
-	followOptions := configurationOptions("follow-up")
-	followUp := must(client.Agent(agent).Send(ctx, first.Thread().ID, "Explain the trade-off.", a13n.SendOptions{IdempotencyKey: key(), Options: followOptions}))
-	defer followUp.Close()
-	followOutcome := must(followUp.Result(ctx))
-	check(followOutcome.Status == generated.RunStatusCompleted, "explicit Agent continuation")
-	checkConfiguration(followOutcome.Evidence().Value, followOptions)
-	fmt.Printf("Verified HTTPS: finite Agent iteration (%d provisional frames), exact Run/Items and continuation passed\n", frames)
-
-	pagedDisplayLive(ctx, outcome.Run)
-	sealedHistoryLive(ctx, client, agent)
-	activeConfigurationConflictLive(ctx, client, agent)
-
-	clientToolAgent := required("A13N_CLIENT_TOOL_AGENT")
-	waitingOptions := configurationOptions("waiting")
-	waiting := must(client.Agent(clientToolAgent).Start(ctx, "[client] Review local SDK scenario.", a13n.StartOptions{IdempotencyKey: key(), Options: waitingOptions}))
-	defer waiting.Close()
-	waitingOutcome := must(waiting.Result(ctx))
-	check(waitingOutcome.Status == generated.RunStatusWaiting, "client-tool waiting")
-	checkConfiguration(waitingOutcome.Evidence().Value, waitingOptions)
-	check(waitingOutcome.Pending != nil, "pending client call present")
-	pending := must(waitingOutcome.Pending.AsPending())
-	check(len(pending.Approvals) == 0 && len(pending.Calls) == 1, "pending client call count")
-	delivery := generated.DeliveryNextRun
-	queuedPayload := testTextPayload("Follow up after the client tool answer.")
-	queuedKey := key()
-	queuedOptions := configurationOptions("next-run")
-	queued := must(client.Agent(clientToolAgent).SendInput(ctx, waiting.Thread().ID, a13n.InputFromWire(queuedPayload),
-		a13n.SendOptions{IdempotencyKey: queuedKey, Delivery: &delivery, Options: queuedOptions}))
-	defer queued.Close()
-	check(queued.Receipt().ProvisionalRunID == "" && queued.ReceiptEvidence().Submission.StatusCode == 201, "next_run queued receipt")
-	// Reconcile the same logical mutation through the complete generated API.
-	// This explicit same-key replay must return the original Entry, not submit twice.
-	replayResponse, err = api.SubmitMessage(ctx, waiting.Thread().ID,
-		&generated.SubmitMessageParams{IdempotencyKey: queuedKey},
-		generated.Message{AgentId: clientToolAgent, Payload: queuedPayload, Delivery: &delivery, Options: queuedOptions})
-	replay = must(a13n.ParseJSON[generated.Submitted](client, replayResponse, err, 200))
-	check(replay.StatusCode == 200 && replay.Value.Entry.Id == queued.Entry().ID && replay.Value.Thread.Id == waiting.Thread().ID, "same-key replay")
-	successor := must(waitingOutcome.Run.Resume(ctx, a13n.Answers{pending.Calls[0].ToolCallId: a13n.Returned(map[string]any{"decision": "reviewed"})}, a13n.ResumeOptions{IdempotencyKey: key(), Input: a13n.Value(a13n.Input{Content: []a13n.Part{a13n.TextPart("Also consider the follow-up constraints.")}})}))
-	defer successor.Close()
-	check(successor.Receipt().RunID != waitingOutcome.Run.ID && successor.Entry() == nil, "explicit distinct resume successor")
-	successorOutcome := must(successor.Result(ctx))
-	check(successorOutcome.Status == generated.RunStatusCompleted, "resume successor completion")
-	checkConfiguration(successorOutcome.Evidence().Value, waitingOptions)
-	check(must(waitingOutcome.Run.Get(ctx)).Value.Status == generated.RunStatusWaiting, "waiting Run did not follow successor")
-	queuedOutcome := must(queued.Result(ctx))
-	checkConfiguration(queuedOutcome.Evidence().Value, queuedOptions)
-	entry := must(queued.Entry().Get(ctx))
-	check(entry.Value.Status == generated.EntryStatusConsumed && entry.Value.AssignedRunId.GetOrEmpty() == queuedOutcome.Run.ID &&
-		queuedOutcome.Run.ID != waitingOutcome.Run.ID && queuedOutcome.Status == generated.RunStatusCompleted,
-		"queued next_run bound to its exact consuming Run")
-	fmt.Println("Verified HTTPS: waiting, queued next_run, same-key replay, atomic resume with input and consumed Entry passed")
-	fmt.Println("Verified HTTPS: native StartInput/SendInput configuration, next_run snapshot and resume inheritance passed")
-
-	content := bytes.Repeat([]byte("asset\n"), 50000)
-	upload := must(client.Upload(ctx, a13n.UploadFile{Name: "acceptance.bin", ContentType: "application/octet-stream", Reader: bytes.NewReader(content)}, key()))
-	assetResponse, err := api.CreateAsset(ctx, &generated.CreateAssetParams{}, generated.AssetCreate{Name: "Acceptance", UploadId: upload.Value.UploadId})
-	asset := must(a13n.ParseJSON[generated.Asset](client, assetResponse, err, 200, 201))
-	download := must(client.Asset(asset.Value.Id).Download(ctx))
-	received := must(io.ReadAll(download.Body))
-	_ = download.Close()
-	check(bytes.Equal(received, content), "streamed binary transfer")
-	currentResponse, err := api.GetAgent(ctx, agent, &generated.GetAgentParams{})
-	current := must(a13n.ParseJSON[generated.Agent](client, currentResponse, err, 200))
-	changedResponse, err := api.UpdateAgent(ctx, agent, &generated.UpdateAgentParams{IfMatch: &[]string{current.ETag()}[0]}, generated.AgentUpdate{Description: nullable.NewNullableWithValue("Go acceptance")})
-	changed := must(a13n.ParseJSON[generated.Agent](client, changedResponse, err, 200))
-	staleResponse, err := api.UpdateAgent(ctx, agent, &generated.UpdateAgentParams{IfMatch: &[]string{current.ETag()}[0]}, generated.AgentUpdate{})
-	_, err = a13n.ParseJSON[generated.Agent](client, staleResponse, err, 200)
-	var failure *a13n.ApiError
-	check(errors.As(err, &failure) && failure.Status == 412 && changed.ETag() != current.ETag(), "CAS conflict evidence")
-	fmt.Println("Verified HTTPS: upload/download and generated CAS conflict passed")
-	memory(ctx, client, api, agent)
-}
-
-// memory exercises the removed resource tree's nontrivial routes through the
-// one generated transport: escaped Unicode paths, CAS, paged numeric revisions,
-// nullable restore, and frozen Run mounts.
-func memory(ctx context.Context, client *a13n.Client, api *generated.ClientWithResponses, agent string) {
-	createdResponse, err := api.CreateMemory(ctx, &generated.CreateMemoryParams{},
-		generated.MemoryCreate{Name: "Go acceptance", Type: ptr("postgres")})
-	created := must(a13n.ParseJSON[generated.Memory](client, createdResponse, err, 201))
-	memoryID, path := created.Value.Id, "projects/计划 #1%.md"
-	firstResponse, err := api.CreateFile(ctx, memoryID,
-		&generated.CreateFileParams{}, generated.MemoryFileCreate{Path: path, Content: "first"})
-	first := must(a13n.ParseJSON[generated.MemoryFile](client, firstResponse, err, 201))
-	check(first.Value.Path == path, "Unicode file creation")
-	read := func() a13n.Result[generated.MemoryFile] {
-		response, err := api.ReadFile(ctx, memoryID, path,
-			&generated.ReadFileParams{})
-		return must(a13n.ParseJSON[generated.MemoryFile](client, response, err, 200))
-	}
-	check(read().Value.Content == "first", "Unicode file read")
-	etag := first.ETag()
-	replacedResponse, err := api.ReplaceFile(ctx, memoryID, path,
-		&generated.ReplaceFileParams{IfMatch: &etag},
-		generated.MemoryFileReplace{Content: "second"})
-	_ = must(a13n.ParseJSON[generated.MemoryFile](client, replacedResponse, err, 200))
-	limit := 1
-	revisions := []generated.MemoryRevision{}
-	for page, err := range a13n.Pages(ctx, "", func(ctx context.Context, cursor *string) (a13n.Result[generated.MemoryRevisionPage], error) {
-		response, err := api.ListMemoryRevisions(ctx, memoryID,
-			&generated.ListMemoryRevisionsParams{Path: &path, Limit: &limit, Cursor: cursor})
-		return a13n.ParseJSON[generated.MemoryRevisionPage](client, response, err, 200)
-	}, func(page generated.MemoryRevisionPage) string { return page.NextCursor.GetOrEmpty() }) {
-		check(err == nil, fmt.Sprintf("memory revision pagination: %v", err))
-		revisions = append(revisions, page.Value.Items...)
-	}
-	check(len(revisions) == 2, "two revisions of Unicode file")
-	var original, updated int
-	for _, revision := range revisions {
-		if revision.Op == "create" {
-			original = revision.Seq
-		}
-		if revision.Op == "update" {
-			updated = revision.Seq
-		}
-	}
-	check(original > 0 && updated > original, "numeric revision ordering")
-	etag = read().ETag()
-	deletedResponse, err := api.DeleteFile(ctx, memoryID, path,
-		&generated.DeleteFileParams{IfMatch: &etag})
-	_ = must(a13n.ParseJSON[struct{}](client, deletedResponse, err, 204))
-	restoredResponse, err := api.RestoreMemoryRevision(ctx, memoryID, updated,
-		&generated.RestoreMemoryRevisionParams{})
-	restored := must(a13n.ParseJSON[generated.MemoryFileState](client, restoredResponse, err, 200))
-	check(must(restored.Value.File.Get()).Content == "first", "numeric revision restore")
-	etag = read().ETag()
-	undoneResponse, err := api.RestoreMemoryRevision(ctx, memoryID, original,
-		&generated.RestoreMemoryRevisionParams{IfMatch: &etag})
-	undone := must(a13n.ParseJSON[generated.MemoryFileState](client, undoneResponse, err, 200))
-	check(undone.Value.File.IsNull(), "restore creation yields null file")
-	restoredResponse, err = api.RestoreMemoryRevision(ctx, memoryID, updated,
-		&generated.RestoreMemoryRevisionParams{})
-	_ = must(a13n.ParseJSON[generated.MemoryFileState](client, restoredResponse, err, 200))
-
-	mounts := []generated.MemoryMount{{MemoryId: memoryID, Name: "notes", Access: generated.MemoryAccessRead}}
-	interaction := must(client.Agent(agent).Start(ctx, "Memory acceptance.", a13n.StartOptions{IdempotencyKey: key(), Memories: &mounts}))
-	defer interaction.Close()
-	outcome := must(interaction.Result(ctx))
-	check(outcome.Status == generated.RunStatusCompleted, "memory-mounted Run")
-	thread := must(interaction.Thread().Get(ctx))
-	etag = thread.ETag()
-	mountResponse, err := api.UpdateMemoryMount(ctx, interaction.Thread().ID, "notes",
-		&generated.UpdateMemoryMountParams{IfMatch: &etag},
-		generated.MemoryMountUpdate{Access: nullable.NewNullableWithValue(generated.MemoryAccessWrite)})
-	_ = must(a13n.ParseJSON[generated.MemoryMount](client, mountResponse, err, 200))
-	// This explicit legacy memory mount is one native union alternative; shared
-	// Space bindings use FrozenMemoryMount with their host-resolved roots.
-	frozen := must(must(outcome.Run.Get(ctx)).Value.MemoryMounts[0].AsMemoryMount())
-	check(frozen.Access == generated.MemoryAccessRead, "Run mount frozen")
-	fmt.Println("Verified HTTPS: Unicode memory file, CAS, paged numeric history, nullable restore and frozen mounts passed")
-}
-
-// This progress is saved by the application independently of Run Items.
-func recoveryParams(hint string) *generated.ThreadStreamParams {
-	runID, position := "recovered", "2-8"
-	params := &generated.ThreadStreamParams{Run: &runID, Position: &position}
-	if hint != "null" {
-		after := "999-1"
-		params.LastEventID = &after
-	}
-	return params
-}
-
-func streamRecoveryOffline() {
-	for _, hint := range []string{"null", `"999-1"`} {
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-			w.Header().Set("X-Request-ID", "recovery")
-
-			check(req.URL.Query().Get("run") == "recovered" && req.URL.Query().Get("position") == "2-8", "installed run/position claims")
-			expected := ""
-			if hint != "null" {
-				expected = "999-1"
-			}
-			check(req.Header.Get("Last-Event-ID") == expected, "installed nullable/expired hint")
-			w.Header().Set("Content-Type", "text/event-stream")
-			// A covered boundary remains observable even with no retained hint.
-			_, _ = io.WriteString(w, "id: 1000-1\nevent: boundary\ndata: {\"run_id\":\"recovered\",\"attempt\":2,\"sequence\":8}\n\n")
-		}))
-		client := must(a13n.NewClient(server.URL, a13n.NewSecret("offline"), nil))
-		api := must(client.API())
-		response := must(api.ThreadStream(context.Background(), "recovery-thread", recoveryParams(hint)))
-		body := must(io.ReadAll(response.Body))
-		_ = response.Body.Close()
-		check(strings.Contains(string(body), "event: boundary") && !strings.Contains(string(body), "event: gap"), "covered boundary and expired hint")
-		_ = client.Close()
-		server.Close()
-	}
-	for _, field := range []string{`null`, `"2-10"`} {
-		var gap a13n.GapFrame
-		check(json.Unmarshal([]byte(`{"run_id":"recovered","position":`+field+`}`), &gap) == nil, "installed gap decode")
-		if field == "null" {
-			check(gap.Position == nil, "unknown gap")
-		} else {
-			check(gap.Position != nil && *gap.Position == "2-10", "known gap")
-		}
-	}
-	settings := map[string]generated.JsonValue{"nested": map[string]any{"enabled": true, "value": nil}}
-	config := generated.ModelConfigInput{ModelApi: "other.native", ModelName: "native", Settings: &settings}
-	check(strings.Contains(string(must(json.Marshal(config))), `"settings":{"nested":{"enabled":true,"value":null}}`), "installed native backend settings")
-	fmt.Println("Installed module: explicit caller progress, optional/expired hints, run/position wire and gap positions passed")
+	return nil
 }
 
 func main() {
-	if len(os.Args) > 1 && os.Args[1] == "--offline" {
-		offline()
-		sessionStreamOffline()
-	} else {
-		live()
+	offline := flag.Bool("offline", false, "use local mock Service")
+	flag.Parse()
+	if *offline {
+		fixture := offlineService()
+		defer fixture.Close()
+		for k, v := range map[string]string{"A13N_SERVICE_URL": fixture.URL, "A13N_API_KEY": "fixture-key", "A13N_AGENT": "agent", "A13N_CLIENT_TOOL_AGENT": "tool-agent", "A13N_ASYNC_TOOL_AGENT": "async-agent", "A13N_CA_BUNDLE": "", "A13N_LOGIN_CREDENTIALS_FILE": ""} {
+			if err := os.Setenv(k, v); err != nil {
+				panic(err)
+			}
+		}
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	opts := options()
+	client := must(a13n.NewClient(opts...))
+	public := must(a13n.NewPublicClient(required("A13N_SERVICE_URL"), opts...))
+	must(public.Health(ctx))
+	must(public.Ready(ctx))
+	agent := client.Agents.Handle(required("A13N_AGENT"))
+	var raw a13n.RawResponse
+	stream := must(agent.Stream(ctx, a13n.Text("say hello"), a13n.WithResponseInto(&raw)))
+	defer stream.Close()
+	check(raw.StatusCode == 201 || raw.StatusCode == 200, "unexpected submission status")
+	var text strings.Builder
+	for chunk, err := range stream.TextStream() {
+		var interrupted *a13n.PreviewInterruptedError
+		if errors.As(err, &interrupted) {
+			break
+		}
+		if err != nil {
+			panic(err)
+		}
+		text.WriteString(chunk)
+	}
+	run := must(stream.Result(ctx))
+	final, ok := run.Text()
+	check(ok && final == "Hello from a13n scripted model.", "unexpected final output")
+	if text.Len() > 0 {
+		check(strings.HasPrefix(final, text.String()), "unexpected live preview")
+	}
+	fmt.Println("stream and authoritative result passed")
+	chat := agent.Chat(run.ThreadID)
+	run = must(chat.Run(ctx, a13n.Text("[json]")))
+	result := must(a13n.DecodeOutput[struct {
+		OK     bool `json:"ok"`
+		Answer int  `json:"answer"`
+	}](run))
+	check(result.OK && result.Answer == 42, "structured output mismatch")
+	check(chat.ThreadID() == run.ThreadID, "chat changed thread")
+	limit := 5
+	items := must(client.Runs.Handle(run.ID).Items.Get(ctx, &a13n.RunItemsParams{Limit: &limit}))
+	check(items.Run.ID == run.ID, "ordinal window names the wrong run")
+	session := must(client.Sessions.Handle(run.SessionID).Stream(ctx))
+	found := false
+	for frame, err := range session.Events() {
+		if err != nil {
+			panic(err)
+		}
+		if f, ok := frame.(*a13n.SessionThreadFrame); ok && f.Thread.ID == run.ThreadID {
+			found = true
+			break
+		}
+	}
+	check(found, "session omitted the thread")
+	failed := must(agent.Run(ctx, a13n.Text("[fail]")))
+	check(failed.Status == "failed", "failed Run should be data")
+	fmt.Println("chat, structured output, ordinal items, Session stream, and failed run passed")
+	entry := must(agent.Submit(ctx, a13n.Text("say hello")))
+	recovered := must(client.Threads.Handle(entry.ThreadID()).Inbox.Handle(entry.ID()).Result(ctx))
+	check(recovered.Status == "completed", "recovered entry did not complete")
+	review := client.Agents.Handle(required("A13N_CLIENT_TOOL_AGENT"))
+	reviewed := must(review.RunTools(ctx, a13n.Text("[tool]"), a13n.ToolLoopOptions{Tools: map[string]a13n.ToolHandler{
+		"local_review": func(context.Context, a13n.PendingCall) (any, error) { return "go", nil },
+	}}))
+	toolText, ok := reviewed.Text()
+	check(ok && strings.HasPrefix(toolText, "Reviewed:"), "blocking tool loop did not complete")
+	fmt.Println("durable submit/recover and blocking tool loop passed")
+	held := must(agent.Submit(ctx, a13n.Text("[hold]")))
+	for {
+		state := must(held.Get(ctx, nil))
+		if id, ok := state.AssignedRunID.Get(); ok && id != "" {
+			handle := client.Runs.Handle(id)
+			must(handle.Cancel(ctx))
+			check(must(handle.Result(ctx)).Status == "cancelled", "held Run was not cancelled")
+			break
+		}
+		select {
+		case <-ctx.Done():
+			panic(ctx.Err())
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+	if id := os.Getenv("A13N_ASYNC_TOOL_AGENT"); id != "" {
+		entry := must(client.Agents.Handle(id).Submit(ctx, a13n.Text("[async_tool]")))
+		tools := client.Threads.Handle(entry.ThreadID()).ToolExecutions
+		for {
+			active, kind := true, a13n.ExecutionKind("external")
+			page := must(tools.List(ctx, &a13n.ListToolExecutionsParams{Active: &active, Kind: &kind}))
+			if len(page.Items) > 0 {
+				execution := tools.Handle(page.Items[0].ExecutionID)
+				must(execution.Succeed(ctx, "go-async"))
+				break
+			}
+			select {
+			case <-ctx.Done():
+				panic(ctx.Err())
+			case <-time.After(100 * time.Millisecond):
+			}
+		}
+		fmt.Println("async external tool response passed")
+	}
+	if path := os.Getenv("A13N_LOGIN_CREDENTIALS_FILE"); path != "" {
+		data := must(os.ReadFile(path))
+		var creds struct {
+			Email     string `json:"email"`
+			Password  string `json:"password"`
+			Workspace string `json:"workspace_id"`
+		}
+		check(json.Unmarshal(data, &creds) == nil, "invalid login fixture")
+		if workspace := os.Getenv("A13N_WORKSPACE"); workspace != "" {
+			check(creds.Workspace == workspace, "login fixture workspace mismatch")
+		}
+		login := must(a13n.NewLoginSessionClient(required("A13N_SERVICE_URL"), a13n.LoginSessionConfig{}, opts...))
+		must(login.Auth.Login(ctx, a13n.LoginInput{Email: creds.Email, Password: &creds.Password}))
+		scoped := must(login.WithOptions(a13n.WithWorkspace(creds.Workspace)))
+		must(scoped.Agents.Handle(required("A13N_AGENT")).Get(ctx))
+		must(login.Auth.Session.Get(ctx))
+		must(login.Auth.Logout(ctx))
+		fmt.Println("cookie authentication and workspace scope passed")
+	}
+	verifyAssetUpload(ctx, client, agent)
+	verifyMemories(ctx, client)
+	fmt.Println("Go SDK Service 0.8.0 journeys passed")
 }
 
-func testTextPayload(text string) generated.MessagePayload {
-	return must((a13n.Input{Content: []a13n.Part{a13n.TextPart(text)}}).Wire())
+type fixtureRun struct {
+	thread, status string
+	output         any
+	pending        any
+	prompt         string
+}
+
+func offlineService() *httptest.Server {
+	var mu sync.Mutex
+	runs := map[string]*fixtureRun{}
+	entries := map[string]string{}
+	count := 0
+	fixture := &writeFixture{}
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+		write := func(code int, value any) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(code)
+			_ = json.NewEncoder(w).Encode(value)
+		}
+		view := func(id string, run *fixtureRun) map[string]any {
+			return map[string]any{"id": id, "thread_id": run.thread, "session_id": "ses", "status": run.status, "output": run.output, "pending": run.pending, "version": 1}
+		}
+		if len(p) == 1 && (p[0] == "healthz" || p[0] == "readyz") {
+			write(200, map[string]string{"status": "ok"})
+			return
+		}
+		if r.Header.Get("Authorization") != "Bearer fixture-key" {
+			write(401, map[string]any{"error": map[string]string{"code": "unauthenticated"}})
+			return
+		}
+		if fixture.serve(w, r, write) {
+			return
+		}
+		if len(p) < 3 || p[0] != "api" || p[1] != "v1" {
+			write(404, map[string]any{"error": map[string]string{"code": "not_found"}})
+			return
+		}
+		if r.Method == "POST" && p[2] == "threads" && (len(p) == 3 || len(p) == 5 && p[4] == "inbox") {
+			var body struct {
+				Payload struct {
+					Content []struct {
+						Text    string `json:"text"`
+						Type    string `json:"type"`
+						AssetID string `json:"asset_id"`
+					} `json:"content"`
+				} `json:"payload"`
+			}
+			if json.NewDecoder(r.Body).Decode(&body) != nil || len(body.Payload.Content) == 0 {
+				write(400, map[string]any{"error": map[string]string{"code": "invalid_argument"}})
+				return
+			}
+			parts := body.Payload.Content
+			prompt := parts[0].Text
+			if prompt == assetPrompt && (len(parts) != 2 || parts[1].Type != "asset" || parts[1].AssetID == "" || parts[1].AssetID != fixture.asset.ID) {
+				write(400, map[string]any{"error": map[string]string{"code": "invalid_argument"}})
+				return
+			}
+			count++
+			id, thread, entry := fmt.Sprintf("run%d", count), fmt.Sprintf("thr%d", count), fmt.Sprintf("ent%d", count)
+			if len(p) == 5 {
+				thread = p[3]
+			}
+			run := &fixtureRun{thread: thread, status: "completed", output: "Hello from a13n scripted model.", prompt: prompt}
+			switch prompt {
+			case "[json]":
+				run.output = map[string]any{"ok": true, "answer": 42}
+			case "[fail]":
+				run.status, run.output = "failed", nil
+			case "[hold]":
+				run.status, run.output = "running", nil
+			case "[tool]":
+				run.status, run.output, run.pending = "waiting", nil, map[string]any{"approvals": []any{}, "calls": []any{map[string]any{"tool_call_id": "call", "tool_name": "local_review", "arguments": map[string]any{}}}}
+			}
+			entries[entry], runs[id] = id, run
+			write(201, map[string]any{"thread": map[string]string{"id": thread}, "entry": map[string]string{"id": entry}, "run": nil})
+			return
+		}
+		if p[2] == "threads" && len(p) > 4 {
+			switch p[4] {
+			case "inbox":
+				id := entries[p[5]]
+				write(200, map[string]string{"id": p[5], "thread_id": p[3], "status": "consumed", "assigned_run_id": id})
+				return
+			case "tool-executions":
+				if r.Method == "GET" {
+					write(200, map[string]any{"items": []any{map[string]string{"execution_id": "exec", "thread_id": p[3], "status": "running"}}, "next_cursor": nil})
+					return
+				}
+				write(200, map[string]string{"execution_id": "exec", "thread_id": p[3], "status": "succeeded"})
+				return
+			case "stream":
+				w.Header().Set("Content-Type", "text/event-stream")
+				w.WriteHeader(200)
+				return
+			}
+		}
+		if p[2] == "runs" && len(p) >= 4 {
+			id, run := p[3], runs[p[3]]
+			if run == nil {
+				write(404, map[string]any{})
+				return
+			}
+			if len(p) == 4 {
+				write(200, view(id, run))
+				return
+			}
+			switch p[4] {
+			case "resume":
+				count++
+				successor := fmt.Sprintf("run%d", count)
+				resumed := &fixtureRun{thread: run.thread, status: "completed", output: "Reviewed: go"}
+				runs[successor] = resumed
+				write(201, view(successor, resumed))
+				return
+			case "interrupt":
+				run.status = "cancelled"
+				write(200, view(id, run))
+				return
+			case "items":
+				write(200, map[string]any{"run": view(id, run), "items": []any{}, "complete": true})
+				return
+			}
+		}
+		if p[2] == "sessions" && len(p) == 5 && p[4] == "stream" {
+			w.Header().Set("Content-Type", "text/event-stream")
+			for _, run := range runs {
+				_, _ = fmt.Fprintf(w, "event: thread\ndata: {\"thread\":{\"id\":%q},\"entries\":[],\"current_run\":null,\"last_run\":null}\n\n", run.thread)
+			}
+			return
+		}
+		_, _ = io.WriteString(w, `{}`)
+	}))
 }

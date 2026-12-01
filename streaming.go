@@ -5,31 +5,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
+	"iter"
 	"mime"
-	"net/http"
-	"regexp"
-	"strconv"
-	"strings"
 	"sync"
-	"sync/atomic"
-	"time"
-	"unicode/utf8"
 
-	"github.com/converge-ai-labs/a13n-sdk-go/generated"
-	"github.com/converge-ai-labs/a13n-sdk-go/generated/sessionstream"
-	"github.com/oapi-codegen/nullable"
+	"github.com/converge-ai-labs/a13n-sdk-go/internal/wire/sessionstream"
 )
 
-// Truncation retains ErrProtocol compatibility while allowing bounded Thread recovery.
-var errTruncatedSSE = fmt.Errorf("%w: truncated SSE", ErrProtocol)
-
-var streamCursor = regexp.MustCompile(`^[0-9]{1,20}-[0-9]{1,20}$`)
-var streamPosition = regexp.MustCompile(`^(0|[1-9][0-9]{0,19})-(0|[1-9][0-9]{0,19})$`)
-
-// ThreadFrame is a closed set of five provisional stream variants. Applications
-// explicitly reconcile gap/reset with Run Items and changed with Thread Get.
+// ThreadFrame is an event from a persistent Thread stream. A cursor is set
+// only on retained deltas and boundaries.
 type ThreadFrame interface {
 	EventType() string
 	Cursor() string
@@ -41,15 +26,8 @@ func (f frameMeta) EventType() string { return f.event }
 func (f frameMeta) Cursor() string    { return f.cursor }
 func (frameMeta) threadFrame()        {}
 
-type ItemRef struct {
-	ID            string                                          `json:"id"`
-	Kind          string                                          `json:"kind"`
-	State         string                                          `json:"state"`
-	Ordinal       nullable.Nullable[int]                          `json:"ordinal,omitempty"`
-	ResponseGroup nullable.Nullable[string]                       `json:"response_group,omitempty"`
-	Failure       nullable.Nullable[map[string]json.RawMessage]   `json:"failure,omitempty"`
-	MemorySources nullable.Nullable[[]sessionstream.MemorySource] `json:"memory_sources,omitempty"`
-}
+type ItemRef = sessionstream.ItemRef
+
 type BoundaryFrame struct {
 	frameMeta
 	RunID    string `json:"run_id"`
@@ -61,523 +39,321 @@ type DeltaFrame struct {
 	Event map[string]json.RawMessage `json:"event"`
 	Item  *ItemRef                   `json:"item"`
 }
+
+// AGUI decodes the framed raw Event once it is complete.
+func (f DeltaFrame) AGUI() (AGUIEvent, error) { return parseEvent(f.Event) }
+
 type ChangedFrame struct {
 	frameMeta
 	Version int `json:"version"`
+}
+type GapFrame struct {
+	frameMeta
+	RunID    string  `json:"run_id"`
+	Position *string `json:"position"`
 }
 type ResetFrame struct {
 	frameMeta
 	RunID string `json:"run_id"`
 }
-type GapFrame struct {
-	frameMeta
-	RunID    string  `json:"run_id"`
-	Position *string `json:"position,omitempty"` // nil means the missing range is unknown
+
+// ThreadStream reads the Thread protocol. Clients can reopen with their own
+// last applied cursor or use Sessions.Handle(id).Stream for fresh snapshots.
+type ThreadStream struct{ source *eventSource }
+
+func newEventSource(ctx context.Context, body *BinaryBody, maxFrame int) (*eventSource, error) {
+	kind, _, _ := mime.ParseMediaType(body.ContentType)
+	if kind != "text/event-stream" {
+		body.Close()
+		return nil, &UnexpectedResponseError{StatusCode: 200, Problem: "expected text/event-stream"}
+	}
+	return &eventSource{ctx: ctx, body: body, parser: sseParser{reader: bufio.NewReader(body), limit: maxFrame, first: true}}, nil
 }
 
-type StreamOptions struct {
-	After string
-	// RunID and Position describe applied display coverage; they are paired.
-	// After is only a retained Redis hint when coverage is supplied.
-	RunID    string
-	Position string
-	// Zero disables reconnection. Progress resets this bounded failure budget.
-	MaxReconnects  int
-	MaxFrameBytes  int
-	ReconnectDelay time.Duration
+type eventSource struct {
+	ctx       context.Context
+	body      *BinaryBody
+	parser    sseParser
+	readMu    sync.Mutex
+	closeOnce sync.Once
+	closeErr  error
 }
 
-// ThreadStream has one Next reader; Close may run concurrently. A subsequent
-// Next acknowledges the previously returned data frame. Closing does not ack it.
-type ThreadStream struct {
-	thread   Thread
-	ctx      context.Context
-	cancel   context.CancelFunc
-	options  StreamOptions
-	closed   atomic.Bool
-	reading  sync.Mutex
-	mu       sync.Mutex
-	response *BinaryResult
-	parser   *sseParser
-	applied  string
-	received string
-	pending  ThreadFrame
-	position string
-	frozen   bool
-	retries  int
+func (s *eventSource) next() (sseEvent, error) {
+	if err := s.ctx.Err(); err != nil {
+		return sseEvent{}, err
+	}
+	frame, err := s.parser.nextEvent()
+	if stopped := s.ctx.Err(); stopped != nil {
+		return sseEvent{}, stopped
+	}
+	return frame, err
+}
+func (s *eventSource) Close() error {
+	s.closeOnce.Do(func() { s.closeErr = s.body.Close() })
+	return s.closeErr
 }
 
-// events is the internal typed parser used by finite interactions. The
-// generated API retains direct access to the persistent Thread-wide SSE route.
-func (r Thread) events(ctx context.Context, options StreamOptions) (*ThreadStream, error) {
-	if err := validateClient(r.client, r.ID); err != nil {
+func (t ThreadHandle) Stream(ctx context.Context, params *ThreadStreamParams, opts ...RequestOption) (*ThreadStream, error) {
+	body, err := t.openStream(ctx, params, opts...)
+	if err != nil {
 		return nil, err
 	}
-	if (options.RunID == "") != (options.Position == "") || (options.Position != "" && !streamPosition.MatchString(options.Position)) {
-		return nil, fmt.Errorf("stream RunID and canonical Position must be supplied together")
-	}
-	if options.After != "" && !streamCursor.MatchString(options.After) {
-		return nil, fmt.Errorf("invalid stream cursor")
-	}
-	if options.MaxReconnects < 0 || options.MaxFrameBytes < 0 || options.ReconnectDelay < 0 {
-		return nil, fmt.Errorf("stream bounds cannot be negative")
-	}
-	if options.MaxFrameBytes == 0 {
-		options.MaxFrameBytes = 1 << 20
-	}
-	if options.ReconnectDelay == 0 {
-		options.ReconnectDelay = 250 * time.Millisecond
-	}
-	ctx, cancel := context.WithCancel(ctx)
-	stream := &ThreadStream{thread: r, ctx: ctx, cancel: cancel, options: options, applied: options.After, position: options.Position}
-	if err := stream.attachWithRecovery(); err != nil {
-		_ = stream.Close()
+	source, err := newEventSource(ctx, body, 1<<20)
+	if err != nil {
 		return nil, err
 	}
-	return stream, nil
+	return &ThreadStream{source: source}, nil
 }
-
-func (s *ThreadStream) Close() error {
-	if s.closed.Swap(true) {
-		return nil
+func (s *ThreadStream) Close() error { return s.source.Close() }
+func (s *ThreadStream) next() (ThreadFrame, error) {
+	if !s.source.readMu.TryLock() {
+		return nil, errors.New("a13n: stream supports one reader")
 	}
-	s.cancel()
-	return s.detach()
-}
-func (s *ThreadStream) detach() error {
-	s.mu.Lock()
-	response := s.response
-	s.response = nil
-	s.mu.Unlock()
-	if response != nil {
-		return response.Close()
-	}
-	return nil
-}
-func (s *ThreadStream) AppliedCursor() string   { s.mu.Lock(); defer s.mu.Unlock(); return s.applied }
-func (s *ThreadStream) AppliedPosition() string { s.mu.Lock(); defer s.mu.Unlock(); return s.position }
-func (s *ThreadStream) LastReceivedCursor() string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.received
-}
-func (s *ThreadStream) Response() (int, http.Header) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.response == nil {
-		return 0, nil
-	}
-	return s.response.StatusCode, s.response.Header.Clone()
-}
-func (s *ThreadStream) Next() (ThreadFrame, error) {
-	if !s.reading.TryLock() {
-		return nil, fmt.Errorf("ThreadStream supports one active reader")
-	}
-	defer s.reading.Unlock()
-	if err := s.observationError(); err != nil {
-		_ = s.Close()
-		return nil, err
-	}
-	s.mu.Lock()
-	if s.pending != nil {
-		s.acknowledge(s.pending)
-		s.pending = nil
-	}
-	s.mu.Unlock()
+	defer s.source.readMu.Unlock()
 	for {
-		frame, err := s.parser.next()
-		if stopped := s.observationError(); stopped != nil {
-			_ = s.Close()
-			return nil, stopped
-		}
-		if err == nil {
-			s.mu.Lock()
-			if frame.Cursor() != "" {
-				s.received = frame.Cursor()
-			}
-			s.pending = frame
-			s.mu.Unlock()
-			return frame, nil
-		}
-		_ = s.detach()
-		if s.closed.Load() {
-			return nil, io.EOF
-		}
-		if err == io.EOF && s.options.MaxReconnects == 0 {
-			_ = s.Close()
-			return nil, io.EOF
-		}
-		if err == io.EOF {
-			err = ErrTransport
-		}
-		if err = s.recover(err); err == nil {
-			err = s.attachWithRecovery()
-		}
+		e, err := s.source.next()
 		if err != nil {
-			if s.closed.Load() {
-				return nil, io.EOF
-			}
-			_ = s.Close()
 			return nil, err
 		}
+		m := frameMeta{event: e.event, cursor: e.cursor}
+		switch e.event {
+		case "boundary":
+			f := BoundaryFrame{frameMeta: m}
+			if !e.hasID || e.cursor == "" || decodeJSON(e.data, &f) != nil || f.RunID == "" {
+				return nil, ErrProtocol
+			}
+			return f, nil
+		case "delta":
+			f := DeltaFrame{BoundaryFrame: BoundaryFrame{frameMeta: m}}
+			if !e.hasID || e.cursor == "" || decodeJSON(e.data, &f) != nil || f.RunID == "" || f.Event == nil {
+				return nil, ErrProtocol
+			}
+			return f, nil
+		case "changed":
+			f := ChangedFrame{frameMeta: m}
+			if e.hasID || decodeJSON(e.data, &f) != nil {
+				return nil, ErrProtocol
+			}
+			return f, nil
+		case "gap":
+			f := GapFrame{frameMeta: m}
+			if e.hasID || decodeJSON(e.data, &f) != nil || f.RunID == "" {
+				return nil, ErrProtocol
+			}
+			return f, nil
+		case "reset":
+			f := ResetFrame{frameMeta: m}
+			if e.hasID || decodeJSON(e.data, &f) != nil || f.RunID == "" {
+				return nil, ErrProtocol
+			}
+			return f, nil
+		}
+	}
+}
+func (s *ThreadStream) Events() iter.Seq2[ThreadFrame, error] { return frames(s.next, s.Close) }
+
+func frames[T any](next func() (T, error), close func() error) iter.Seq2[T, error] {
+	return func(yield func(T, error) bool) {
+		defer close()
+		for {
+			value, err := next()
+			if err == io.EOF {
+				return
+			}
+			if !yield(value, err) || err != nil {
+				return
+			}
+		}
 	}
 }
 
-// acknowledge runs under mu only after the caller advances Next. A Redis ID is
-// not display coverage: scoped reconnects retain only a contiguous applied tail.
-func (s *ThreadStream) acknowledge(frame ThreadFrame) {
-	if s.options.RunID == "" {
-		if cursor := frame.Cursor(); cursor != "" && cursor != s.applied {
-			s.applied, s.retries = cursor, 0
-		}
-		return
-	}
-	if s.frozen {
-		return
-	}
-	var boundary BoundaryFrame
-	isDelta := false
-	switch f := frame.(type) {
-	case GapFrame:
-		if f.RunID == s.options.RunID {
-			s.frozen = true
-		}
-		return
-	case ResetFrame:
-		if f.RunID == s.options.RunID {
-			s.frozen = true
-		}
-		return
-	case DeltaFrame:
-		boundary, isDelta = f.BoundaryFrame, true
-	case BoundaryFrame:
-		boundary = f
-	default: // A gap is missing output, not acknowledgement of it.
-		return
-	}
-	if boundary.RunID != s.options.RunID || boundary.Attempt < 0 || boundary.Sequence < 0 {
-		return
-	}
-	attempt, sequence := strconv.Itoa(boundary.Attempt), strconv.Itoa(boundary.Sequence)
-	coveredAttempt, coveredSequence, _ := strings.Cut(s.position, "-")
-	switch compareComponent(attempt, coveredAttempt) {
-	case -1:
-		return
-	case 1:
-		// A new attempt invalidates the caller's applied display baseline.
-		// Only applying a fresh snapshot and explicitly reopening restores it.
-		s.frozen = true
-		return
-	}
-	if (isDelta && boundary.Sequence > 0 && strconv.Itoa(boundary.Sequence-1) == coveredSequence) || (!isDelta && sequence == coveredSequence) {
-		s.position = attempt + "-" + sequence
-		if s.applied != frame.Cursor() {
-			s.applied, s.retries = frame.Cursor(), 0
-		}
-	} else if compareComponent(sequence, coveredSequence) > 0 {
-		s.frozen = true // A later delta or boundary cannot bridge unseen output.
-	}
+// RunStream follows the Run that consumed a submission. Preview interruptions
+// do not change its authoritative Result. Close releases local resources only.
+type RunStream struct {
+	ctx         context.Context
+	cancel      context.CancelFunc
+	entry       InboxEntryHandle
+	done        chan struct{}
+	bound       chan RunHandle
+	stopPreview context.CancelFunc
+	preview     context.Context
+	run         *Run
+	err         error
+	readOnce    sync.Once
 }
 
-// Components remain decimal strings because the wire permits 20 digits.
-func compareComponent(a, b string) int {
-	if len(a) < len(b) {
-		return -1
-	}
-	if len(a) > len(b) {
-		return 1
-	}
-	return strings.Compare(a, b)
-}
-
-// Check outside transport reads too: the parser may already hold complete frames.
-func (s *ThreadStream) observationError() error {
-	if s.closed.Load() {
-		return io.EOF
-	}
-	if s.thread.client.lifetime.Err() != nil {
-		return ErrClosed
-	}
-	return s.ctx.Err()
-}
-func (s *ThreadStream) attachWithRecovery() error {
-	for {
-		err := s.attach()
-		if err == nil {
-			return nil
-		}
-		if err = s.recover(err); err != nil {
-			return err
-		}
-	}
-}
-func (s *ThreadStream) attach() error {
-	if s.ctx.Err() != nil {
-		return s.ctx.Err()
-	}
-	options := generated.ThreadStreamParams{XWorkspaceID: s.thread.client.semanticWorkspace()}
-	s.mu.Lock()
-	cursor, position := s.applied, s.position
-	s.mu.Unlock()
-	if s.options.RunID != "" {
-		options.Run, options.Position = &s.options.RunID, &position
-	}
-	if cursor != "" {
-		options.LastEventID = &cursor
-	}
-	raw, err := s.thread.client.api.ThreadStream(s.ctx, s.thread.ID, &options)
-	response, err := binaryResult(s.thread.client, raw, err, 200)
-	if err != nil {
-		return err
-	}
-	kind, _, _ := mime.ParseMediaType(response.Header.Get("Content-Type"))
-	if kind != "text/event-stream" {
-		_ = response.Close()
-		return fmt.Errorf("%w: expected text/event-stream", ErrProtocol)
-	}
-	s.mu.Lock()
-	if s.closed.Load() {
-		s.mu.Unlock()
-		_ = response.Close()
-		return io.EOF
-	}
-	s.response = response
-	s.parser = &sseParser{reader: bufio.NewReader(response.Body), limit: s.options.MaxFrameBytes, first: true}
-	s.mu.Unlock()
-	return nil
-}
-func (s *ThreadStream) recover(err error) error {
-	if s.thread.client.lifetime.Err() != nil {
-		return ErrClosed
-	}
-	if s.ctx.Err() != nil {
-		return s.ctx.Err()
-	}
-	retry := errors.Is(err, ErrTransport) || errors.Is(err, errTruncatedSSE)
-	var api *ApiError
-	if errors.As(err, &api) {
-		retry = api.Status == 429 || api.Status == 502 || api.Status == 503 || api.Status == 504
-	}
-	if !retry || s.retries >= s.options.MaxReconnects {
-		return err
-	}
-	s.retries++
-	delay := s.options.ReconnectDelay
-	if api != nil {
-		if seconds, parseErr := strconv.Atoi(api.RetryAfter); parseErr == nil && seconds >= 0 && seconds <= 86400 {
-			delay = max(delay, time.Duration(seconds)*time.Second)
-		} else if date, parseErr := http.ParseTime(api.RetryAfter); parseErr == nil {
-			delay = max(delay, time.Until(date))
-		}
-	}
-	timer := time.NewTimer(delay)
-	defer timer.Stop()
-	select {
-	case <-s.ctx.Done():
-		return s.ctx.Err()
-	case <-s.thread.client.lifetime.Done():
-		return ErrClosed
-	case <-timer.C:
-		return nil
-	}
-}
-
-type sseParser struct {
-	reader *bufio.Reader
-	limit  int
-	skipLF bool
-	first  bool
-}
-
-func (p *sseParser) line() (string, error) {
-	raw := make([]byte, 0, 128)
-	for {
-		b, err := p.reader.ReadByte()
+func startRunStream(ctx context.Context, entry InboxEntryHandle) *RunStream {
+	ctx, cancel := context.WithCancel(ctx)
+	preview, stopPreview := context.WithCancel(ctx)
+	s := &RunStream{ctx: ctx, cancel: cancel, entry: entry, done: make(chan struct{}), bound: make(chan RunHandle, 1), preview: preview, stopPreview: stopPreview}
+	go func() {
+		defer close(s.done)
+		defer s.stopPreview()
+		defer close(s.bound)
+		r, err := entry.consumedRun(ctx)
 		if err != nil {
-			if err == io.EOF && len(raw) > 0 {
-				// An unfinished code point can be a transport cut; an invalid
-				// sequence already present in the prefix cannot.
-				for len(raw) > 0 && utf8.FullRune(raw) {
-					r, size := utf8.DecodeRune(raw)
-					if r == utf8.RuneError && size == 1 {
-						return "", fmt.Errorf("%w: invalid SSE UTF-8", ErrProtocol)
-					}
-					raw = raw[size:]
-				}
-				return "", fmt.Errorf("%w line", errTruncatedSSE)
-			}
-			return "", err
+			s.err = err
+			return
 		}
-		if p.skipLF {
-			p.skipLF = false
-			if b == '\n' {
-				continue
-			}
-		}
-		if b == '\r' || b == '\n' {
-			p.skipLF = b == '\r'
-			if !utf8.Valid(raw) {
-				return "", fmt.Errorf("%w: invalid SSE UTF-8", ErrProtocol)
-			}
-			return string(raw), nil
-		}
-		raw = append(raw, b)
-		if p.limit > 0 && len(raw) > p.limit {
-			return "", fmt.Errorf("%w: oversized SSE line", ErrProtocol)
-		}
-	}
+		s.bound <- r
+		s.run, s.err = r.Result(ctx)
+	}()
+	return s
 }
-
-type sseEvent struct {
-	event, cursor string
-	hasID         bool
-	data          []byte
-}
-
-func (p *sseParser) next() (ThreadFrame, error) {
-	frame, err := p.nextEvent()
+func (a AgentHandle) Stream(ctx context.Context, input Input, opts ...RunOption) (*RunStream, error) {
+	entry, err := a.Submit(ctx, input, opts...)
 	if err != nil {
 		return nil, err
 	}
-	return parseThreadFrame(frame.event, frame.cursor, frame.hasID, frame.data)
+	return startRunStream(ctx, *entry), nil
+}
+func (c *Chat) Stream(ctx context.Context, input Input, opts ...RunOption) (*RunStream, error) {
+	entry, err := c.Submit(ctx, input, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return startRunStream(ctx, *entry), nil
+}
+func (s *RunStream) Close() error     { s.cancel(); return nil }
+func (s *RunStream) ThreadID() string { return s.entry.ThreadID() }
+func (s *RunStream) EntryID() string  { return s.entry.ID() }
+func (s *RunStream) Result(ctx context.Context) (*Run, error) {
+	select {
+	case <-s.done:
+		return s.run, s.err
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
 
-func (p *sseParser) nextEvent() (sseEvent, error) {
-	var data []string
-	event, cursor := "", ""
-	hasID, size := false, 0
-	for {
-		line, err := p.line()
+type RunEvent struct {
+	Frame ThreadFrame
+	Event AGUIEvent
+}
+
+// Events exposes raw Thread frames and their typed AG-UI content for this Run.
+// A stream has one event reader; use TextStream or Events, not both.
+func (s *RunStream) Events() iter.Seq2[RunEvent, error] {
+	return func(yield func(RunEvent, error) bool) {
+		first := false
+		s.readOnce.Do(func() { first = true })
+		if !first {
+			yield(RunEvent{}, errors.New("a13n: RunStream has one event reader"))
+			return
+		}
+		defer s.stopPreview()
+		var run RunHandle
+		select {
+		case r, ok := <-s.bound:
+			if !ok {
+				_, err := s.Result(s.ctx)
+				if err != nil {
+					yield(RunEvent{}, err)
+				}
+				return
+			}
+			run = r
+		case <-s.ctx.Done():
+			yield(RunEvent{}, s.ctx.Err())
+			return
+		}
+		stream, err := s.entry.client.Threads.Handle(s.entry.thread_id).Stream(s.preview, nil, noRetry())
 		if err != nil {
-			if err == io.EOF && (len(data) > 0 || event != "" || hasID) {
-				return sseEvent{}, fmt.Errorf("%w frame", errTruncatedSSE)
+			if s.preview.Err() == nil || s.ctx.Err() != nil {
+				yield(RunEvent{}, err)
 			}
-			return sseEvent{}, err
+			return
 		}
-		if p.first {
-			line = strings.TrimPrefix(line, "\ufeff")
-			p.first = false
-		}
-		size += len(line) + 1
-		if p.limit > 0 && size > p.limit {
-			return sseEvent{}, fmt.Errorf("%w: oversized SSE frame", ErrProtocol)
-		}
-		if line == "" {
-			if len(data) > 0 {
-				return sseEvent{event, cursor, hasID, []byte(strings.Join(data, "\n"))}, nil
+		defer stream.Close()
+		var assembler eventAssembler
+		for {
+			f, err := stream.next()
+			if s.preview.Err() != nil {
+				if s.ctx.Err() != nil {
+					yield(RunEvent{}, s.ctx.Err())
+				}
+				return
 			}
-			event, cursor, hasID, size = "", "", false, 0
-			continue
-		}
-		if strings.HasPrefix(line, ":") {
-			continue
-		}
-		field, value, _ := strings.Cut(line, ":")
-		value = strings.TrimPrefix(value, " ")
-		switch field {
-		case "event":
-			event = value
-		case "id":
-			cursor, hasID = value, true
-		case "data":
-			data = append(data, value)
+			if err == io.EOF {
+				if assembler.pending() {
+					yield(RunEvent{}, previewInterrupted("incomplete_fragment"))
+				}
+				return
+			}
+			if err != nil {
+				yield(RunEvent{}, err)
+				return
+			}
+			var event AGUIEvent
+			switch frame := f.(type) {
+			case BoundaryFrame:
+				if frame.RunID != run.run_id {
+					continue
+				}
+			case GapFrame:
+				if frame.RunID != run.run_id {
+					continue
+				}
+				assembler.reset()
+			case ResetFrame:
+				if frame.RunID != run.run_id {
+					continue
+				}
+				assembler.reset()
+			case DeltaFrame:
+				if frame.RunID != run.run_id {
+					continue
+				}
+				event, err = assembler.read(frame.Event)
+				if err != nil {
+					yield(RunEvent{}, err)
+					return
+				}
+			default:
+				continue
+			}
+			if !yield(RunEvent{Frame: f, Event: event}, nil) {
+				return
+			}
 		}
 	}
 }
-func parseThreadFrame(event, cursor string, hasID bool, data []byte) (ThreadFrame, error) {
-	invalid := func() (ThreadFrame, error) { return nil, fmt.Errorf("%w: malformed Thread frame", ErrProtocol) }
-	var fields map[string]json.RawMessage
-	if json.Unmarshal(data, &fields) != nil || fields == nil {
-		return invalid()
-	}
-	required := func(names ...string) bool {
-		for _, name := range names {
-			raw, exists := fields[name]
-			if !exists || string(raw) == "null" {
-				return false
+
+// TextStream previews only root assistant text. Result is authoritative.
+func (s *RunStream) TextStream() iter.Seq2[string, error] {
+	return func(yield func(string, error) bool) {
+		preview := textPreview{active: make(map[string]bool)}
+		seen := false
+		for ev, err := range s.Events() {
+			if err != nil {
+				yield("", err)
+				return
 			}
-		}
-		return true
-	}
-	meta := frameMeta{event: event, cursor: cursor}
-	switch event {
-	case "delta", "boundary":
-		if !hasID || !streamCursor.MatchString(cursor) || !required("run_id", "attempt", "sequence") {
-			return invalid()
-		}
-		var boundary BoundaryFrame
-		if json.Unmarshal(data, &boundary) != nil || boundary.RunID == "" {
-			return invalid()
-		}
-		boundary.frameMeta = meta
-		if event == "boundary" {
-			return boundary, nil
-		}
-		var delta DeltaFrame
-		if _, exists := fields["item"]; !exists || !required("event") {
-			return invalid()
-		}
-		if json.Unmarshal(data, &delta) != nil || delta.Event == nil {
-			return invalid()
-		}
-		if item := delta.Item; item != nil {
-			if item.ID == "" || !contains([]string{"text_message", "reasoning_message", "tool_call", "observation"}, item.Kind) || !contains([]string{"in_progress", "completed", "interrupted", "failed"}, item.State) {
-				return invalid()
+			text, ok, err := preview.project(ev.Frame)
+			if err != nil {
+				yield("", err)
+				return
 			}
-			if sources, err := item.MemorySources.Get(); err == nil {
-				for _, source := range sources {
-					if !source.Kind.Valid() || !source.Status.Valid() {
-						return invalid()
-					}
-					if source.Files != nil {
-						for _, file := range *source.Files {
-							if file.Bytes < 0 {
-								return invalid()
-							}
-						}
-					}
+			if ok {
+				seen = true
+				if !yield(text, nil) {
+					return
 				}
 			}
 		}
-		delta.frameMeta = meta
-		return delta, nil
-	case "changed":
-		if hasID || !required("version") {
-			return invalid()
-		}
-		frame := ChangedFrame{frameMeta: meta}
-		if json.Unmarshal(data, &frame) != nil {
-			return invalid()
-		}
-		return frame, nil
-	case "gap", "reset":
-		if hasID || !required("run_id") {
-			return invalid()
-		}
-		var payload struct {
-			RunID string `json:"run_id"`
-		}
-		if json.Unmarshal(data, &payload) != nil || payload.RunID == "" {
-			return invalid()
-		}
-		if event == "gap" {
-			var frame GapFrame
-			if json.Unmarshal(data, &frame) != nil || (frame.Position != nil && !streamPosition.MatchString(*frame.Position)) {
-				return invalid()
+		// If a short run sealed before the stream could observe any chunks,
+		// surface its final string once. Never append it to a partial preview.
+		if !seen {
+			run, err := s.Result(s.ctx)
+			if err != nil {
+				yield("", err)
+				return
 			}
-			frame.frameMeta = meta
-			return frame, nil
+			if text, ok := run.Text(); ok {
+				yield(text, nil)
+			}
 		}
-		return ResetFrame{meta, payload.RunID}, nil
-	default:
-		return invalid()
+
 	}
-}
-func contains(values []string, value string) bool {
-	for _, item := range values {
-		if item == value {
-			return true
-		}
-	}
-	return false
 }
