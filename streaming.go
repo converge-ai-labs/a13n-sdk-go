@@ -9,8 +9,6 @@ import (
 	"iter"
 	"mime"
 	"sync"
-
-	"github.com/converge-ai-labs/a13n-sdk-go/internal/wire/sessionstream"
 )
 
 // ThreadFrame is an event from a persistent Thread stream. A cursor is set
@@ -26,8 +24,6 @@ func (f frameMeta) EventType() string { return f.event }
 func (f frameMeta) Cursor() string    { return f.cursor }
 func (frameMeta) threadFrame()        {}
 
-type ItemRef = sessionstream.ItemRef
-
 type BoundaryFrame struct {
 	frameMeta
 	RunID    string `json:"run_id"`
@@ -37,7 +33,7 @@ type BoundaryFrame struct {
 type DeltaFrame struct {
 	BoundaryFrame
 	Event map[string]json.RawMessage `json:"event"`
-	Item  *ItemRef                   `json:"item"`
+	Item  *ItemPatch                 `json:"item"`
 }
 
 // AGUI decodes the framed raw Event once it is complete.
@@ -305,7 +301,7 @@ func (s *RunStream) Events() iter.Seq2[RunEvent, error] {
 				if frame.RunID != run.run_id {
 					continue
 				}
-				event, err = assembler.read(frame.Event)
+				event, err = assembler.read(frame.Event, false)
 				if err != nil {
 					yield(RunEvent{}, err)
 					return

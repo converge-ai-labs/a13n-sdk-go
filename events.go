@@ -3,8 +3,6 @@ package a13n
 import (
 	"encoding/json"
 	"strings"
-
-	"github.com/converge-ai-labs/a13n-sdk-go/internal/wire/sessionstream"
 )
 
 // AGUIEvent is one reconstructed AG-UI event. Unknown types keep their wire fields.
@@ -125,11 +123,26 @@ type TextCitationsEvent struct {
 	Replace   bool       `json:"replace"`
 }
 
-type Citation = sessionstream.Citation
-type CitationAnchor = sessionstream.CitationAnchor
-type CitationSource = sessionstream.CitationSource
-type WebCitationSource = sessionstream.WebCitationSource
-type DocumentCitationSource = sessionstream.DocumentCitationSource
+type Citation struct {
+	Anchor  Opt[CitationAnchor] `json:"anchor,omitzero"`
+	Sources []CitationSource    `json:"sources"`
+}
+
+// CitationAnchor is a half-open Unicode code-point range in the item's text.
+type CitationAnchor struct {
+	Kind  string `json:"kind"`
+	Start int    `json:"start"`
+	End   int    `json:"end"`
+}
+
+// CitationSource describes a web or document source in an AG-UI event.
+type CitationSource struct {
+	Kind       string      `json:"kind"`
+	URL        string      `json:"url,omitempty"`
+	DocumentID Opt[string] `json:"document_id,omitzero"`
+	Title      Opt[string] `json:"title,omitzero"`
+	Excerpts   []string    `json:"excerpts,omitempty"`
+}
 
 // TextMessage is the content of a saved assistant text item.
 type TextMessage struct {
@@ -219,35 +232,7 @@ type eventAssembler struct {
 func (a *eventAssembler) pending() bool { return len(a.parts) > 0 }
 func (a *eventAssembler) reset()        { a.parts = nil; a.size = 0 }
 
-// restore keeps only native custom framing state from a saved snapshot. It
-// neither reconstructs earlier deltas nor applies display continuation rules.
-func (a *eventAssembler) restore(state *sessionstream.FragmentState) error {
-	a.reset()
-	if state == nil || state.Pending == nil || len(*state.Pending) == 0 {
-		return nil
-	}
-	if len(*state.Pending) > maxPendingFragments {
-		return ErrProtocol
-	}
-	a.parts = make(map[string]*fragments, len(*state.Pending))
-	for id, saved := range *state.Pending {
-		if id == "" || saved.Parts == nil || len(*saved.Parts) >= saved.Count {
-			return ErrProtocol
-		}
-		part := &fragments{count: saved.Count, next: len(*saved.Parts)}
-		for _, chunk := range *saved.Parts {
-			if len(chunk) > maxFragmentBytes-a.size {
-				return ErrProtocol
-			}
-			a.size += len(chunk)
-			part.text.WriteString(chunk)
-		}
-		a.parts[id] = part
-	}
-	return nil
-}
-
-func (a *eventAssembler) read(fields map[string]json.RawMessage) (AGUIEvent, error) {
+func (a *eventAssembler) read(fields map[string]json.RawMessage, allowOrphan bool) (AGUIEvent, error) {
 	kind, _ := rawString(fields, "type")
 	name, _ := rawString(fields, "name")
 	if kind != "CUSTOM" || name != "a13n.stream.fragment" {
@@ -259,7 +244,7 @@ func (a *eventAssembler) read(fields map[string]json.RawMessage) (AGUIEvent, err
 		Count int    `json:"count"`
 		Data  string `json:"data"`
 	}
-	if decodeJSON(fields["value"], &fragment) != nil || fragment.ID == "" || fragment.Count < 1 {
+	if decodeJSON(fields["value"], &fragment) != nil || fragment.ID == "" || fragment.Index < 0 || fragment.Index >= fragment.Count {
 		return nil, ErrProtocol
 	}
 	if a.parts == nil {
@@ -267,6 +252,11 @@ func (a *eventAssembler) read(fields map[string]json.RawMessage) (AGUIEvent, err
 	}
 	part := a.parts[fragment.ID]
 	if part == nil {
+		// A Session snapshot may begin after the start of a raw custom event.
+		// Its item patches remain usable independently of the raw event.
+		if allowOrphan && fragment.Index != 0 {
+			return nil, nil
+		}
 		if len(a.parts) >= maxPendingFragments || fragment.Index != 0 {
 			return nil, previewInterrupted("missing_fragment")
 		}

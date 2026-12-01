@@ -34,13 +34,14 @@ const (
 )
 
 type operation struct {
-	name      string
-	statuses  []int
-	retry     retryPolicy
-	workspace bool
-	ifMatch   matchPolicy
-	keyed     bool
-	nullable  bool
+	name        string
+	statuses    []int
+	retry       retryPolicy
+	workspace   bool
+	ifMatch     matchPolicy
+	keyed       bool
+	nullable    bool
+	rateLimited bool
 }
 
 // RawResponse records HTTP evidence for the most recent response to the call.
@@ -199,8 +200,8 @@ func retryBackoff(attempt int) time.Duration {
 	return 100 * time.Millisecond << min(attempt, 6)
 }
 
-func retryStatus(code int) bool {
-	return code == 429 || code == 500 || code == 502 || code == 503 || code == 504
+func (op operation) retryStatus(code int) bool {
+	return (code == 429 && op.rateLimited) || code == 500 || code == 502 || code == 503 || code == 504
 }
 
 func dispatchedError(ctx context.Context, op operation, key string, write bool, res *http.Response, cause error) error {
@@ -335,7 +336,7 @@ func dispatch(ctx context.Context, c *Client, op operation, request *http.Reques
 		if write && (bodyErr != nil || apiErr.Code == "") {
 			uncertain = dispatchedError(ctx, op, cfg.idempotencyKey, true, response, errors.Join(apiErr, bodyErr))
 		}
-		if !retry || attempt >= c.maxRetries || !retryStatus(status) {
+		if !retry || attempt >= c.maxRetries || !op.retryStatus(status) {
 			if write && uncertain != nil {
 				return nil, cfg, uncertain
 			}

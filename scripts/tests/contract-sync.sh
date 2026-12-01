@@ -28,9 +28,12 @@ sync() { bash "$sdk/scripts/sync-contract.sh" "$upstream" "$1"; }
 mkdir -p "$upstream/proto/a13n-service/fixtures" "$upstream/spec/a13n-service" "$sdk/contract/semantics"
 printf '{"openapi":"3.1.0","paths":{}}\n' > "$upstream/proto/a13n-service/openapi.json"
 printf '{"examples":[]}\n' > "$upstream/proto/a13n-service/fixtures/wire.json"
-for name in notification-client run-stream-event thread-stream session-stream; do
+for name in notification-client run-stream-event thread-stream session-stream realtime-stream; do
   printf '{"type":"object"}\n' > "$upstream/proto/a13n-service/$name.schema.json"
 done
+printf '{}\n' > "$upstream/proto/a13n-service/sdk-overlay.json"
+mkdir -p "$upstream/packages/a13n-stream-protocol/tests/fixtures"
+printf '[]\n' > "$upstream/packages/a13n-stream-protocol/tests/fixtures/item-patches.json"
 printf '# API conventions\n' > "$upstream/spec/api-conventions.md"
 printf '# Native streaming\n' > "$upstream/spec/a13n-service/21-native-streaming-and-notifications.md"
 printf '# Queued submissions\nDELETE uses query expected_version and 204.\n' > "$upstream/spec/a13n-service/20-agent-control-queued-submissions.md"
@@ -72,7 +75,7 @@ complete=$(commit_source 'Complete authority')
 # The working tree is deliberately dirty: only committed bytes may be imported.
 printf 'uncommitted and invalid JSON' > "$upstream/proto/a13n-service/openapi.json"
 sync "$complete"
-[[ $(jq '.files | length' "$sdk/contract/source.json") == 7 ]]
+[[ $(jq '.files | length' "$sdk/contract/source.json") == 10 ]]
 for retired in notification-client.schema.json run-stream-event.schema.json fixtures/wire.json \
   semantics/native-streaming-and-notifications.md semantics/queued-submissions.md; do
   [[ ! -e "$sdk/contract/$retired" ]]
@@ -131,7 +134,7 @@ diff -r "$sdk/contract" "$work/current"
 
 # PR operations use only local bare Git and fake gh/make; never a real API/token.
 # Language-specific generated ownership; the remainder of this suite is shared.
-export TEST_GENERATED=generated/client.gen.go TEST_ADDED=generated/secrets.gen.go TEST_REMOVED=generated/obsolete.go
+export TEST_GENERATED=internal/wire/client.gen.go TEST_ADDED=internal/wire/secrets.gen.go TEST_REMOVED=internal/wire/obsolete.go
 mkdir -p "$sdk/$(dirname "$TEST_GENERATED")" "$sdk/$(dirname "$TEST_ADDED")"
 cp "$sdk/contract/openapi.json" "$sdk/$TEST_GENERATED"
 if [[ -n "$TEST_REMOVED" ]]; then
@@ -188,8 +191,10 @@ printf 'not a generated file\n' > handwritten.txt
 printf 'untracked build output\n' > unexpected.txt
 if [[ ${TEST_GENERATE_FAIL:-false} != false ]]; then exit 1; fi
 cp contract/openapi.json "$TEST_GENERATED"
-mkdir -p generated/sessionstream
-cp contract/session-stream.schema.json generated/sessionstream/models.gen.go
+mkdir -p internal/wire/sessionstream
+cp contract/session-stream.schema.json internal/wire/sessionstream/models.gen.go
+cp contract/openapi.json models.gen.go
+cp contract/sdk-overlay.json resources.gen.go
 if [[ $(jq '.paths | length' contract/openapi.json) != 0 ]]; then
   cp contract/openapi.json "$TEST_ADDED"
   if [[ -n "$TEST_REMOVED" ]]; then rm -f "$TEST_REMOVED"; fi
@@ -277,9 +282,9 @@ git -C "$sdk" add contract
 git -C "$sdk" commit -qm 'Legacy six-input selection'
 git -C "$sdk" push -q origin main
 propose "$complete"
-[[ $(git -C "$sdk" show HEAD:contract/source.json | jq '.files | length') == 7 ]]
+[[ $(git -C "$sdk" show HEAD:contract/source.json | jq '.files | length') == 10 ]]
 git -C "$sdk" show HEAD:contract/session-stream.schema.json > "$work/imported-session"
-git -C "$sdk" show HEAD:generated/sessionstream/models.gen.go > "$work/generated-session"
+git -C "$sdk" show HEAD:internal/wire/sessionstream/models.gen.go > "$work/generated-session"
 cmp "$work/imported-session" "$upstream/proto/a13n-service/session-stream.schema.json"
 cmp "$work/imported-session" "$work/generated-session"
 # Accept this disposable cycle, then exercise the unchanged-input lifecycle below.

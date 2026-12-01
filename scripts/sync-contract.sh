@@ -33,7 +33,9 @@ jq -n --arg repository "$repository" --arg commit "$commit" '{repository:$reposi
 while IFS=$'\t' read -r name source_path; do
   mkdir -p "$stage/$(dirname "$name")"
   git -C "$upstream" show "$commit:$source_path" > "$stage/$name"
-  if [[ "$name" == *.json ]]; then
+  if [[ "$name" == fixtures/item-patches.json ]]; then
+    jq -e 'type == "array"' "$stage/$name" >/dev/null || fail "invalid source JSON: $source_path"
+  elif [[ "$name" == *.json ]]; then
     jq -e 'type == "object"' "$stage/$name" >/dev/null || fail "invalid source JSON: $source_path"
   fi
   jq --arg name "$name" --arg source_path "$source_path" \

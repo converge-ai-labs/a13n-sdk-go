@@ -3219,7 +3219,7 @@ func (r AgentsResource) Create(ctx context.Context, body AgentCreate, opts ...Re
 // Validate calls POST /api/v1/agents/validate.
 func (r AgentsResource) Validate(ctx context.Context, body AgentValidate, opts ...RequestOption) error {
 	req, err := wire.NewValidateAgentRequest(r.client.baseURL, body)
-	return doEmpty(ctx, r.client, operation{name: "validate_agent", statuses: []int{204}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doEmpty(ctx, r.client, operation{name: "validate_agent", statuses: []int{204}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/agents/{agent_id}.
@@ -3359,7 +3359,7 @@ func (r AssetsContentResource) Get(ctx context.Context, opts ...RequestOption) (
 // Bootstrap calls POST /api/v1/auth/bootstrap.
 func (r AuthResource) Bootstrap(ctx context.Context, body BootstrapInput, opts ...RequestOption) (*LoginOutput, error) {
 	req, err := wire.NewBootstrapAdministratorRequest(r.client.baseURL, body)
-	return doJSON[LoginOutput](ctx, r.client, operation{name: "bootstrap_administrator", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[LoginOutput](ctx, r.client, operation{name: "bootstrap_administrator", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/auth/configuration.
@@ -3371,13 +3371,13 @@ func (r AuthConfigurationResource) Get(ctx context.Context, opts ...RequestOptio
 // Confirm calls POST /api/v1/auth/email-change/confirm.
 func (r AuthEmailChangeResource) Confirm(ctx context.Context, body EmailChangeConfirm, opts ...RequestOption) error {
 	req, err := wire.NewConfirmEmailChangeRequest(r.client.baseURL, body)
-	return doEmpty(ctx, r.client, operation{name: "confirm_email_change", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doEmpty(ctx, r.client, operation{name: "confirm_email_change", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // login calls POST /api/v1/auth/login.
 func (r AuthResource) login(ctx context.Context, body LoginInput, opts ...RequestOption) (*LoginOutput, error) {
 	req, err := wire.NewPasswordLoginRequest(r.client.baseURL, body)
-	return doJSON[LoginOutput](ctx, r.client, operation{name: "password_login", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[LoginOutput](ctx, r.client, operation{name: "password_login", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // logout calls POST /api/v1/auth/logout.
@@ -3389,13 +3389,13 @@ func (r AuthResource) logout(ctx context.Context, opts ...RequestOption) (*Logou
 // Request calls POST /api/v1/auth/password-reset.
 func (r AuthPasswordResetResource) Request(ctx context.Context, body PasswordReset, opts ...RequestOption) error {
 	req, err := wire.NewRequestPasswordResetRequest(r.client.baseURL, body)
-	return doEmpty(ctx, r.client, operation{name: "request_password_reset", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doEmpty(ctx, r.client, operation{name: "request_password_reset", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Confirm calls POST /api/v1/auth/password-reset/confirm.
 func (r AuthPasswordResetResource) Confirm(ctx context.Context, body PasswordResetConfirm, opts ...RequestOption) error {
 	req, err := wire.NewConfirmPasswordResetRequest(r.client.baseURL, body)
-	return doEmpty(ctx, r.client, operation{name: "confirm_password_reset", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doEmpty(ctx, r.client, operation{name: "confirm_password_reset", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // get calls GET /api/v1/auth/session.
@@ -3565,7 +3565,7 @@ func (r EnvironmentsClientsResource) Connect(ctx context.Context, body Connectio
 // Create calls POST /api/v1/client-environments/pairings.
 func (r EnvironmentsClientsPairingsResource) Create(ctx context.Context, opts ...RequestOption) (*PairingCreated, error) {
 	req, err := wire.NewCreateClientPairingRequest(r.client.baseURL)
-	return doJSON[PairingCreated](ctx, r.client, operation{name: "create_client_pairing", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[PairingCreated](ctx, r.client, operation{name: "create_client_pairing", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/client-environments/pairings/{pairing_id}.
@@ -3640,6 +3640,12 @@ func (r ProvidersCloudflareDeploymentsHandle) Get(ctx context.Context, opts ...R
 	return doJSON[Deployment](ctx, r.client, operation{name: "get_cloudflare_deployment", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
+// CancelUpgrade calls POST /api/v1/cloudflare-deployments/{deployment_id}/cancel-upgrade.
+func (r ProvidersCloudflareDeploymentsHandle) CancelUpgrade(ctx context.Context, ifMatch string, opts ...RequestOption) (*Deployment, error) {
+	req, err := wire.NewCancelCloudflareDeploymentUpgradeRequest(r.client.baseURL, r.deployment_id)
+	return doJSON[Deployment](ctx, r.client, operation{name: "cancel_cloudflare_deployment_upgrade", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
 // Retire calls POST /api/v1/cloudflare-deployments/{deployment_id}/retire.
 func (r ProvidersCloudflareDeploymentsHandle) Retire(ctx context.Context, ifMatch string, opts ...RequestOption) (*Deployment, error) {
 	req, err := wire.NewRetireCloudflareDeploymentRequest(r.client.baseURL, r.deployment_id)
@@ -3650,6 +3656,12 @@ func (r ProvidersCloudflareDeploymentsHandle) Retire(ctx context.Context, ifMatc
 func (r ProvidersCloudflareDeploymentsHandle) Retry(ctx context.Context, ifMatch string, body DeploymentRetry, opts ...RequestOption) (*Deployment, error) {
 	req, err := wire.NewRetryCloudflareDeploymentRequest(r.client.baseURL, r.deployment_id, body)
 	return doJSON[Deployment](ctx, r.client, operation{name: "retry_cloudflare_deployment", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Upgrade calls POST /api/v1/cloudflare-deployments/{deployment_id}/upgrade.
+func (r ProvidersCloudflareDeploymentsHandle) Upgrade(ctx context.Context, ifMatch string, body DeploymentUpgrade, opts ...RequestOption) (*Deployment, error) {
+	req, err := wire.NewUpgradeCloudflareDeploymentRequest(r.client.baseURL, r.deployment_id, body)
+	return doJSON[Deployment](ctx, r.client, operation{name: "upgrade_cloudflare_deployment", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // List calls GET /api/v1/connections.
@@ -3680,7 +3692,7 @@ func (r ConnectionsResource) Create(ctx context.Context, body ConnectionCreate, 
 // Get calls GET /api/v1/connections/callback.
 func (r ConnectionsCallbackResource) Get(ctx context.Context, params *CompleteAuthorizationParams, opts ...RequestOption) (*CallbackOutcome, error) {
 	req, err := wire.NewCompleteAuthorizationRequest(r.client.baseURL, params)
-	return doJSON[CallbackOutcome](ctx, r.client, operation{name: "complete_authorization", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[CallbackOutcome](ctx, r.client, operation{name: "complete_authorization", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/connections/redirect-uri.
@@ -3999,7 +4011,7 @@ func (r MetricsDevicesHandle) Update(ctx context.Context, ifMatch string, body D
 // Query calls POST /api/v1/devices/{device_id}/metrics/query.
 func (r MetricsDevicesMetricsResource) Query(ctx context.Context, body EnvironmentQuery, opts ...RequestOption) (*QueryDeviceMetricsResult, error) {
 	req, err := wire.NewQueryDeviceMetricsRequest(r.client.baseURL, r.device_id, body)
-	return doJSON[QueryDeviceMetricsResult](ctx, r.client, operation{name: "query_device_metrics", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[QueryDeviceMetricsResult](ctx, r.client, operation{name: "query_device_metrics", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // RotateCredential calls POST /api/v1/devices/{device_id}/rotate-credential.
@@ -4329,13 +4341,19 @@ func (r EnvironmentsMetricsCollectorResource) Get(ctx context.Context, opts ...R
 // Query calls POST /api/v1/environments/{environment_id}/metrics/query.
 func (r EnvironmentsMetricsResource) Query(ctx context.Context, body EnvironmentQuery, opts ...RequestOption) (*QueryEnvironmentMetricsResult, error) {
 	req, err := wire.NewQueryEnvironmentMetricsRequest(r.client.baseURL, r.environment_id, body)
-	return doJSON[QueryEnvironmentMetricsResult](ctx, r.client, operation{name: "query_environment_metrics", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[QueryEnvironmentMetricsResult](ctx, r.client, operation{name: "query_environment_metrics", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // RetryCreation calls POST /api/v1/environments/{environment_id}/retry-creation.
 func (r EnvironmentsHandle) RetryCreation(ctx context.Context, ifMatch string, opts ...RequestOption) (*EnvironmentView, error) {
 	req, err := wire.NewRetryEnvironmentCreationRequest(r.client.baseURL, r.environment_id)
 	return doJSON[EnvironmentView](ctx, r.client, operation{name: "retry_environment_creation", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Start calls POST /api/v1/environments/{environment_id}/start.
+func (r EnvironmentsHandle) Start(ctx context.Context, ifMatch string, opts ...RequestOption) (*EnvironmentView, error) {
+	req, err := wire.NewStartEnvironmentRequest(r.client.baseURL, r.environment_id)
+	return doJSON[EnvironmentView](ctx, r.client, operation{name: "start_environment", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Stop calls POST /api/v1/environments/{environment_id}/stop.
@@ -4415,7 +4433,7 @@ func (r FindingsHandle) Update(ctx context.Context, ifMatch string, body Finding
 // Accept calls POST /api/v1/invitations/{invitation_id}/accept.
 func (r AuthInvitationsHandle) Accept(ctx context.Context, body InvitationAccept, opts ...RequestOption) (*LoginOutput, error) {
 	req, err := wire.NewAcceptRequest(r.client.baseURL, r.invitation_id, body)
-	return doJSON[LoginOutput](ctx, r.client, operation{name: "accept", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[LoginOutput](ctx, r.client, operation{name: "accept", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/mcp-servers.
@@ -4955,7 +4973,7 @@ func (r MetricsDataSourcesHandle) Update(ctx context.Context, ifMatch string, bo
 // Query calls POST /api/v1/metrics-data-sources/{source_id}/query.
 func (r MetricsDataSourcesHandle) Query(ctx context.Context, body QueryMetricsDataSourceBody, opts ...RequestOption) (*QueryResult, error) {
 	req, err := wire.NewQueryMetricsDataSourceRequest(r.client.baseURL, r.source_id, body)
-	return doJSON[QueryResult](ctx, r.client, operation{name: "query_metrics_data_source", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[QueryResult](ctx, r.client, operation{name: "query_metrics_data_source", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/model-catalog.
@@ -5419,6 +5437,12 @@ func (r RunsAttemptsTraceResource) All(ctx context.Context, params *ListAttemptS
 	})
 }
 
+// Cancel calls POST /api/v1/runs/{run_id}/cancel.
+func (r RunHandle) Cancel(ctx context.Context, opts ...RequestOption) (*Run, error) {
+	req, err := wire.NewCancelRunRequest(r.client.baseURL, r.run_id)
+	return doJSON[Run](ctx, r.client, operation{name: "cancel_run", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
 // Get calls GET /api/v1/runs/{run_id}/contents/{content_id}.
 func (r RunsContentsHandle) Get(ctx context.Context, params *GetRunContentParams, opts ...RequestOption) (*GetRunContentResult, error) {
 	req, err := wire.NewGetRunContentRequest(r.client.baseURL, r.run_id, r.content_id, params)
@@ -5428,19 +5452,13 @@ func (r RunsContentsHandle) Get(ctx context.Context, params *GetRunContentParams
 // Fork calls POST /api/v1/runs/{run_id}/fork.
 func (r RunHandle) Fork(ctx context.Context, body Fork, opts ...RequestOption) (*InboxEntryHandle, error) {
 	req, err := wire.NewForkRunRequest(r.client.baseURL, r.run_id, body)
-	return bindSubmission(ctx, r.client, operation{name: "fork_run", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, keyed: true, nullable: false}, req, err, "", opts)
+	return bindSubmission(ctx, r.client, operation{name: "fork_run", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: true, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/runs/{run_id}/images/{image_id}.
 func (r RunsImagesHandle) Get(ctx context.Context, opts ...RequestOption) (*BinaryBody, error) {
 	req, err := wire.NewRunImageRequest(r.client.baseURL, r.run_id, r.image_id)
 	return doBinary(ctx, r.client, operation{name: "run_image", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
-}
-
-// Cancel calls POST /api/v1/runs/{run_id}/interrupt.
-func (r RunHandle) Cancel(ctx context.Context, opts ...RequestOption) (*Run, error) {
-	req, err := wire.NewInterruptRunRequest(r.client.baseURL, r.run_id)
-	return doJSON[Run](ctx, r.client, operation{name: "interrupt_run", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/runs/{run_id}/items.
@@ -5489,7 +5507,7 @@ func (r MCPInputHandle) Respond(ctx context.Context, body MCPInputResponse, opts
 // resume calls POST /api/v1/runs/{run_id}/resume.
 func (r RunHandle) resume(ctx context.Context, body Resume, opts ...RequestOption) (*Run, error) {
 	req, err := wire.NewResumeRunRequest(r.client.baseURL, r.run_id, body)
-	return doJSON[Run](ctx, r.client, operation{name: "resume_run", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, keyed: true, nullable: false}, req, err, "", opts)
+	return doJSON[Run](ctx, r.client, operation{name: "resume_run", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: true, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/schedules.
@@ -5514,7 +5532,7 @@ func (r SchedulesResource) All(ctx context.Context, params *ListSchedulesParams,
 // Create calls POST /api/v1/schedules.
 func (r SchedulesResource) Create(ctx context.Context, body ScheduleCreate, opts ...RequestOption) (*Schedule, error) {
 	req, err := wire.NewCreateScheduleRequest(r.client.baseURL, body)
-	return doJSON[Schedule](ctx, r.client, operation{name: "create_schedule", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, keyed: true, nullable: false}, req, err, "", opts)
+	return doJSON[Schedule](ctx, r.client, operation{name: "create_schedule", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: true, nullable: false}, req, err, "", opts)
 }
 
 // Create calls POST /api/v1/schedules/preview.
@@ -5550,7 +5568,7 @@ func (r SchedulesHandle) Dispatch(ctx context.Context, ifMatch string, body Sche
 // Duplicate calls POST /api/v1/schedules/{schedule_id}/duplicate.
 func (r SchedulesHandle) Duplicate(ctx context.Context, body ScheduleDuplicate, opts ...RequestOption) (*Schedule, error) {
 	req, err := wire.NewDuplicateScheduleRequest(r.client.baseURL, r.schedule_id, body)
-	return doJSON[Schedule](ctx, r.client, operation{name: "duplicate_schedule", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[Schedule](ctx, r.client, operation{name: "duplicate_schedule", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Enable calls POST /api/v1/schedules/{schedule_id}/enable.
@@ -5597,18 +5615,18 @@ func (r SchedulesStatusResource) Get(ctx context.Context, opts ...RequestOption)
 }
 
 // List calls GET /api/v1/sessions.
-func (r SessionsResource) List(ctx context.Context, params *ListSessionsParams, opts ...RequestOption) (*Page[Session], error) {
+func (r SessionsResource) List(ctx context.Context, params *ListSessionsParams, opts ...RequestOption) (*Page[ListSessionsItem], error) {
 	req, err := wire.NewListSessionsRequest(r.client.baseURL, params)
-	return doJSON[Page[Session]](ctx, r.client, operation{name: "list_sessions", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[Page[ListSessionsItem]](ctx, r.client, operation{name: "list_sessions", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // All iterates pages from List until the next cursor is null.
-func (r SessionsResource) All(ctx context.Context, params *ListSessionsParams, opts ...RequestOption) iter.Seq2[Session, error] {
+func (r SessionsResource) All(ctx context.Context, params *ListSessionsParams, opts ...RequestOption) iter.Seq2[ListSessionsItem, error] {
 	var p ListSessionsParams
 	if params != nil {
 		p = *params
 	}
-	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[Session], error) {
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[ListSessionsItem], error) {
 		next := p
 		next.Cursor = cursor
 		return r.List(ctx, &next, opts...)
@@ -5689,13 +5707,13 @@ func (r SkillsResource) All(ctx context.Context, params *ListSkillsParams, opts 
 // Create calls POST /api/v1/skills.
 func (r SkillsResource) Create(ctx context.Context, body SkillCreate, opts ...RequestOption) (*Skill, error) {
 	req, err := wire.NewCreateSkillRequest(r.client.baseURL, body)
-	return doJSON[Skill](ctx, r.client, operation{name: "create_skill", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[Skill](ctx, r.client, operation{name: "create_skill", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Validate calls POST /api/v1/skills/validate.
 func (r SkillsResource) Validate(ctx context.Context, body SkillValidate, opts ...RequestOption) (*SkillManifest, error) {
 	req, err := wire.NewValidateSkillRequest(r.client.baseURL, body)
-	return doJSON[SkillManifest](ctx, r.client, operation{name: "validate_skill", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[SkillManifest](ctx, r.client, operation{name: "validate_skill", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/skills/{skill_id}.
@@ -5744,7 +5762,7 @@ func (r SkillsRevisionsResource) All(ctx context.Context, params *ListSkillRevis
 // Create calls POST /api/v1/skills/{skill_id}/revisions.
 func (r SkillsRevisionsResource) Create(ctx context.Context, ifMatch string, body SkillRevisionCreate, opts ...RequestOption) (*SkillRevision, error) {
 	req, err := wire.NewCreateSkillRevisionRequest(r.client.baseURL, r.skill_id, body)
-	return doJSON[SkillRevision](ctx, r.client, operation{name: "create_skill_revision", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+	return doJSON[SkillRevision](ctx, r.client, operation{name: "create_skill_revision", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchRequired, rateLimited: true, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Get calls GET /api/v1/skills/{skill_id}/revisions/{revision_id}.
@@ -5852,18 +5870,18 @@ func (r SubscriptionsDeliveriesHandle) Redeliver(ctx context.Context, opts ...Re
 }
 
 // List calls GET /api/v1/threads.
-func (r ThreadsResource) List(ctx context.Context, params *ListThreadsParams, opts ...RequestOption) (*Page[ThreadSummary], error) {
+func (r ThreadsResource) List(ctx context.Context, params *ListThreadsParams, opts ...RequestOption) (*Page[ListThreadsItem], error) {
 	req, err := wire.NewListThreadsRequest(r.client.baseURL, params)
-	return doJSON[Page[ThreadSummary]](ctx, r.client, operation{name: "list_threads", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[Page[ListThreadsItem]](ctx, r.client, operation{name: "list_threads", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // All iterates pages from List until the next cursor is null.
-func (r ThreadsResource) All(ctx context.Context, params *ListThreadsParams, opts ...RequestOption) iter.Seq2[ThreadSummary, error] {
+func (r ThreadsResource) All(ctx context.Context, params *ListThreadsParams, opts ...RequestOption) iter.Seq2[ListThreadsItem, error] {
 	var p ListThreadsParams
 	if params != nil {
 		p = *params
 	}
-	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[ThreadSummary], error) {
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[ListThreadsItem], error) {
 		next := p
 		next.Cursor = cursor
 		return r.List(ctx, &next, opts...)
@@ -5883,15 +5901,15 @@ func (r ThreadHandle) Get(ctx context.Context, opts ...RequestOption) (*Thread, 
 }
 
 // Update calls PATCH /api/v1/threads/{thread_id}.
-func (r ThreadHandle) Update(ctx context.Context, ifMatch string, body ThreadUpdate, opts ...RequestOption) (*ThreadSummary, error) {
+func (r ThreadHandle) Update(ctx context.Context, ifMatch string, body ThreadUpdate, opts ...RequestOption) (*ThreadView, error) {
 	req, err := wire.NewUpdateThreadRequest(r.client.baseURL, r.thread_id, body)
-	return doJSON[ThreadSummary](ctx, r.client, operation{name: "update_thread", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+	return doJSON[ThreadView](ctx, r.client, operation{name: "update_thread", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Archive calls POST /api/v1/threads/{thread_id}/archive.
-func (r ThreadHandle) Archive(ctx context.Context, ifMatch string, opts ...RequestOption) (*ThreadSummary, error) {
+func (r ThreadHandle) Archive(ctx context.Context, ifMatch string, opts ...RequestOption) (*ThreadView, error) {
 	req, err := wire.NewArchiveThreadRequest(r.client.baseURL, r.thread_id)
-	return doJSON[ThreadSummary](ctx, r.client, operation{name: "archive_thread", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+	return doJSON[ThreadView](ctx, r.client, operation{name: "archive_thread", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Get calls GET /api/v1/threads/{thread_id}/browser.
@@ -5952,13 +5970,13 @@ func (r ThreadsInboxResource) All(ctx context.Context, params *ListInboxParams, 
 // Create calls POST /api/v1/threads/{thread_id}/inbox.
 func (r ThreadsInboxResource) Create(ctx context.Context, body Message, opts ...RequestOption) (*InboxEntryHandle, error) {
 	req, err := wire.NewSubmitMessageRequest(r.client.baseURL, r.thread_id, body)
-	return bindSubmission(ctx, r.client, operation{name: "submit_message", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, keyed: true, nullable: false}, req, err, "", opts)
+	return bindSubmission(ctx, r.client, operation{name: "submit_message", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: true, nullable: false}, req, err, "", opts)
 }
 
 // Reorder calls PUT /api/v1/threads/{thread_id}/inbox/order.
-func (r ThreadsInboxResource) Reorder(ctx context.Context, ifMatch string, body InboxOrder, opts ...RequestOption) (*ThreadSummary, error) {
+func (r ThreadsInboxResource) Reorder(ctx context.Context, ifMatch string, body InboxOrder, opts ...RequestOption) (*ThreadView, error) {
 	req, err := wire.NewReorderInboxRequest(r.client.baseURL, r.thread_id, body)
-	return doJSON[ThreadSummary](ctx, r.client, operation{name: "reorder_inbox", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+	return doJSON[ThreadView](ctx, r.client, operation{name: "reorder_inbox", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Withdraw calls DELETE /api/v1/threads/{thread_id}/inbox/{entry_id}.
@@ -5976,7 +5994,7 @@ func (r InboxEntryHandle) Get(ctx context.Context, params *GetInboxEntryParams, 
 // Edit calls PATCH /api/v1/threads/{thread_id}/inbox/{entry_id}.
 func (r InboxEntryHandle) Edit(ctx context.Context, ifMatch string, body EntryUpdate, opts ...RequestOption) (*InboxEntry, error) {
 	req, err := wire.NewEditEntryRequest(r.client.baseURL, r.thread_id, r.entry_id, body)
-	return submissionEntry(ctx, r.client, operation{name: "edit_entry", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+	return submissionEntry(ctx, r.client, operation{name: "edit_entry", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, rateLimited: true, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // List calls GET /api/v1/threads/{thread_id}/memories.
@@ -6211,7 +6229,7 @@ func (r AssetsUploadsResource) Create(ctx context.Context, body UploadFile, opts
 		return nil, err
 	}
 	req, err := wire.NewCreateUploadRequestWithBody(r.client.baseURL, requestBody.ContentType, requestBody.Body)
-	return doJSON[Upload](ctx, r.client, operation{name: "create_upload", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, keyed: true, nullable: false}, req, err, "", opts)
+	return doJSON[Upload](ctx, r.client, operation{name: "create_upload", statuses: []int{200}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: true, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/usage.
@@ -6342,7 +6360,7 @@ func (r UsersMeResource) Get(ctx context.Context, opts ...RequestOption) (*Profi
 // Update calls PATCH /api/v1/users/me.
 func (r UsersMeResource) Update(ctx context.Context, ifMatch string, body ProfileUpdate, opts ...RequestOption) (*Profile, error) {
 	req, err := wire.NewUpdateProfileRequest(r.client.baseURL, body)
-	return doJSON[Profile](ctx, r.client, operation{name: "update_profile", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+	return doJSON[Profile](ctx, r.client, operation{name: "update_profile", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchRequired, rateLimited: true, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // List calls GET /api/v1/users/me/audit-events.
@@ -6379,7 +6397,7 @@ func (r UsersMeAvatarResource) Replace(ctx context.Context, ifMatch string, body
 // Disable calls POST /api/v1/users/me/disable.
 func (r UsersMeResource) Disable(ctx context.Context, body AccountDisable, opts ...RequestOption) error {
 	req, err := wire.NewDisableAccountRequest(r.client.baseURL, body)
-	return doEmpty(ctx, r.client, operation{name: "disable_account", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doEmpty(ctx, r.client, operation{name: "disable_account", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/users/me/keys.
@@ -6441,7 +6459,7 @@ func (r UsersMeLoginSessionsHandle) Delete(ctx context.Context, opts ...RequestO
 // Password calls POST /api/v1/users/me/password.
 func (r UsersMeResource) Password(ctx context.Context, body PasswordChange, opts ...RequestOption) error {
 	req, err := wire.NewChangePasswordRequest(r.client.baseURL, body)
-	return doEmpty(ctx, r.client, operation{name: "change_password", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doEmpty(ctx, r.client, operation{name: "change_password", statuses: []int{204}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/users/{user_id}/avatar.

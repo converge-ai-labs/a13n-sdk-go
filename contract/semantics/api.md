@@ -116,13 +116,13 @@ Catalog indexes sort stable names and bind cursors to scope, query and a digest 
 
 Every mutable resource has a `version` that a database trigger advances on each change; an update that changes nothing, or changes only bookkeeping columns its table declares unversioned, keeps it ([04](04-resources.md#rules-every-kind-follows)). A resource's strong ETag is the quoted `"{id}:{version}"` of its view, `"{key}:{version}"` for a model, so a client may form `If-Match` from any view, including a list row, without reading the item again; a response that represents one versioned resource also carries it in `ETag`. Rows without a version are immutable or have their own precondition: revisions, audit events, grants, members, login sessions, webhook deliveries and spans. Inbox entries and thread mounts are edited under the thread's ETag, which the mount routes also return in `ETag`.
 
-Every conditional route declares the `If-Match` header (at most 512 characters). The OpenAPI document marks the header optional, but the server requires it: a missing header is 428 `precondition_required` (details `{header: "If-Match"}`) and a stale one is 412 `precondition_failed` (details `{current_etag}`). These state changes take no `If-Match`:
+Every conditional route declares the `If-Match` header (at most 512 characters). The operation extension `x-a13n-if-match` names the version owner in `owner` and reports whether the condition applies unconditionally in `required`. For example, the owner for Inbox changes is `thread` and the owner for file restore is `memory_file`, with `required: false` because the file may not exist. The HTTP header parameter itself stays optional in OpenAPI so omission reaches the version check: a missing header is 428 `precondition_required` (details `{header: "If-Match"}`) and a stale one is 412 `precondition_failed` (details `{current_etag}`). These state changes take no `If-Match`:
 
 - creations other than a revision (under its head's ETag, [04](04-resources.md#revisioned-heads)) and a thread mount (under the thread's ETag), and the idempotent submissions below;
 - the public account flows, which a password, a one-use token or an uninitialized Service authorizes;
 - a grant's role change and removal, where the grant ID is the precondition because a role change replaces the grant ([03](03-tenancy.md#grants));
 - ending a login session, changing one's password and disabling one's own account, which name one session or check the current password;
-- interrupt, whose outcome follows from the run's state ([05](05-runs.md#waiting-interrupt-and-fork));
+- Run cancellation, whose outcome follows from the run's state ([05](05-runs.md#waiting-cancel-and-fork));
 - webhook redelivery, which requires a dead delivery ([07](07-facts-and-delivery.md#lifecycle-webhooks));
 - provider and connection tests, validation checks and preparing a managed Agent preset.
 
@@ -379,7 +379,7 @@ Retained-execution list, detail and bounded-result queries are admitted to MCP u
 | `/realtime`                             | GET                | [09](09-runtime.md#realtime-conversations)        |
 | `/realtime/sessions`                    | POST               | [09](09-runtime.md#realtime-conversations)        |
 | `/threads/{thread}`                     | GET, PATCH         | [05](05-runs.md#reads)                            |
-| `/threads/{thread}/archive`             | POST               | [05](05-runs.md#waiting-interrupt-and-fork)       |
+| `/threads/{thread}/archive`             | POST               | [05](05-runs.md#waiting-cancel-and-fork)          |
 | `/threads/{thread}/runs`                | GET                | [05](05-runs.md#reads)                            |
 | `/threads/{thread}/stream`              | GET                | [07](07-facts-and-delivery.md#the-thread-stream)  |
 | `/threads/{thread}/inbox`               | GET, POST          | [05](05-runs.md#submit-and-accept)                |
@@ -387,9 +387,9 @@ Retained-execution list, detail and bounded-result queries are admitted to MCP u
 | `/threads/{thread}/inbox/{entry}`       | GET, PATCH, DELETE | [05](05-runs.md#editing-queued-input)             |
 | `/runs/{run}`                           | GET, PATCH         | [05](05-runs.md#reads)                            |
 | `/runs`                                 | GET                | [05](05-runs.md#reads)                            |
-| `/runs/{run}/interrupt`                 | POST               | [05](05-runs.md#waiting-interrupt-and-fork)       |
-| `/runs/{run}/fork`                      | POST               | [05](05-runs.md#waiting-interrupt-and-fork)       |
-| `/runs/{run}/resume`                    | POST               | [05](05-runs.md#waiting-interrupt-and-fork)       |
+| `/runs/{run}/cancel`                    | POST               | [05](05-runs.md#waiting-cancel-and-fork)          |
+| `/runs/{run}/fork`                      | POST               | [05](05-runs.md#waiting-cancel-and-fork)          |
+| `/runs/{run}/resume`                    | POST               | [05](05-runs.md#waiting-cancel-and-fork)          |
 | `/runs/{run}/items`                     | GET                | [05](05-runs.md#reads)                            |
 | `/runs/{run}/items/{item}/content`      | GET                | [05](05-runs.md#reads)                            |
 | `/runs/{run}/contents/{content}`        | GET                | [05](05-runs.md#reads)                            |
@@ -410,19 +410,20 @@ Clients redeem the ticket at `/api/v1/workspaces/{workspace_id}/realtime`. WebSo
 
 ### Environments
 
-| Path                                                                                                           | Methods            | Owner                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
-| `/environment-templates`                                                                                       | GET, POST          | [04](04-resources.md#environment-templates)                                                             |
-| `/environment-templates/{template}`                                                                            | GET, PATCH         | [04](04-resources.md#environment-templates)                                                             |
-| `/client-environments`                                                                                         | POST               | [Client registration](06-environments.md#identity-and-credentials)                                      |
-| `/client-environments/{environment}`                                                                           | GET                | [Client registration](06-environments.md#identity-and-credentials)                                      |
-| `/client-environments/{environment}/status`                                                                    | PATCH              | [Client status](06-environments.md#identity-and-credentials)                                            |
-| `/client-environments/{environment}/rotate-credential`, `/client-environments/{environment}/revoke-credential` | POST               | [Dedicated credentials](06-environments.md#identity-and-credentials)                                    |
-| `/environments`                                                                                                | GET, POST          | [06](06-environments.md#mounts), [external targets](06-environments.md#external-targets)                |
-| `/environments/{environment}`                                                                                  | GET, PATCH, DELETE | [06](06-environments.md#stop-start-and-delete), [external targets](06-environments.md#external-targets) |
-| `/environments/{environment}/stop`                                                                             | POST               | [06](06-environments.md#stop-start-and-delete)                                                          |
-| `/threads/{thread}/environments`                                                                               | GET, POST          | [06](06-environments.md#mounts)                                                                         |
-| `/threads/{thread}/environments/{name}`                                                                        | PATCH, DELETE      | [06](06-environments.md#mounts)                                                                         |
+| Path                                                                                                           | Methods            | Owner                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `/environment-templates`                                                                                       | GET, POST          | [04](04-resources.md#environment-templates)                                                               |
+| `/environment-templates/{template}`                                                                            | GET, PATCH         | [04](04-resources.md#environment-templates)                                                               |
+| `/client-environments`                                                                                         | POST               | [Client registration](06-environments.md#identity-and-credentials)                                        |
+| `/client-environments/{environment}`                                                                           | GET                | [Client registration](06-environments.md#identity-and-credentials)                                        |
+| `/client-environments/{environment}/status`                                                                    | PATCH              | [Client status](06-environments.md#identity-and-credentials)                                              |
+| `/client-environments/{environment}/rotate-credential`, `/client-environments/{environment}/revoke-credential` | POST               | [Dedicated credentials](06-environments.md#identity-and-credentials)                                      |
+| `/environments`                                                                                                | GET, POST          | [06](06-environments.md#templates-and-instances), [external targets](06-environments.md#external-targets) |
+| `/environments/{environment}`                                                                                  | GET, PATCH, DELETE | [06](06-environments.md#stop-start-and-delete), [external targets](06-environments.md#external-targets)   |
+| `/environments/{environment}/stop`                                                                             | POST               | [06](06-environments.md#stop-start-and-delete)                                                            |
+| `/environments/{environment}/start`                                                                            | POST               | [06](06-environments.md#stop-start-and-delete)                                                            |
+| `/threads/{thread}/environments`                                                                               | GET, POST          | [06](06-environments.md#mounts)                                                                           |
+| `/threads/{thread}/environments/{name}`                                                                        | PATCH, DELETE      | [06](06-environments.md#mounts)                                                                           |
 
 ### Memories
 
@@ -480,13 +481,21 @@ A file `{path}` is the file's path in the memory, with its `/` separators. A fil
 
 ## Exported contracts
 
+Keyed POSTs document their replay responses, including 200 when the initial success is 201 or 202. `x-a13n-safe-repeat: true` permits repeating a POST with the same request, including its original key and precondition when present. Service marks keyed operations, read-only queries or validation, and operations with an explicit durable deduplication or stable stop intent. Repeat safety does not guarantee the same status or representation. Declared 429 responses use the Service error envelope and a `Retry-After` delay in whole seconds.
+
 `proto/a13n-service/` holds the two wire contracts generated from the code:
 
 - `openapi.json`, the OpenAPI document the application serves at `/api/v1/openapi.json`;
+
 - `session-stream.schema.json`, the JSON Schema of each session-stream frame's `data`, keyed by SSE event name (`thread`, `items`, `delta`, `gap`, plus `schedule` and `occurrence` in Schedule view).
+
 - `thread-stream.schema.json`, the JSON Schema of each thread-stream frame's `data`, keyed by SSE event name (`delta`, `boundary`, `changed`, `reset`, `gap`).
 
-`make service-contract-generate` exports both and regenerates the Console's typed client; `make service-contract-check` fails when either export or the client differs from the code. A change to a route, schema or frame updates these exports in the same change.
+- `realtime-stream.schema.json`, Realtime WebSocket control frames by direction and JSON `type`, with the subprotocol and binary PCM format ([09](09-runtime.md#realtime-conversations)).
+
+- `sdk-overlay.json`, the authored mapping of OpenAPI operations, intentional exclusions and SDK model pairings.
+
+`make service-contract-generate` exports the generated contracts and regenerates the Console's typed HTTP client. `make service-contract-check` checks the generated artifacts and verifies that the SDK overlay covers the OSS OpenAPI operation graph.
 
 ## Connector event routes
 

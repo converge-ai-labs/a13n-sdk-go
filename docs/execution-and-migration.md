@@ -1,4 +1,12 @@
-# Migrate to Go SDK 0.8.0
+# Migrate to Go SDK 0.9.0
+
+## From 0.8
+
+- Replace `Payload` with `Input` on request and inbox models. Cancel a Run with `client.Runs.Handle(runID).Cancel(ctx)`, which now calls `/runs/{id}/cancel`.
+- Await an inbox handle with `Wait(ctx)`. On a blocked entry, inspect `InboxEntryError.Entry.BlockedByRunID` and resolve the blocking Run before waiting again.
+- Build the live display from `items` snapshots and `ItemPatch`; snapshots no longer contain fold continuation. Treat `waiting` as a final display item state for deferred calls. See [Streaming and readback](streaming-and-readback.md).
+
+## From versions before 0.8
 
 Use `A13N_SERVICE_URL` and `A13N_API_KEY`. Replace positional client constructors with `NewClient` options, `NewPublicClient`, or `NewLoginSessionClient`. Derive login-session workspace scope with `client.WithOptions(a13n.WithWorkspace(id))`.
 

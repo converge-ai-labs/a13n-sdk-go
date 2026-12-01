@@ -41,8 +41,13 @@ type SessionItemsFrame struct {
 }
 type SessionDeltaFrame struct {
 	sessionFrameData
-	sessionstream.Delta
-	AGUI AGUIEvent `json:"-"`
+	ThreadID string                     `json:"thread_id"`
+	RunID    string                     `json:"run_id"`
+	Attempt  int                        `json:"attempt"`
+	Sequence int                        `json:"sequence"`
+	Event    map[string]json.RawMessage `json:"event"`
+	Item     *ItemPatch                 `json:"item"`
+	AGUI     AGUIEvent                  `json:"-"`
 }
 type SessionGapFrame struct {
 	sessionFrameData
@@ -122,15 +127,6 @@ func (s *SessionStream) next() (SessionFrame, error) {
 		switch f := frame.(type) {
 		case *SessionItemsFrame:
 			delete(s.fragments, f.RunID)
-			if continuation, ok := f.Continuation.Get(); ok && !f.Complete {
-				a := &eventAssembler{}
-				if err := a.restore(continuation.Fragments); err != nil {
-					return nil, err
-				}
-				if a.pending() {
-					s.fragments[f.RunID] = a
-				}
-			}
 		case *SessionGapFrame:
 			delete(s.fragments, f.RunID)
 		case *SessionDeltaFrame:
@@ -138,7 +134,7 @@ func (s *SessionStream) next() (SessionFrame, error) {
 			if a == nil {
 				a = &eventAssembler{}
 			}
-			f.AGUI, err = a.read(f.Event)
+			f.AGUI, err = a.read(f.Event, true)
 			if err != nil {
 				return nil, err
 			}
@@ -251,7 +247,7 @@ func parseSessionFrame(event sseEvent) (SessionFrame, error) {
 		required = []string{"current_run", "last_run", "entries"}
 		valid = f.Thread.ID != "" && f.Entries != nil
 	case *SessionItemsFrame:
-		required = []string{"first", "items", "continuation", "complete"}
+		required = []string{"first", "items", "complete"}
 		valid = f.ThreadID != "" && f.RunID != "" && f.Items != nil
 	case *SessionDeltaFrame:
 		required = []string{"attempt", "sequence", "event", "item"}

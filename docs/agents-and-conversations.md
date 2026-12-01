@@ -17,7 +17,7 @@ entry, err := agent.Submit(ctx, a13n.Text("Process this report"), a13n.WithIdemp
 if err != nil { return err }
 threadID, entryID := entry.ThreadID(), entry.ID()
 // In another process, after reconstructing the client:
-run, err := client.Threads.Handle(threadID).Inbox.Handle(entryID).Result(ctx)
+run, err := client.Threads.Handle(threadID).Inbox.Handle(entryID).Wait(ctx)
 ```
 
-`Result(ctx)` binds only after the Entry is consumed. A withdrawn or failed Entry returns `*a13n.InboxEntryError` even when it was assigned a Run ID. An exact Run is available through `client.Runs.Handle(runID)`: call `Get(ctx, nil)`, `Result(ctx)`, or `Cancel(ctx)`.
+`Wait(ctx)` binds only after the Entry is consumed. A blocked, withdrawn, or failed Entry returns `*a13n.InboxEntryError`. For a blocked Entry, inspect `err.Entry.BlockedByRunID` to find the Run that must be resolved before the queued input can proceed. `agent.Run` and `RunStream.Result` use the same rule. An incompatible steer returns an `*a13n.APIStatusError` with `Reason == "steer_incompatible"`. An exact Run is available through `client.Runs.Handle(runID)`: call `Get(ctx, nil)`, `Result(ctx)`, or `Cancel(ctx)`.
