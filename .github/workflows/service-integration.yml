@@ -18,7 +18,8 @@ jobs:
   acceptance:
     name: Go SDK with Service 0.9.0
     env:
-      SERVICE_SOURCE_REF: d5ff6d48d2f39bd64c7a823507b97ef3c2434a85
+      SERVICE_RUNNER_REF: 07f42ac7536d96e1792af0a99d565d56af12fded
+      SERVICE_IMAGE: ghcr.io/converge-ai-labs/a13n-service@sha256:2fd44902cddfe1d07c255640ec7a517e885b3bcec2849fcf3ae00616792f857f
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -33,17 +34,18 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: converge-ai-labs/agent-foundation
-          ref: ${{ env.SERVICE_SOURCE_REF }}
+          ref: ${{ env.SERVICE_RUNNER_REF }}
           path: _sdk_env
-          # Source builds check release ancestry and archive the full build context.
-          fetch-depth: 0
+          sparse-checkout: |
+            dev/sdk_env
+            dev/fixtures
           persist-credentials: false
       - name: Run installed-module acceptance
         id: acceptance
         working-directory: _sdk_env
         run: |
           set -o pipefail
-          python3 -m dev.sdk_env run --source-ref "$SERVICE_SOURCE_REF" --profile human --cwd "$GITHUB_WORKSPACE" -- \
+          python3 -m dev.sdk_env run --image "$SERVICE_IMAGE" --profile human --cwd "$GITHUB_WORKSPACE" -- \
             python3 scripts/accept-installed.py --race 2>&1 | tee "$RUNNER_TEMP/sdk-env.log"
       - name: Verify Compose project cleanup
         if: ${{ always() && (steps.acceptance.outcome == 'success' || steps.acceptance.outcome == 'failure') }}
