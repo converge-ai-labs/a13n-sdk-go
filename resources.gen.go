@@ -243,6 +243,7 @@ type AuthResource struct {
 	Configuration AuthConfigurationResource
 	EmailChange   AuthEmailChangeResource
 	Invitations   AuthInvitationsResource
+	InviteLinks   AuthInviteLinksResource
 	PasswordReset AuthPasswordResetResource
 	Session       AuthSessionResource
 }
@@ -252,6 +253,7 @@ func bindAuthResource(c *Client) AuthResource {
 		Configuration: bindAuthConfigurationResource(c),
 		EmailChange:   bindAuthEmailChangeResource(c),
 		Invitations:   bindAuthInvitationsResource(c),
+		InviteLinks:   bindAuthInviteLinksResource(c),
 		PasswordReset: bindAuthPasswordResetResource(c),
 		Session:       bindAuthSessionResource(c),
 	}
@@ -292,6 +294,28 @@ type AuthInvitationsHandle struct {
 func bindAuthInvitationsHandle(c *Client, invitation_id string) AuthInvitationsHandle {
 	return AuthInvitationsHandle{client: c,
 		invitation_id: invitation_id,
+	}
+}
+
+type AuthInviteLinksResource struct {
+	client *Client
+}
+
+func bindAuthInviteLinksResource(c *Client) AuthInviteLinksResource {
+	return AuthInviteLinksResource{client: c}
+}
+func (r AuthInviteLinksResource) Handle(id string) AuthInviteLinksHandle {
+	return bindAuthInviteLinksHandle(r.client, id)
+}
+
+type AuthInviteLinksHandle struct {
+	client  *Client
+	link_id string
+}
+
+func bindAuthInviteLinksHandle(c *Client, link_id string) AuthInviteLinksHandle {
+	return AuthInviteLinksHandle{client: c,
+		link_id: link_id,
 	}
 }
 
@@ -400,6 +424,9 @@ func bindConnectionsToolsResource(c *Client, connection_id string) ConnectionsTo
 		Index:         bindConnectionsToolsIndexResource(c, connection_id),
 	}
 }
+func (r ConnectionsToolsResource) Handle(id string) ConnectionsToolsHandle {
+	return bindConnectionsToolsHandle(r.client, r.connection_id, id)
+}
 
 type ConnectionsToolsDefinitionsResource struct {
 	client        *Client
@@ -420,6 +447,19 @@ type ConnectionsToolsIndexResource struct {
 func bindConnectionsToolsIndexResource(c *Client, connection_id string) ConnectionsToolsIndexResource {
 	return ConnectionsToolsIndexResource{client: c,
 		connection_id: connection_id,
+	}
+}
+
+type ConnectionsToolsHandle struct {
+	client        *Client
+	connection_id string
+	tool_name     string
+}
+
+func bindConnectionsToolsHandle(c *Client, connection_id string, tool_name string) ConnectionsToolsHandle {
+	return ConnectionsToolsHandle{client: c,
+		connection_id: connection_id,
+		tool_name:     tool_name,
 	}
 }
 
@@ -477,22 +517,6 @@ type ConnectorsTriggersHandle struct {
 func bindConnectorsTriggersHandle(c *Client, trigger_id string) ConnectorsTriggersHandle {
 	return ConnectorsTriggersHandle{client: c,
 		trigger_id: trigger_id,
-	}
-}
-func (r ConnectorsTriggersHandle) Handle(id TransitionConnectorTriggerParamsCommand) ConnectorsTriggersCommandHandle {
-	return bindConnectorsTriggersCommandHandle(r.client, r.trigger_id, id)
-}
-
-type ConnectorsTriggersCommandHandle struct {
-	client     *Client
-	trigger_id string
-	command    TransitionConnectorTriggerParamsCommand
-}
-
-func bindConnectorsTriggersCommandHandle(c *Client, trigger_id string, command TransitionConnectorTriggerParamsCommand) ConnectorsTriggersCommandHandle {
-	return ConnectorsTriggersCommandHandle{client: c,
-		trigger_id: trigger_id,
-		command:    command,
 	}
 }
 
@@ -653,6 +677,7 @@ type EnvironmentsHandle struct {
 	DebugHold          EnvironmentsDebugHoldResource
 	DesktopControl     EnvironmentsDesktopControlResource
 	DesktopPreview     EnvironmentsDesktopPreviewResource
+	Files              EnvironmentsFilesResource
 	Kubernetes         EnvironmentsKubernetesResource
 	Metrics            EnvironmentsMetricsResource
 	MetricsBinding     EnvironmentsMetricsBindingResource
@@ -667,6 +692,7 @@ func bindEnvironmentsHandle(c *Client, environment_id string) EnvironmentsHandle
 		DebugHold:          bindEnvironmentsDebugHoldResource(c, environment_id),
 		DesktopControl:     bindEnvironmentsDesktopControlResource(c, environment_id),
 		DesktopPreview:     bindEnvironmentsDesktopPreviewResource(c, environment_id),
+		Files:              bindEnvironmentsFilesResource(c, environment_id),
 		Kubernetes:         bindEnvironmentsKubernetesResource(c, environment_id),
 		Metrics:            bindEnvironmentsMetricsResource(c, environment_id),
 		MetricsBinding:     bindEnvironmentsMetricsBindingResource(c, environment_id),
@@ -735,6 +761,17 @@ type EnvironmentsDesktopPreviewResource struct {
 
 func bindEnvironmentsDesktopPreviewResource(c *Client, environment_id string) EnvironmentsDesktopPreviewResource {
 	return EnvironmentsDesktopPreviewResource{client: c,
+		environment_id: environment_id,
+	}
+}
+
+type EnvironmentsFilesResource struct {
+	client         *Client
+	environment_id string
+}
+
+func bindEnvironmentsFilesResource(c *Client, environment_id string) EnvironmentsFilesResource {
+	return EnvironmentsFilesResource{client: c,
 		environment_id: environment_id,
 	}
 }
@@ -812,13 +849,15 @@ func bindEnvironmentsMetricsBindingResource(c *Client, environment_id string) En
 }
 
 type FindingsResource struct {
-	client   *Client
-	Analyses FindingsAnalysesResource
+	client     *Client
+	Analyses   FindingsAnalysesResource
+	Automation FindingsAutomationResource
 }
 
 func bindFindingsResource(c *Client) FindingsResource {
 	return FindingsResource{client: c,
-		Analyses: bindFindingsAnalysesResource(c),
+		Analyses:   bindFindingsAnalysesResource(c),
+		Automation: bindFindingsAutomationResource(c),
 	}
 }
 func (r FindingsResource) Handle(id string) FindingsHandle { return bindFindingsHandle(r.client, id) }
@@ -830,14 +869,60 @@ type FindingsAnalysesResource struct {
 func bindFindingsAnalysesResource(c *Client) FindingsAnalysesResource {
 	return FindingsAnalysesResource{client: c}
 }
+func (r FindingsAnalysesResource) Handle(id string) FindingsAnalysesHandle {
+	return bindFindingsAnalysesHandle(r.client, id)
+}
+
+type FindingsAnalysesHandle struct {
+	client      *Client
+	analysis_id string
+}
+
+func bindFindingsAnalysesHandle(c *Client, analysis_id string) FindingsAnalysesHandle {
+	return FindingsAnalysesHandle{client: c,
+		analysis_id: analysis_id,
+	}
+}
+
+type FindingsAutomationResource struct {
+	client *Client
+	Status FindingsAutomationStatusResource
+}
+
+func bindFindingsAutomationResource(c *Client) FindingsAutomationResource {
+	return FindingsAutomationResource{client: c,
+		Status: bindFindingsAutomationStatusResource(c),
+	}
+}
+
+type FindingsAutomationStatusResource struct {
+	client *Client
+}
+
+func bindFindingsAutomationStatusResource(c *Client) FindingsAutomationStatusResource {
+	return FindingsAutomationStatusResource{client: c}
+}
 
 type FindingsHandle struct {
-	client     *Client
-	finding_id string
+	client      *Client
+	finding_id  string
+	Recurrences FindingsRecurrencesResource
 }
 
 func bindFindingsHandle(c *Client, finding_id string) FindingsHandle {
 	return FindingsHandle{client: c,
+		finding_id:  finding_id,
+		Recurrences: bindFindingsRecurrencesResource(c, finding_id),
+	}
+}
+
+type FindingsRecurrencesResource struct {
+	client     *Client
+	finding_id string
+}
+
+func bindFindingsRecurrencesResource(c *Client, finding_id string) FindingsRecurrencesResource {
+	return FindingsRecurrencesResource{client: c,
 		finding_id: finding_id,
 	}
 }
@@ -1298,6 +1383,7 @@ type OrganizationsHandle struct {
 	Grants          OrganizationsGrantsResource
 	Icon            OrganizationsIconResource
 	Invitations     OrganizationsInvitationsResource
+	InviteLinks     OrganizationsInviteLinksResource
 	Members         OrganizationsMembersResource
 	UpdateNotices   OrganizationsUpdateNoticesResource
 	Workspaces      OrganizationsWorkspacesResource
@@ -1311,6 +1397,7 @@ func bindOrganizationsHandle(c *Client, organization_id string) OrganizationsHan
 		Grants:          bindOrganizationsGrantsResource(c, organization_id),
 		Icon:            bindOrganizationsIconResource(c, organization_id),
 		Invitations:     bindOrganizationsInvitationsResource(c, organization_id),
+		InviteLinks:     bindOrganizationsInviteLinksResource(c, organization_id),
 		Members:         bindOrganizationsMembersResource(c, organization_id),
 		UpdateNotices:   bindOrganizationsUpdateNoticesResource(c, organization_id),
 		Workspaces:      bindOrganizationsWorkspacesResource(c, organization_id),
@@ -1417,6 +1504,33 @@ func bindOrganizationsInvitationsHandle(c *Client, organization_id string, invit
 	return OrganizationsInvitationsHandle{client: c,
 		organization_id: organization_id,
 		invitation_id:   invitation_id,
+	}
+}
+
+type OrganizationsInviteLinksResource struct {
+	client          *Client
+	organization_id string
+}
+
+func bindOrganizationsInviteLinksResource(c *Client, organization_id string) OrganizationsInviteLinksResource {
+	return OrganizationsInviteLinksResource{client: c,
+		organization_id: organization_id,
+	}
+}
+func (r OrganizationsInviteLinksResource) Handle(id string) OrganizationsInviteLinksHandle {
+	return bindOrganizationsInviteLinksHandle(r.client, r.organization_id, id)
+}
+
+type OrganizationsInviteLinksHandle struct {
+	client          *Client
+	organization_id string
+	link_id         string
+}
+
+func bindOrganizationsInviteLinksHandle(c *Client, organization_id string, link_id string) OrganizationsInviteLinksHandle {
+	return OrganizationsInviteLinksHandle{client: c,
+		organization_id: organization_id,
+		link_id:         link_id,
 	}
 }
 
@@ -2494,7 +2608,7 @@ func (r ThreadsResource) Handle(id string) ThreadHandle { return bindThreadHandl
 type ThreadHandle struct {
 	client          *Client
 	thread_id       string
-	Browser         ThreadsBrowserResource
+	Browsers        ThreadsBrowsersResource
 	Environments    ThreadsEnvironmentsResource
 	Inbox           ThreadsInboxResource
 	Memories        ThreadsMemoriesResource
@@ -2506,7 +2620,7 @@ type ThreadHandle struct {
 func bindThreadHandle(c *Client, thread_id string) ThreadHandle {
 	return ThreadHandle{client: c,
 		thread_id:       thread_id,
-		Browser:         bindThreadsBrowserResource(c, thread_id),
+		Browsers:        bindThreadsBrowsersResource(c, thread_id),
 		Environments:    bindThreadsEnvironmentsResource(c, thread_id),
 		Inbox:           bindThreadsInboxResource(c, thread_id),
 		Memories:        bindThreadsMemoriesResource(c, thread_id),
@@ -2516,13 +2630,13 @@ func bindThreadHandle(c *Client, thread_id string) ThreadHandle {
 	}
 }
 
-type ThreadsBrowserResource struct {
+type ThreadsBrowsersResource struct {
 	client    *Client
 	thread_id string
 }
 
-func bindThreadsBrowserResource(c *Client, thread_id string) ThreadsBrowserResource {
-	return ThreadsBrowserResource{client: c,
+func bindThreadsBrowsersResource(c *Client, thread_id string) ThreadsBrowsersResource {
+	return ThreadsBrowsersResource{client: c,
 		thread_id: thread_id,
 	}
 }
@@ -2542,15 +2656,30 @@ func (r ThreadsEnvironmentsResource) Handle(id string) ThreadsEnvironmentsHandle
 }
 
 type ThreadsEnvironmentsHandle struct {
-	client    *Client
-	thread_id string
-	name      string
+	client     *Client
+	thread_id  string
+	mount_name string
+	Files      ThreadsEnvironmentsFilesResource
 }
 
-func bindThreadsEnvironmentsHandle(c *Client, thread_id string, name string) ThreadsEnvironmentsHandle {
+func bindThreadsEnvironmentsHandle(c *Client, thread_id string, mount_name string) ThreadsEnvironmentsHandle {
 	return ThreadsEnvironmentsHandle{client: c,
-		thread_id: thread_id,
-		name:      name,
+		thread_id:  thread_id,
+		mount_name: mount_name,
+		Files:      bindThreadsEnvironmentsFilesResource(c, thread_id, mount_name),
+	}
+}
+
+type ThreadsEnvironmentsFilesResource struct {
+	client     *Client
+	thread_id  string
+	mount_name string
+}
+
+func bindThreadsEnvironmentsFilesResource(c *Client, thread_id string, mount_name string) ThreadsEnvironmentsFilesResource {
+	return ThreadsEnvironmentsFilesResource{client: c,
+		thread_id:  thread_id,
+		mount_name: mount_name,
 	}
 }
 
@@ -3024,6 +3153,7 @@ type WorkspacesHandle struct {
 	Grants          WorkspacesGrantsResource
 	Icon            WorkspacesIconResource
 	Invitations     WorkspacesInvitationsResource
+	InviteLinks     WorkspacesInviteLinksResource
 	Keys            WorkspacesKeysResource
 	ServiceAccounts WorkspacesServiceAccountsResource
 }
@@ -3035,6 +3165,7 @@ func bindWorkspacesHandle(c *Client, workspace_id string) WorkspacesHandle {
 		Grants:          bindWorkspacesGrantsResource(c, workspace_id),
 		Icon:            bindWorkspacesIconResource(c, workspace_id),
 		Invitations:     bindWorkspacesInvitationsResource(c, workspace_id),
+		InviteLinks:     bindWorkspacesInviteLinksResource(c, workspace_id),
 		Keys:            bindWorkspacesKeysResource(c, workspace_id),
 		ServiceAccounts: bindWorkspacesServiceAccountsResource(c, workspace_id),
 	}
@@ -3116,6 +3247,33 @@ func bindWorkspacesInvitationsHandle(c *Client, workspace_id string, invitation_
 	}
 }
 
+type WorkspacesInviteLinksResource struct {
+	client       *Client
+	workspace_id string
+}
+
+func bindWorkspacesInviteLinksResource(c *Client, workspace_id string) WorkspacesInviteLinksResource {
+	return WorkspacesInviteLinksResource{client: c,
+		workspace_id: workspace_id,
+	}
+}
+func (r WorkspacesInviteLinksResource) Handle(id string) WorkspacesInviteLinksHandle {
+	return bindWorkspacesInviteLinksHandle(r.client, r.workspace_id, id)
+}
+
+type WorkspacesInviteLinksHandle struct {
+	client       *Client
+	workspace_id string
+	link_id      string
+}
+
+func bindWorkspacesInviteLinksHandle(c *Client, workspace_id string, link_id string) WorkspacesInviteLinksHandle {
+	return WorkspacesInviteLinksHandle{client: c,
+		workspace_id: workspace_id,
+		link_id:      link_id,
+	}
+}
+
 type WorkspacesKeysResource struct {
 	client       *Client
 	workspace_id string
@@ -3161,6 +3319,7 @@ type WorkspacesServiceAccountsHandle struct {
 	client       *Client
 	workspace_id string
 	account_id   string
+	Connections  WorkspacesServiceAccountsConnectionsResource
 	Keys         WorkspacesServiceAccountsKeysResource
 }
 
@@ -3168,7 +3327,39 @@ func bindWorkspacesServiceAccountsHandle(c *Client, workspace_id string, account
 	return WorkspacesServiceAccountsHandle{client: c,
 		workspace_id: workspace_id,
 		account_id:   account_id,
+		Connections:  bindWorkspacesServiceAccountsConnectionsResource(c, workspace_id, account_id),
 		Keys:         bindWorkspacesServiceAccountsKeysResource(c, workspace_id, account_id),
+	}
+}
+
+type WorkspacesServiceAccountsConnectionsResource struct {
+	client       *Client
+	workspace_id string
+	account_id   string
+}
+
+func bindWorkspacesServiceAccountsConnectionsResource(c *Client, workspace_id string, account_id string) WorkspacesServiceAccountsConnectionsResource {
+	return WorkspacesServiceAccountsConnectionsResource{client: c,
+		workspace_id: workspace_id,
+		account_id:   account_id,
+	}
+}
+func (r WorkspacesServiceAccountsConnectionsResource) Handle(id string) WorkspacesServiceAccountsConnectionsHandle {
+	return bindWorkspacesServiceAccountsConnectionsHandle(r.client, r.workspace_id, r.account_id, id)
+}
+
+type WorkspacesServiceAccountsConnectionsHandle struct {
+	client        *Client
+	workspace_id  string
+	account_id    string
+	connection_id string
+}
+
+func bindWorkspacesServiceAccountsConnectionsHandle(c *Client, workspace_id string, account_id string, connection_id string) WorkspacesServiceAccountsConnectionsHandle {
+	return WorkspacesServiceAccountsConnectionsHandle{client: c,
+		workspace_id:  workspace_id,
+		account_id:    account_id,
+		connection_id: connection_id,
 	}
 }
 
@@ -3286,7 +3477,7 @@ func (r AgentsRevisionsResource) All(ctx context.Context, params *ListAgentRevis
 // Create calls POST /api/v1/agents/{agent_id}/revisions.
 func (r AgentsRevisionsResource) Create(ctx context.Context, ifMatch string, body AgentRevisionCreate, opts ...RequestOption) (*AgentRevision, error) {
 	req, err := wire.NewCreateAgentRevisionRequest(r.client.baseURL, r.agent_id, body)
-	return doJSON[AgentRevision](ctx, r.client, operation{name: "create_agent_revision", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+	return doJSON[AgentRevision](ctx, r.client, operation{name: "create_agent_revision", statuses: []int{200, 201}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Get calls GET /api/v1/agents/{agent_id}/revisions/{revision_id}.
@@ -3338,12 +3529,6 @@ func (r AssetsResource) Create(ctx context.Context, body AssetCreate, opts ...Re
 	return doJSON[Asset](ctx, r.client, operation{name: "create_asset", statuses: []int{200, 201}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
-// Delete calls DELETE /api/v1/assets/{asset_id}.
-func (r AssetsHandle) Delete(ctx context.Context, ifMatch string, opts ...RequestOption) (*Asset, error) {
-	req, err := wire.NewRetireAssetRequest(r.client.baseURL, r.asset_id)
-	return doJSON[Asset](ctx, r.client, operation{name: "retire_asset", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
-}
-
 // Get calls GET /api/v1/assets/{asset_id}.
 func (r AssetsHandle) Get(ctx context.Context, opts ...RequestOption) (*Asset, error) {
 	req, err := wire.NewGetAssetRequest(r.client.baseURL, r.asset_id)
@@ -3354,6 +3539,12 @@ func (r AssetsHandle) Get(ctx context.Context, opts ...RequestOption) (*Asset, e
 func (r AssetsContentResource) Get(ctx context.Context, opts ...RequestOption) (*BinaryBody, error) {
 	req, err := wire.NewReadAssetContentRequest(r.client.baseURL, r.asset_id)
 	return doBinary(ctx, r.client, operation{name: "read_asset_content", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Retire calls POST /api/v1/assets/{asset_id}/retire.
+func (r AssetsHandle) Retire(ctx context.Context, ifMatch string, opts ...RequestOption) (*Asset, error) {
+	req, err := wire.NewRetireAssetRequest(r.client.baseURL, r.asset_id)
+	return doJSON[Asset](ctx, r.client, operation{name: "retire_asset", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Bootstrap calls POST /api/v1/auth/bootstrap.
@@ -3490,6 +3681,12 @@ func (r BrowsersHandle) Get(ctx context.Context, opts ...RequestOption) (*Browse
 	return doJSON[Browser](ctx, r.client, operation{name: "get_browser", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
+// ChangeGeometry calls POST /api/v1/browsers/{browser_id}/geometry.
+func (r BrowsersHandle) ChangeGeometry(ctx context.Context, body GeometryChange, opts ...RequestOption) (*GeometryResult, error) {
+	req, err := wire.NewChangeBrowserGeometryRequest(r.client.baseURL, r.browser_id, body)
+	return doJSON[GeometryResult](ctx, r.client, operation{name: "change_browser_geometry", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
 // Handback calls POST /api/v1/browsers/{browser_id}/handback.
 func (r BrowsersHandle) Handback(ctx context.Context, ifMatch string, opts ...RequestOption) (*Browser, error) {
 	req, err := wire.NewHandbackBrowserRequest(r.client.baseURL, r.browser_id)
@@ -3521,15 +3718,15 @@ func (r BrowsersHandle) Stop(ctx context.Context, ifMatch string, opts ...Reques
 }
 
 // Takeover calls POST /api/v1/browsers/{browser_id}/takeover.
-func (r BrowsersHandle) Takeover(ctx context.Context, ifMatch string, body A13NServiceRunsBrowsersSchemasTakeover, opts ...RequestOption) (*Browser, error) {
+func (r BrowsersHandle) Takeover(ctx context.Context, ifMatch string, body TakeoverBrowserBody, opts ...RequestOption) (*Browser, error) {
 	req, err := wire.NewTakeoverBrowserRequest(r.client.baseURL, r.browser_id, body)
 	return doJSON[Browser](ctx, r.client, operation{name: "takeover_browser", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Viewer calls POST /api/v1/browsers/{browser_id}/viewer.
-func (r BrowsersHandle) Viewer(ctx context.Context, opts ...RequestOption) (*A13NServiceRunsBrowsersSchemasViewer, error) {
+func (r BrowsersHandle) Viewer(ctx context.Context, opts ...RequestOption) (*BrowserViewer, error) {
 	req, err := wire.NewBrowserViewerRequest(r.client.baseURL, r.browser_id)
-	return doJSON[A13NServiceRunsBrowsersSchemasViewer](ctx, r.client, operation{name: "browser_viewer", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[BrowserViewer](ctx, r.client, operation{name: "browser_viewer", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/builtin-skills.
@@ -3565,7 +3762,7 @@ func (r EnvironmentsClientsResource) Connect(ctx context.Context, body Connectio
 // Create calls POST /api/v1/client-environments/pairings.
 func (r EnvironmentsClientsPairingsResource) Create(ctx context.Context, opts ...RequestOption) (*PairingCreated, error) {
 	req, err := wire.NewCreateClientPairingRequest(r.client.baseURL)
-	return doJSON[PairingCreated](ctx, r.client, operation{name: "create_client_pairing", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[PairingCreated](ctx, r.client, operation{name: "create_client_pairing", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/client-environments/pairings/{pairing_id}.
@@ -3623,9 +3820,22 @@ func (r EnvironmentsClientsStatusResource) Update(ctx context.Context, ifMatch s
 }
 
 // List calls GET /api/v1/cloudflare-deployments.
-func (r ProvidersCloudflareDeploymentsResource) List(ctx context.Context, opts ...RequestOption) (*DeploymentList, error) {
-	req, err := wire.NewListCloudflareDeploymentsRequest(r.client.baseURL)
-	return doJSON[DeploymentList](ctx, r.client, operation{name: "list_cloudflare_deployments", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+func (r ProvidersCloudflareDeploymentsResource) List(ctx context.Context, params *ListCloudflareDeploymentsParams, opts ...RequestOption) (*Page[Deployment], error) {
+	req, err := wire.NewListCloudflareDeploymentsRequest(r.client.baseURL, params)
+	return doJSON[Page[Deployment]](ctx, r.client, operation{name: "list_cloudflare_deployments", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// All iterates pages from List until the next cursor is null.
+func (r ProvidersCloudflareDeploymentsResource) All(ctx context.Context, params *ListCloudflareDeploymentsParams, opts ...RequestOption) iter.Seq2[Deployment, error] {
+	var p ListCloudflareDeploymentsParams
+	if params != nil {
+		p = *params
+	}
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[Deployment], error) {
+		next := p
+		next.Cursor = cursor
+		return r.List(ctx, &next, opts...)
+	})
 }
 
 // Create calls POST /api/v1/cloudflare-deployments.
@@ -3692,7 +3902,7 @@ func (r ConnectionsResource) Create(ctx context.Context, body ConnectionCreate, 
 // Get calls GET /api/v1/connections/callback.
 func (r ConnectionsCallbackResource) Get(ctx context.Context, params *CompleteAuthorizationParams, opts ...RequestOption) (*CallbackOutcome, error) {
 	req, err := wire.NewCompleteAuthorizationRequest(r.client.baseURL, params)
-	return doJSON[CallbackOutcome](ctx, r.client, operation{name: "complete_authorization", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[CallbackOutcome](ctx, r.client, operation{name: "complete_authorization", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/connections/redirect-uri.
@@ -3760,6 +3970,12 @@ func (r ConnectionsToolsIndexResource) All(ctx context.Context, params *IndexCon
 		next.Cursor = cursor
 		return r.List(ctx, &next, opts...)
 	})
+}
+
+// Execute calls POST /api/v1/connections/{connection_id}/tools/{tool_name}/execute.
+func (r ConnectionsToolsHandle) Execute(ctx context.Context, body DirectArguments, opts ...RequestOption) (*DirectResult, error) {
+	req, err := wire.NewExecuteConnectionToolRequest(r.client.baseURL, r.connection_id, r.tool_name, body)
+	return doJSON[DirectResult](ctx, r.client, operation{name: "execute_connection_tool", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/connector-events.
@@ -3904,6 +4120,12 @@ func (r ProvidersConnectorsAppsEventTypesHandle) Get(ctx context.Context, opts .
 	return doJSON[EventType](ctx, r.client, operation{name: "get_connector_event_type", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
+// Delete calls DELETE /api/v1/connector-providers/{provider_id}/event-webhook.
+func (r ProvidersConnectorsEventWebhookResource) Delete(ctx context.Context, ifMatch string, opts ...RequestOption) error {
+	req, err := wire.NewDeleteConnectorEventWebhookRequest(r.client.baseURL, r.provider_id)
+	return doEmpty(ctx, r.client, operation{name: "delete_connector_event_webhook", statuses: []int{204}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
 // Get calls GET /api/v1/connector-providers/{provider_id}/event-webhook.
 func (r ProvidersConnectorsEventWebhookResource) Get(ctx context.Context, opts ...RequestOption) (*Webhook, error) {
 	req, err := wire.NewGetConnectorEventWebhookRequest(r.client.baseURL, r.provider_id)
@@ -3959,10 +4181,28 @@ func (r ConnectorsTriggersHandle) Update(ctx context.Context, ifMatch string, bo
 	return doJSON[ConnectorTrigger](ctx, r.client, operation{name: "update_connector_trigger", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
-// Create calls POST /api/v1/connector-triggers/{trigger_id}/{command}.
-func (r ConnectorsTriggersCommandHandle) Create(ctx context.Context, ifMatch string, opts ...RequestOption) (*ConnectorTrigger, error) {
-	req, err := wire.NewTransitionConnectorTriggerRequest(r.client.baseURL, r.trigger_id, r.command)
-	return doJSON[ConnectorTrigger](ctx, r.client, operation{name: "transition_connector_trigger", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+// Enable calls POST /api/v1/connector-triggers/{trigger_id}/enable.
+func (r ConnectorsTriggersHandle) Enable(ctx context.Context, ifMatch string, opts ...RequestOption) (*ConnectorTrigger, error) {
+	req, err := wire.NewEnableConnectorTriggerRequest(r.client.baseURL, r.trigger_id)
+	return doJSON[ConnectorTrigger](ctx, r.client, operation{name: "enable_connector_trigger", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Pause calls POST /api/v1/connector-triggers/{trigger_id}/pause.
+func (r ConnectorsTriggersHandle) Pause(ctx context.Context, ifMatch string, opts ...RequestOption) (*ConnectorTrigger, error) {
+	req, err := wire.NewPauseConnectorTriggerRequest(r.client.baseURL, r.trigger_id)
+	return doJSON[ConnectorTrigger](ctx, r.client, operation{name: "pause_connector_trigger", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Reconcile calls POST /api/v1/connector-triggers/{trigger_id}/reconcile.
+func (r ConnectorsTriggersHandle) Reconcile(ctx context.Context, ifMatch string, opts ...RequestOption) (*ConnectorTrigger, error) {
+	req, err := wire.NewReconcileConnectorTriggerRequest(r.client.baseURL, r.trigger_id)
+	return doJSON[ConnectorTrigger](ctx, r.client, operation{name: "reconcile_connector_trigger", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Retire calls POST /api/v1/connector-triggers/{trigger_id}/retire.
+func (r ConnectorsTriggersHandle) Retire(ctx context.Context, ifMatch string, opts ...RequestOption) (*ConnectorTrigger, error) {
+	req, err := wire.NewRetireConnectorTriggerRequest(r.client.baseURL, r.trigger_id)
+	return doJSON[ConnectorTrigger](ctx, r.client, operation{name: "retire_connector_trigger", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // List calls GET /api/v1/devices.
@@ -4085,7 +4325,7 @@ func (r EnvironmentsEgressCredentialsSessionsResource) All(ctx context.Context, 
 // Sync calls POST /api/v1/egress-credentials/{credential_id}/sync.
 func (r EnvironmentsEgressCredentialsHandle) Sync(ctx context.Context, opts ...RequestOption) (*Credential, error) {
 	req, err := wire.NewSyncEgressCredentialRequest(r.client.baseURL, r.credential_id)
-	return doJSON[Credential](ctx, r.client, operation{name: "sync_egress_credential", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[Credential](ctx, r.client, operation{name: "sync_egress_credential", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Replace calls PUT /api/v1/egress-credentials/{credential_id}/value.
@@ -4297,7 +4537,7 @@ func (r EnvironmentsDesktopControlResource) Renew(ctx context.Context, body Rene
 }
 
 // Takeover calls POST /api/v1/environments/{environment_id}/desktop-control/takeover.
-func (r EnvironmentsDesktopControlResource) Takeover(ctx context.Context, ifMatch string, body A13NServiceRunsEnvironmentsDesktopSchemasTakeover, opts ...RequestOption) (*Control, error) {
+func (r EnvironmentsDesktopControlResource) Takeover(ctx context.Context, ifMatch string, body DesktopTakeover, opts ...RequestOption) (*Control, error) {
 	req, err := wire.NewTakeOverDesktopRequest(r.client.baseURL, r.environment_id, body)
 	return doJSON[Control](ctx, r.client, operation{name: "take_over_desktop", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
@@ -4309,9 +4549,15 @@ func (r EnvironmentsDesktopPreviewResource) Get(ctx context.Context, opts ...Req
 }
 
 // DesktopViewer calls POST /api/v1/environments/{environment_id}/desktop-viewer.
-func (r EnvironmentsHandle) DesktopViewer(ctx context.Context, body OpenViewer, opts ...RequestOption) (*A13NServiceRunsEnvironmentsDesktopSchemasViewer, error) {
+func (r EnvironmentsHandle) DesktopViewer(ctx context.Context, body OpenViewer, opts ...RequestOption) (*DesktopViewer, error) {
 	req, err := wire.NewOpenDesktopViewerRequest(r.client.baseURL, r.environment_id, body)
-	return doJSON[A13NServiceRunsEnvironmentsDesktopSchemasViewer](ctx, r.client, operation{name: "open_desktop_viewer", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[DesktopViewer](ctx, r.client, operation{name: "open_desktop_viewer", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Access calls POST /api/v1/environments/{environment_id}/files.
+func (r EnvironmentsFilesResource) Access(ctx context.Context, body AccessInstanceFilesBody, opts ...RequestOption) (*AccessInstanceFilesResult, error) {
+	req, err := wire.NewAccessInstanceFilesRequest(r.client.baseURL, r.environment_id, body)
+	return doJSON[AccessInstanceFilesResult](ctx, r.client, operation{name: "access_instance_files", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/environments/{environment_id}/kubernetes/diagnostics.
@@ -4393,6 +4639,36 @@ func (r FindingsAnalysesResource) Create(ctx context.Context, body AnalysisCreat
 	return doJSON[Analysis](ctx, r.client, operation{name: "start_analysis", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, keyed: true, nullable: false}, req, err, "", opts)
 }
 
+// Get calls GET /api/v1/finding-analyses/{analysis_id}.
+func (r FindingsAnalysesHandle) Get(ctx context.Context, opts ...RequestOption) (*Analysis, error) {
+	req, err := wire.NewGetFindingAnalysisRequest(r.client.baseURL, r.analysis_id)
+	return doJSON[Analysis](ctx, r.client, operation{name: "get_finding_analysis", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Get calls GET /api/v1/finding-automation.
+func (r FindingsAutomationResource) Get(ctx context.Context, opts ...RequestOption) (*AutomationConfig, error) {
+	req, err := wire.NewGetFindingAutomationRequest(r.client.baseURL)
+	return doJSON[AutomationConfig](ctx, r.client, operation{name: "get_finding_automation", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Update calls PUT /api/v1/finding-automation.
+func (r FindingsAutomationResource) Update(ctx context.Context, ifMatch string, body AutomationPolicy, opts ...RequestOption) (*AutomationConfig, error) {
+	req, err := wire.NewConfigureFindingAutomationRequest(r.client.baseURL, body)
+	return doJSON[AutomationConfig](ctx, r.client, operation{name: "configure_finding_automation", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// RunNow calls POST /api/v1/finding-automation/run.
+func (r FindingsAutomationResource) RunNow(ctx context.Context, opts ...RequestOption) (*AutomationDispatch, error) {
+	req, err := wire.NewRunFindingAutomationRequest(r.client.baseURL)
+	return doJSON[AutomationDispatch](ctx, r.client, operation{name: "run_finding_automation", statuses: []int{200}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, keyed: true, nullable: false}, req, err, "", opts)
+}
+
+// Get calls GET /api/v1/finding-automation/status.
+func (r FindingsAutomationStatusResource) Get(ctx context.Context, opts ...RequestOption) (*AutomationStatus, error) {
+	req, err := wire.NewGetFindingAutomationStatusRequest(r.client.baseURL)
+	return doJSON[AutomationStatus](ctx, r.client, operation{name: "get_finding_automation_status", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
 // List calls GET /api/v1/findings.
 func (r FindingsResource) List(ctx context.Context, params *ListFindingsParams, opts ...RequestOption) (*Page[Finding], error) {
 	req, err := wire.NewListFindingsRequest(r.client.baseURL, params)
@@ -4415,7 +4691,7 @@ func (r FindingsResource) All(ctx context.Context, params *ListFindingsParams, o
 // Create calls POST /api/v1/findings.
 func (r FindingsResource) Create(ctx context.Context, body FindingCreate, opts ...RequestOption) (*Finding, error) {
 	req, err := wire.NewCreateFindingRequest(r.client.baseURL, body)
-	return doJSON[Finding](ctx, r.client, operation{name: "create_finding", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[Finding](ctx, r.client, operation{name: "create_finding", statuses: []int{201}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/findings/{finding_id}.
@@ -4430,10 +4706,41 @@ func (r FindingsHandle) Update(ctx context.Context, ifMatch string, body Finding
 	return doJSON[Finding](ctx, r.client, operation{name: "update_finding", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
+// List calls GET /api/v1/findings/{finding_id}/recurrences.
+func (r FindingsRecurrencesResource) List(ctx context.Context, params *ListFindingRecurrencesParams, opts ...RequestOption) (*Page[FindingRecurrence], error) {
+	req, err := wire.NewListFindingRecurrencesRequest(r.client.baseURL, r.finding_id, params)
+	return doJSON[Page[FindingRecurrence]](ctx, r.client, operation{name: "list_finding_recurrences", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// All iterates pages from List until the next cursor is null.
+func (r FindingsRecurrencesResource) All(ctx context.Context, params *ListFindingRecurrencesParams, opts ...RequestOption) iter.Seq2[FindingRecurrence, error] {
+	var p ListFindingRecurrencesParams
+	if params != nil {
+		p = *params
+	}
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[FindingRecurrence], error) {
+		next := p
+		next.Cursor = cursor
+		return r.List(ctx, &next, opts...)
+	})
+}
+
 // Accept calls POST /api/v1/invitations/{invitation_id}/accept.
 func (r AuthInvitationsHandle) Accept(ctx context.Context, body InvitationAccept, opts ...RequestOption) (*LoginOutput, error) {
 	req, err := wire.NewAcceptRequest(r.client.baseURL, r.invitation_id, body)
 	return doJSON[LoginOutput](ctx, r.client, operation{name: "accept", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Redeem calls POST /api/v1/invite-links/{link_id}/redeem.
+func (r AuthInviteLinksHandle) Redeem(ctx context.Context, body InviteLinkRedeem, opts ...RequestOption) (*InviteLinkRedeemResult, error) {
+	req, err := wire.NewRedeemInviteLinkRequest(r.client.baseURL, r.link_id, body)
+	return doJSON[InviteLinkRedeemResult](ctx, r.client, operation{name: "redeem_invite_link", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Register calls POST /api/v1/invite-links/{link_id}/register.
+func (r AuthInviteLinksHandle) Register(ctx context.Context, body InviteLinkRegister, opts ...RequestOption) (*LoginOutput, error) {
+	req, err := wire.NewRegisterWithInviteLinkRequest(r.client.baseURL, r.link_id, body)
+	return doJSON[LoginOutput](ctx, r.client, operation{name: "register_with_invite_link", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, rateLimited: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/mcp-servers.
@@ -5062,6 +5369,12 @@ func (r ProvidersModelsHandle) Authorize(ctx context.Context, body ProviderAutho
 	return doJSON[AuthorizationStart](ctx, r.client, operation{name: "authorize_model", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
+// CatalogPricing calls GET /api/v1/model-providers/{provider_id}/catalog-pricing.
+func (r ProvidersModelsHandle) CatalogPricing(ctx context.Context, params *PreviewModelCatalogPricingParams, opts ...RequestOption) (*ModelPricing, error) {
+	req, err := wire.NewPreviewModelCatalogPricingRequest(r.client.baseURL, r.provider_id, params)
+	return doJSON[ModelPricing](ctx, r.client, operation{name: "preview_model_catalog_pricing", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
 // Get calls GET /api/v1/model-providers/{provider_id}/models.
 func (r ProvidersModelsModelsResource) Get(ctx context.Context, opts ...RequestOption) (*DiscoverModelProviderModelsResult, error) {
 	req, err := wire.NewDiscoverModelProviderModelsRequest(r.client.baseURL, r.provider_id)
@@ -5117,6 +5430,12 @@ func (r ModelsHandle) Duplicate(ctx context.Context, body ModelDuplicate, opts .
 	return doJSON[Model](ctx, r.client, operation{name: "duplicate_model", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
+// Pricing calls GET /api/v1/models/{key}/pricing.
+func (r ModelsHandle) Pricing(ctx context.Context, opts ...RequestOption) (*ModelPricing, error) {
+	req, err := wire.NewGetModelPricingRequest(r.client.baseURL, r.key)
+	return doJSON[ModelPricing](ctx, r.client, operation{name: "get_model_pricing", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
 // List calls GET /api/v1/organizations.
 func (r OrganizationsResource) List(ctx context.Context, params *ListOrganizationsParams, opts ...RequestOption) (*Page[Organization], error) {
 	req, err := wire.NewListOrganizationsRequest(r.client.baseURL, params)
@@ -5152,6 +5471,12 @@ func (r OrganizationsHandle) Update(ctx context.Context, ifMatch string, body Or
 func (r OrganizationsAppPluginsResource) List(ctx context.Context, opts ...RequestOption) (*AppPlugins, error) {
 	req, err := wire.NewListAppPluginsRequest(r.client.baseURL, r.organization_id)
 	return doJSON[AppPlugins](ctx, r.client, operation{name: "list_app_plugins", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Update calls PATCH /api/v1/organizations/{organization_id}/app-plugins.
+func (r OrganizationsAppPluginsResource) Update(ctx context.Context, ifMatch string, body AppThemeUpdate, opts ...RequestOption) (*AppPlugins, error) {
+	req, err := wire.NewUpdateAppPluginDefaultsRequest(r.client.baseURL, r.organization_id, body)
+	return doJSON[AppPlugins](ctx, r.client, operation{name: "update_app_plugin_defaults", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Replace calls PUT /api/v1/organizations/{organization_id}/app-plugins/{app_id}.
@@ -5271,6 +5596,37 @@ func (r OrganizationsInvitationsHandle) Revoke(ctx context.Context, ifMatch stri
 	return doJSON[Invitation](ctx, r.client, operation{name: "revoke_organization_invitation", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
+// List calls GET /api/v1/organizations/{organization_id}/invite-links.
+func (r OrganizationsInviteLinksResource) List(ctx context.Context, params *ListOrganizationInviteLinksParams, opts ...RequestOption) (*Page[InviteLink], error) {
+	req, err := wire.NewListOrganizationInviteLinksRequest(r.client.baseURL, r.organization_id, params)
+	return doJSON[Page[InviteLink]](ctx, r.client, operation{name: "list_organization_invite_links", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// All iterates pages from List until the next cursor is null.
+func (r OrganizationsInviteLinksResource) All(ctx context.Context, params *ListOrganizationInviteLinksParams, opts ...RequestOption) iter.Seq2[InviteLink, error] {
+	var p ListOrganizationInviteLinksParams
+	if params != nil {
+		p = *params
+	}
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[InviteLink], error) {
+		next := p
+		next.Cursor = cursor
+		return r.List(ctx, &next, opts...)
+	})
+}
+
+// Create calls POST /api/v1/organizations/{organization_id}/invite-links.
+func (r OrganizationsInviteLinksResource) Create(ctx context.Context, body InviteLinkCreate, opts ...RequestOption) (*InviteLinkReceipt, error) {
+	req, err := wire.NewCreateOrganizationInviteLinkRequest(r.client.baseURL, r.organization_id, body)
+	return doJSON[InviteLinkReceipt](ctx, r.client, operation{name: "create_organization_invite_link", statuses: []int{201}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Revoke calls POST /api/v1/organizations/{organization_id}/invite-links/{link_id}/revoke.
+func (r OrganizationsInviteLinksHandle) Revoke(ctx context.Context, ifMatch string, opts ...RequestOption) (*InviteLink, error) {
+	req, err := wire.NewRevokeOrganizationInviteLinkRequest(r.client.baseURL, r.organization_id, r.link_id)
+	return doJSON[InviteLink](ctx, r.client, operation{name: "revoke_organization_invite_link", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
 // List calls GET /api/v1/organizations/{organization_id}/members.
 func (r OrganizationsMembersResource) List(ctx context.Context, params *ListMembersParams, opts ...RequestOption) (*Page[PrincipalSummary], error) {
 	req, err := wire.NewListMembersRequest(r.client.baseURL, r.organization_id, params)
@@ -5368,6 +5724,12 @@ func (r RunsResource) All(ctx context.Context, params *ListRunsParams, opts ...R
 		next.Cursor = cursor
 		return r.List(ctx, &next, opts...)
 	})
+}
+
+// Summarize calls GET /api/v1/runs/summary.
+func (r RunsResource) Summarize(ctx context.Context, params *SummarizeRunsParams, opts ...RequestOption) (*RunSummary, error) {
+	req, err := wire.NewSummarizeRunsRequest(r.client.baseURL, params)
+	return doJSON[RunSummary](ctx, r.client, operation{name: "summarize_runs", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/runs/{run_id}.
@@ -5541,12 +5903,6 @@ func (r SchedulesPreviewResource) Create(ctx context.Context, body SchedulePrevi
 	return doJSON[SchedulePreview](ctx, r.client, operation{name: "preview_schedule", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
-// Delete calls DELETE /api/v1/schedules/{schedule_id}.
-func (r SchedulesHandle) Delete(ctx context.Context, ifMatch string, opts ...RequestOption) error {
-	req, err := wire.NewArchiveScheduleRequest(r.client.baseURL, r.schedule_id)
-	return doEmpty(ctx, r.client, operation{name: "archive_schedule", statuses: []int{204}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
-}
-
 // Get calls GET /api/v1/schedules/{schedule_id}.
 func (r SchedulesHandle) Get(ctx context.Context, opts ...RequestOption) (*Schedule, error) {
 	req, err := wire.NewGetScheduleRequest(r.client.baseURL, r.schedule_id)
@@ -5557,6 +5913,12 @@ func (r SchedulesHandle) Get(ctx context.Context, opts ...RequestOption) (*Sched
 func (r SchedulesHandle) Update(ctx context.Context, ifMatch string, body ScheduleUpdate, opts ...RequestOption) (*Schedule, error) {
 	req, err := wire.NewUpdateScheduleRequest(r.client.baseURL, r.schedule_id, body)
 	return doJSON[Schedule](ctx, r.client, operation{name: "update_schedule", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Archive calls POST /api/v1/schedules/{schedule_id}/archive.
+func (r SchedulesHandle) Archive(ctx context.Context, ifMatch string, opts ...RequestOption) (*Schedule, error) {
+	req, err := wire.NewArchiveScheduleRequest(r.client.baseURL, r.schedule_id)
+	return doJSON[Schedule](ctx, r.client, operation{name: "archive_schedule", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Dispatch calls POST /api/v1/schedules/{schedule_id}/dispatch.
@@ -5663,7 +6025,7 @@ func (r SessionHandle) openStream(ctx context.Context, opts ...RequestOption) (*
 	if req != nil {
 		req.Header.Set("Accept", "text/event-stream")
 	}
-	return doBinary(ctx, r.client, operation{name: "session_stream", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doBinary(ctx, r.client, operation{name: "session_stream", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/sessions/{session_id}/threads.
@@ -5762,7 +6124,7 @@ func (r SkillsRevisionsResource) All(ctx context.Context, params *ListSkillRevis
 // Create calls POST /api/v1/skills/{skill_id}/revisions.
 func (r SkillsRevisionsResource) Create(ctx context.Context, ifMatch string, body SkillRevisionCreate, opts ...RequestOption) (*SkillRevision, error) {
 	req, err := wire.NewCreateSkillRevisionRequest(r.client.baseURL, r.skill_id, body)
-	return doJSON[SkillRevision](ctx, r.client, operation{name: "create_skill_revision", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchRequired, rateLimited: true, keyed: false, nullable: false}, req, err, ifMatch, opts)
+	return doJSON[SkillRevision](ctx, r.client, operation{name: "create_skill_revision", statuses: []int{200, 201}, retry: none, workspace: true, ifMatch: matchRequired, rateLimited: true, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // Get calls GET /api/v1/skills/{skill_id}/revisions/{revision_id}.
@@ -5863,10 +6225,16 @@ func (r SubscriptionsDeliveriesResource) All(ctx context.Context, params *ListDe
 	})
 }
 
+// Get calls GET /api/v1/subscriptions/{subscription_id}/deliveries/{delivery_id}.
+func (r SubscriptionsDeliveriesHandle) Get(ctx context.Context, opts ...RequestOption) (*WebhookDelivery, error) {
+	req, err := wire.NewGetDeliveryRequest(r.client.baseURL, r.subscription_id, r.delivery_id)
+	return doJSON[WebhookDelivery](ctx, r.client, operation{name: "get_delivery", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
 // Redeliver calls POST /api/v1/subscriptions/{subscription_id}/deliveries/{delivery_id}/redeliver.
 func (r SubscriptionsDeliveriesHandle) Redeliver(ctx context.Context, opts ...RequestOption) (*WebhookDelivery, error) {
 	req, err := wire.NewRedeliverRequest(r.client.baseURL, r.subscription_id, r.delivery_id)
-	return doJSON[WebhookDelivery](ctx, r.client, operation{name: "redeliver", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[WebhookDelivery](ctx, r.client, operation{name: "redeliver", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/threads.
@@ -5912,16 +6280,16 @@ func (r ThreadHandle) Archive(ctx context.Context, ifMatch string, opts ...Reque
 	return doJSON[ThreadView](ctx, r.client, operation{name: "archive_thread", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
-// Get calls GET /api/v1/threads/{thread_id}/browser.
-func (r ThreadsBrowserResource) Get(ctx context.Context, opts ...RequestOption) (*BrowserBinding, error) {
-	req, err := wire.NewGetBindingRequest(r.client.baseURL, r.thread_id)
-	return doJSON[BrowserBinding](ctx, r.client, operation{name: "get_binding", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: true}, req, err, "", opts)
+// Get calls GET /api/v1/threads/{thread_id}/browsers.
+func (r ThreadsBrowsersResource) Get(ctx context.Context, opts ...RequestOption) (*BrowserBindingsView, error) {
+	req, err := wire.NewGetBrowserBindingsRequest(r.client.baseURL, r.thread_id)
+	return doJSON[BrowserBindingsView](ctx, r.client, operation{name: "get_browser_bindings", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
-// Replace calls PUT /api/v1/threads/{thread_id}/browser.
-func (r ThreadsBrowserResource) Replace(ctx context.Context, ifMatch string, body BindBrowserBody, opts ...RequestOption) (*BrowserBinding, error) {
-	req, err := wire.NewBindBrowserRequest(r.client.baseURL, r.thread_id, body)
-	return doJSON[BrowserBinding](ctx, r.client, operation{name: "bind_browser", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: true}, req, err, ifMatch, opts)
+// Replace calls PUT /api/v1/threads/{thread_id}/browsers.
+func (r ThreadsBrowsersResource) Replace(ctx context.Context, ifMatch string, body BrowserBindingsUpdate, opts ...RequestOption) (*BrowserBindingsView, error) {
+	req, err := wire.NewReplaceBrowserBindingsRequest(r.client.baseURL, r.thread_id, body)
+	return doJSON[BrowserBindingsView](ctx, r.client, operation{name: "replace_browser_bindings", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // List calls GET /api/v1/threads/{thread_id}/environments.
@@ -5936,16 +6304,22 @@ func (r ThreadsEnvironmentsResource) Create(ctx context.Context, ifMatch string,
 	return doJSON[MountView](ctx, r.client, operation{name: "add_environment_mount", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
-// Delete calls DELETE /api/v1/threads/{thread_id}/environments/{name}.
+// Delete calls DELETE /api/v1/threads/{thread_id}/environments/{mount_name}.
 func (r ThreadsEnvironmentsHandle) Delete(ctx context.Context, ifMatch string, opts ...RequestOption) error {
-	req, err := wire.NewRemoveEnvironmentMountRequest(r.client.baseURL, r.thread_id, r.name)
+	req, err := wire.NewRemoveEnvironmentMountRequest(r.client.baseURL, r.thread_id, r.mount_name)
 	return doEmpty(ctx, r.client, operation{name: "remove_environment_mount", statuses: []int{204}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
-// Update calls PATCH /api/v1/threads/{thread_id}/environments/{name}.
+// Update calls PATCH /api/v1/threads/{thread_id}/environments/{mount_name}.
 func (r ThreadsEnvironmentsHandle) Update(ctx context.Context, ifMatch string, body MountUpdate, opts ...RequestOption) (*MountView, error) {
-	req, err := wire.NewUpdateEnvironmentMountRequest(r.client.baseURL, r.thread_id, r.name, body)
+	req, err := wire.NewUpdateEnvironmentMountRequest(r.client.baseURL, r.thread_id, r.mount_name, body)
 	return doJSON[MountView](ctx, r.client, operation{name: "update_environment_mount", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Access calls POST /api/v1/threads/{thread_id}/environments/{mount_name}/files.
+func (r ThreadsEnvironmentsFilesResource) Access(ctx context.Context, body AccessMountedFilesBody, opts ...RequestOption) (*AccessMountedFilesResult, error) {
+	req, err := wire.NewAccessMountedFilesRequest(r.client.baseURL, r.thread_id, r.mount_name, body)
+	return doJSON[AccessMountedFilesResult](ctx, r.client, operation{name: "access_mounted_files", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/threads/{thread_id}/inbox.
@@ -6058,7 +6432,7 @@ func (r ThreadHandle) openStream(ctx context.Context, params *ThreadStreamParams
 	if req != nil {
 		req.Header.Set("Accept", "text/event-stream")
 	}
-	return doBinary(ctx, r.client, operation{name: "thread_stream", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doBinary(ctx, r.client, operation{name: "thread_stream", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/threads/{thread_id}/tool-executions.
@@ -6089,7 +6463,7 @@ func (r ToolExecutionHandle) Get(ctx context.Context, opts ...RequestOption) (*E
 // Cancel calls POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/cancel.
 func (r ToolExecutionHandle) Cancel(ctx context.Context, opts ...RequestOption) (*ExecutionView, error) {
 	req, err := wire.NewCancelToolExecutionRequest(r.client.baseURL, r.thread_id, r.execution_id)
-	return doJSON[ExecutionView](ctx, r.client, operation{name: "cancel_tool_execution", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[ExecutionView](ctx, r.client, operation{name: "cancel_tool_execution", statuses: []int{202}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Observation calls GET /api/v1/threads/{thread_id}/tool-executions/{execution_id}/observation.
@@ -6101,7 +6475,7 @@ func (r ToolExecutionHandle) Observation(ctx context.Context, opts ...RequestOpt
 // Respond calls POST /api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond.
 func (r ToolExecutionHandle) Respond(ctx context.Context, body ToolExecutionResponse, opts ...RequestOption) (*ExecutionView, error) {
 	req, err := wire.NewRespondToToolExecutionRequest(r.client.baseURL, r.thread_id, r.execution_id, body)
-	return doJSON[ExecutionView](ctx, r.client, operation{name: "respond_to_tool_execution", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[ExecutionView](ctx, r.client, operation{name: "respond_to_tool_execution", statuses: []int{200}, retry: safe_repeat_post, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Result calls GET /api/v1/threads/{thread_id}/tool-executions/{execution_id}/result.
@@ -6217,9 +6591,9 @@ func (r TracesSpansHandle) Get(ctx context.Context, opts ...RequestOption) (*Spa
 }
 
 // Get calls GET /api/v1/traces/{trace_id}/spans/{span_id}/content.
-func (r TracesSpansContentResource) Get(ctx context.Context, params *ReadSpanContentParams, opts ...RequestOption) (*SpanContentPage, error) {
+func (r TracesSpansContentResource) Get(ctx context.Context, params *ReadSpanContentParams, opts ...RequestOption) (*TextRead, error) {
 	req, err := wire.NewReadSpanContentRequest(r.client.baseURL, r.trace_id, r.span_id, params)
-	return doJSON[SpanContentPage](ctx, r.client, operation{name: "read_span_content", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[TextRead](ctx, r.client, operation{name: "read_span_content", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Create calls POST /api/v1/uploads.
@@ -6229,7 +6603,7 @@ func (r AssetsUploadsResource) Create(ctx context.Context, body UploadFile, opts
 		return nil, err
 	}
 	req, err := wire.NewCreateUploadRequestWithBody(r.client.baseURL, requestBody.ContentType, requestBody.Body)
-	return doJSON[Upload](ctx, r.client, operation{name: "create_upload", statuses: []int{200}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: true, nullable: false}, req, err, "", opts)
+	return doJSON[Upload](ctx, r.client, operation{name: "create_upload", statuses: []int{200, 201}, retry: idempotent_keyed_post, workspace: true, ifMatch: matchNone, rateLimited: true, keyed: true, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/usage.
@@ -6665,6 +7039,37 @@ func (r WorkspacesInvitationsHandle) Revoke(ctx context.Context, ifMatch string,
 	return doJSON[Invitation](ctx, r.client, operation{name: "revoke_workspace_invitation", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
+// List calls GET /api/v1/workspaces/{workspace_id}/invite-links.
+func (r WorkspacesInviteLinksResource) List(ctx context.Context, params *ListWorkspaceInviteLinksParams, opts ...RequestOption) (*Page[InviteLink], error) {
+	req, err := wire.NewListWorkspaceInviteLinksRequest(r.client.baseURL, r.workspace_id, params)
+	return doJSON[Page[InviteLink]](ctx, r.client, operation{name: "list_workspace_invite_links", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// All iterates pages from List until the next cursor is null.
+func (r WorkspacesInviteLinksResource) All(ctx context.Context, params *ListWorkspaceInviteLinksParams, opts ...RequestOption) iter.Seq2[InviteLink, error] {
+	var p ListWorkspaceInviteLinksParams
+	if params != nil {
+		p = *params
+	}
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[InviteLink], error) {
+		next := p
+		next.Cursor = cursor
+		return r.List(ctx, &next, opts...)
+	})
+}
+
+// Create calls POST /api/v1/workspaces/{workspace_id}/invite-links.
+func (r WorkspacesInviteLinksResource) Create(ctx context.Context, body InviteLinkCreate, opts ...RequestOption) (*InviteLinkReceipt, error) {
+	req, err := wire.NewCreateWorkspaceInviteLinkRequest(r.client.baseURL, r.workspace_id, body)
+	return doJSON[InviteLinkReceipt](ctx, r.client, operation{name: "create_workspace_invite_link", statuses: []int{201}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Revoke calls POST /api/v1/workspaces/{workspace_id}/invite-links/{link_id}/revoke.
+func (r WorkspacesInviteLinksHandle) Revoke(ctx context.Context, ifMatch string, opts ...RequestOption) (*InviteLink, error) {
+	req, err := wire.NewRevokeWorkspaceInviteLinkRequest(r.client.baseURL, r.workspace_id, r.link_id)
+	return doJSON[InviteLink](ctx, r.client, operation{name: "revoke_workspace_invite_link", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
 // List calls GET /api/v1/workspaces/{workspace_id}/keys.
 func (r WorkspacesKeysResource) List(ctx context.Context, params *ListWorkspaceKeysParams, opts ...RequestOption) (*Page[APIKey], error) {
 	req, err := wire.NewListWorkspaceKeysRequest(r.client.baseURL, r.workspace_id, params)
@@ -6731,6 +7136,31 @@ func (r WorkspacesServiceAccountsHandle) Get(ctx context.Context, opts ...Reques
 func (r WorkspacesServiceAccountsHandle) Update(ctx context.Context, ifMatch string, body ServiceAccountUpdate, opts ...RequestOption) (*ServiceAccount, error) {
 	req, err := wire.NewUpdateServiceAccountRequest(r.client.baseURL, r.workspace_id, r.account_id, body)
 	return doJSON[ServiceAccount](ctx, r.client, operation{name: "update_service_account", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// List calls GET /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections.
+func (r WorkspacesServiceAccountsConnectionsResource) List(ctx context.Context, params *ListServiceAccountConnectionsParams, opts ...RequestOption) (*Page[ConnectionAccess], error) {
+	req, err := wire.NewListServiceAccountConnectionsRequest(r.client.baseURL, r.workspace_id, r.account_id, params)
+	return doJSON[Page[ConnectionAccess]](ctx, r.client, operation{name: "list_service_account_connections", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// All iterates pages from List until the next cursor is null.
+func (r WorkspacesServiceAccountsConnectionsResource) All(ctx context.Context, params *ListServiceAccountConnectionsParams, opts ...RequestOption) iter.Seq2[ConnectionAccess, error] {
+	var p ListServiceAccountConnectionsParams
+	if params != nil {
+		p = *params
+	}
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[ConnectionAccess], error) {
+		next := p
+		next.Cursor = cursor
+		return r.List(ctx, &next, opts...)
+	})
+}
+
+// SetAccess calls PUT /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections/{connection_id}.
+func (r WorkspacesServiceAccountsConnectionsHandle) SetAccess(ctx context.Context, body ConnectionAccessUpdate, opts ...RequestOption) (*ConnectionAccess, error) {
+	req, err := wire.NewSetServiceAccountConnectionAccessRequest(r.client.baseURL, r.workspace_id, r.account_id, r.connection_id, body)
+	return doJSON[ConnectionAccess](ctx, r.client, operation{name: "set_service_account_connection_access", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/keys.

@@ -79,6 +79,9 @@ def normalize_http(document: dict) -> None:
     name_skill_sync(schemas)
     schemas["JsonValue"]["x-go-type"] = "json.RawMessage"
     schemas["MessageHistory"]["items"]["x-go-type"] = "json.RawMessage"
+    # Entry is a filesystem listing row; EntryKind names the inbox event enum.
+    schemas["FilesystemEntryKind"] = schemas["Entry"]["properties"]["kind"]
+    schemas["Entry"]["properties"]["kind"] = reference("FilesystemEntryKind")
     # The request and readback use the same enum, named once to avoid competing inline names.
     target = schemas["DeploymentUpgrade"]["properties"]["target"]
     deployment = schemas["Deployment"]["properties"]["upgrade_target"]["anyOf"]

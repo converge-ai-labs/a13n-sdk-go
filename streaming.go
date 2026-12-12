@@ -254,7 +254,7 @@ func (s *RunStream) Events() iter.Seq2[RunEvent, error] {
 			yield(RunEvent{}, s.ctx.Err())
 			return
 		}
-		stream, err := s.entry.client.Threads.Handle(s.entry.thread_id).Stream(s.preview, nil, noRetry())
+		stream, err := s.entry.client.Threads.Handle(s.entry.thread_id).Stream(s.preview, nil)
 		if err != nil {
 			if s.preview.Err() == nil || s.ctx.Err() != nil {
 				yield(RunEvent{}, err)

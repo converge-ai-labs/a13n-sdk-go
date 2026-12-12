@@ -29,4 +29,4 @@ for _, item := range changed {
 
 The helper leaves the input map unchanged. Thread deltas expose the same `ItemPatch`; use the Thread cursor for delivery and reload saved items on a gap. On a Session `gap`, use the next `items` frame as the new base. After `SessionSnapshotReset`, discard the unfinished displays from the old connection. A patch does not append text to a truncated preview with a content reference; use a later snapshot or read the full field. Items for deferred calls can be `waiting`, including in a sealed Run.
 
-For saved display history, call `client.Runs.Handle(runID).Items.Get(ctx, &a13n.RunItemsParams{Before: &ordinal})`. Use the returned ordinal bounds to navigate. Detailed windows include `Run`; compact windows include `RunSummary`. `DisplayItem.TextMessage()` decodes saved text and citations.
+For saved display history, call `client.Runs.Handle(runID).Items.Get(ctx, &a13n.RunItemsParams{Before: &ordinal})`. Use the returned ordinal bounds to navigate. Detailed windows include `Run`; compact windows include `RunCompact`. `DisplayItem.TextMessage()` decodes saved text and citations.

@@ -126,7 +126,7 @@ func TestSessionDerivationCASAndLogRedaction(t *testing.T) {
 	if raw.StatusCode != 200 || raw.Headers.Get("X-Test-Scope") != "" || seen.ETag() != `"agt:3"` {
 		t.Fatal("incorrect unscoped read")
 	}
-	checked, err := scoped.Agents.Handle("agt").Update(ctx, seen.ETag(), a13n.AgentUpdate{Description: a13n.Null[string](), Name: a13n.String("")})
+	checked, err := scoped.Agents.Handle("agt").Update(ctx, seen.ETag(), a13n.AgentUpdate{Description: a13n.Null[string](), Name: ptr("")})
 	checked = must(t, checked, err)
 	if checked.ETag() != `"agt:4"` {
 		t.Fatal(checked.ETag())
@@ -348,8 +348,8 @@ func TestGetRunAlternateProjectionReturnsRawRatherThanAnEmptyRun(t *testing.T) {
 	if run != nil || err != nil {
 		t.Fatalf("alternate failed: %+v (%v)", run, err)
 	}
-	var summary a13n.RunSummary
-	if err = json.Unmarshal(raw.Body, &summary); err != nil || summary.Output.Text != "text preview" {
-		t.Fatalf("raw summary not preserved: %v", err)
+	var compact a13n.RunCompact
+	if err = json.Unmarshal(raw.Body, &compact); err != nil || compact.Output.Text != "text preview" {
+		t.Fatalf("raw compact Run not preserved: %v", err)
 	}
 }

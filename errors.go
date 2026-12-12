@@ -33,6 +33,22 @@ type APIStatusError struct {
 	retryAfter string
 }
 
+// FieldIssue identifies one field rejected by Service request validation.
+type FieldIssue struct {
+	Field  string `json:"field"`
+	Reason string `json:"reason"`
+}
+
+// FieldIssues returns the structured issues in details.fields, or nil when
+// that detail is absent or is not a list of issues.
+func (e *APIStatusError) FieldIssues() []FieldIssue {
+	var issues []FieldIssue
+	if json.Unmarshal(e.Details["fields"], &issues) != nil {
+		return nil
+	}
+	return issues
+}
+
 func (e *APIStatusError) Error() string {
 	message := fmt.Sprintf("a13n: HTTP %d", e.StatusCode)
 	if e.Code != "" {

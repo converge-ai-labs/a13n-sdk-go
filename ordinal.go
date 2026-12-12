@@ -7,7 +7,7 @@ import "encoding/json"
 // the detailed Content map.
 type RunItemWindow struct {
 	Run        *Run          `json:"-"`
-	RunSummary *RunSummary   `json:"-"`
+	RunCompact *RunCompact   `json:"-"`
 	Items      []DisplayItem `json:"items"`
 	Complete   bool          `json:"complete"`
 	View       ReadView      `json:"view,omitempty"`
@@ -27,7 +27,7 @@ func (w *RunItemWindow) UnmarshalJSON(data []byte) error {
 	}
 	result := RunItemWindow(shape.ordinalWindow)
 	if result.View == ReadViewCompact {
-		if err := json.Unmarshal(shape.Run, &result.RunSummary); err != nil {
+		if err := json.Unmarshal(shape.Run, &result.RunCompact); err != nil {
 			return err
 		}
 	} else {
@@ -35,7 +35,7 @@ func (w *RunItemWindow) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
-	if result.Run == nil && result.RunSummary == nil {
+	if result.Run == nil && result.RunCompact == nil {
 		return ErrProtocol
 	}
 	*w = result
@@ -44,8 +44,8 @@ func (w *RunItemWindow) UnmarshalJSON(data []byte) error {
 
 func (w RunItemWindow) MarshalJSON() ([]byte, error) {
 	var run any = w.Run
-	if w.RunSummary != nil {
-		run = w.RunSummary
+	if w.RunCompact != nil {
+		run = w.RunCompact
 	}
 	return json.Marshal(struct {
 		ordinalWindow

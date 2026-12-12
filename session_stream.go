@@ -160,7 +160,7 @@ func (r SessionHandle) StreamWithReconnect(ctx context.Context, maxReconnects in
 	return func(yield func(SessionFrame, error) bool) {
 		for attempt, failures := 0, 0; ; attempt++ {
 			started := time.Now()
-			s, err := r.Stream(ctx, appendRequestOption(opts, noRetry())...)
+			s, err := r.Stream(ctx, opts...)
 			if err == nil {
 				if attempt > 0 && !yield(SessionSnapshotReset{}, nil) {
 					s.Close()

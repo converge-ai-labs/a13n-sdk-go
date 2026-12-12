@@ -418,6 +418,36 @@ func (e EgressMode) Valid() bool {
 	}
 }
 
+// Defines values for EntryKind.
+const (
+	EntryKindBrowserHandback EntryKind = "browser_handback"
+	EntryKindChildMessage    EntryKind = "child_message"
+	EntryKindChildResult     EntryKind = "child_result"
+	EntryKindDesktopHandback EntryKind = "desktop_handback"
+	EntryKindMessage         EntryKind = "message"
+	EntryKindToolResult      EntryKind = "tool_result"
+)
+
+// Valid indicates whether the value is a known member of the EntryKind enum.
+func (e EntryKind) Valid() bool {
+	switch e {
+	case EntryKindBrowserHandback:
+		return true
+	case EntryKindChildMessage:
+		return true
+	case EntryKindChildResult:
+		return true
+	case EntryKindDesktopHandback:
+		return true
+	case EntryKindMessage:
+		return true
+	case EntryKindToolResult:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EntryStatus.
 const (
 	EntryStatusAssigned  EntryStatus = "assigned"
@@ -439,36 +469,6 @@ func (e EntryStatus) Valid() bool {
 	case EntryStatusPending:
 		return true
 	case EntryStatusWithdrawn:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for EntryViewKind.
-const (
-	EntryViewKindBrowserHandback EntryViewKind = "browser_handback"
-	EntryViewKindChildMessage    EntryViewKind = "child_message"
-	EntryViewKindChildResult     EntryViewKind = "child_result"
-	EntryViewKindDesktopHandback EntryViewKind = "desktop_handback"
-	EntryViewKindMessage         EntryViewKind = "message"
-	EntryViewKindToolResult      EntryViewKind = "tool_result"
-)
-
-// Valid indicates whether the value is a known member of the EntryViewKind enum.
-func (e EntryViewKind) Valid() bool {
-	switch e {
-	case EntryViewKindBrowserHandback:
-		return true
-	case EntryViewKindChildMessage:
-		return true
-	case EntryViewKindChildResult:
-		return true
-	case EntryViewKindDesktopHandback:
-		return true
-	case EntryViewKindMessage:
-		return true
-	case EntryViewKindToolResult:
 		return true
 	default:
 		return false
@@ -901,6 +901,36 @@ const (
 func (e FailedStatus) Valid() bool {
 	switch e {
 	case FailedStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FilePathTriggerKind.
+const (
+	FilePath FilePathTriggerKind = "file_path"
+)
+
+// Valid indicates whether the value is a known member of the FilePathTriggerKind enum.
+func (e FilePathTriggerKind) Valid() bool {
+	switch e {
+	case FilePath:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FilesystemSandboxMode.
+const (
+	Filesystem FilesystemSandboxMode = "filesystem"
+)
+
+// Valid indicates whether the value is a known member of the FilesystemSandboxMode enum.
+func (e FilesystemSandboxMode) Valid() bool {
+	switch e {
+	case Filesystem:
 		return true
 	default:
 		return false
@@ -1390,6 +1420,87 @@ func (e SharedSkillSyncMode) Valid() bool {
 	}
 }
 
+// Defines values for ShellCommandTriggerKind.
+const (
+	ShellCommand ShellCommandTriggerKind = "shell_command"
+)
+
+// Valid indicates whether the value is a known member of the ShellCommandTriggerKind enum.
+func (e ShellCommandTriggerKind) Valid() bool {
+	switch e {
+	case ShellCommand:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillPolicyGateMode.
+const (
+	Off             SkillPolicyGateMode = "off"
+	Reject          SkillPolicyGateMode = "reject"
+	RejectAndInline SkillPolicyGateMode = "reject_and_inline"
+)
+
+// Valid indicates whether the value is a known member of the SkillPolicyGateMode enum.
+func (e SkillPolicyGateMode) Valid() bool {
+	switch e {
+	case Off:
+		return true
+	case Reject:
+		return true
+	case RejectAndInline:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillPolicyInstructionCatalog.
+const (
+	SkillPolicyInstructionCatalogAll         SkillPolicyInstructionCatalog = "all"
+	SkillPolicyInstructionCatalogNone        SkillPolicyInstructionCatalog = "none"
+	SkillPolicyInstructionCatalogUntriggered SkillPolicyInstructionCatalog = "untriggered"
+)
+
+// Valid indicates whether the value is a known member of the SkillPolicyInstructionCatalog enum.
+func (e SkillPolicyInstructionCatalog) Valid() bool {
+	switch e {
+	case SkillPolicyInstructionCatalogAll:
+		return true
+	case SkillPolicyInstructionCatalogNone:
+		return true
+	case SkillPolicyInstructionCatalogUntriggered:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillTriggerOverrideMode.
+const (
+	SkillTriggerOverrideModeAppend  SkillTriggerOverrideMode = "append"
+	SkillTriggerOverrideModeInherit SkillTriggerOverrideMode = "inherit"
+	SkillTriggerOverrideModeNone    SkillTriggerOverrideMode = "none"
+	SkillTriggerOverrideModeReplace SkillTriggerOverrideMode = "replace"
+)
+
+// Valid indicates whether the value is a known member of the SkillTriggerOverrideMode enum.
+func (e SkillTriggerOverrideMode) Valid() bool {
+	switch e {
+	case SkillTriggerOverrideModeAppend:
+		return true
+	case SkillTriggerOverrideModeInherit:
+		return true
+	case SkillTriggerOverrideModeNone:
+		return true
+	case SkillTriggerOverrideModeReplace:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Steering.
 const (
 	Boundary  Steering = "boundary"
@@ -1513,6 +1624,21 @@ func (e ToolExecutionOverrideMode) Valid() bool {
 	}
 }
 
+// Defines values for ToolGroupTriggerKind.
+const (
+	ToolGroup ToolGroupTriggerKind = "tool_group"
+)
+
+// Valid indicates whether the value is a known member of the ToolGroupTriggerKind enum.
+func (e ToolGroupTriggerKind) Valid() bool {
+	switch e {
+	case ToolGroup:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ToolPermissionMode.
 const (
 	ToolPermissionModeAllow  ToolPermissionMode = "allow"
@@ -1603,6 +1729,21 @@ const (
 func (e ToolSearchConfigMode) Valid() bool {
 	switch e {
 	case Proxy:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ToolTriggerKind.
+const (
+	Tool ToolTriggerKind = "tool"
+)
+
+// Valid indicates whether the value is a known member of the ToolTriggerKind enum.
+func (e ToolTriggerKind) Valid() bool {
+	switch e {
+	case Tool:
 		return true
 	default:
 		return false
@@ -1763,6 +1904,7 @@ type AgentOverride struct {
 	Plugins              opt.Opt[[]PluginSelection]             `json:"plugins,omitzero"`
 	Retries              opt.Opt[RetryOverride]                 `json:"retries,omitzero"`
 	Reviewer             opt.Opt[AgentReviewer]                 `json:"reviewer,omitzero"`
+	SkillPolicy          opt.Opt[SkillPolicy]                   `json:"skill_policy,omitzero"`
 	SkillSync            opt.Opt[SkillSync]                     `json:"skill_sync,omitzero"`
 	Skills               opt.Opt[[]SkillSelection]              `json:"skills,omitzero"`
 	Subagents            opt.Opt[Subagents]                     `json:"subagents,omitzero"`
@@ -2039,6 +2181,9 @@ type EgressDestinations struct {
 // EgressMode defines model for EgressMode.
 type EgressMode string
 
+// EntryKind defines model for EntryKind.
+type EntryKind string
+
 // EntryStatus defines model for EntryStatus.
 type EntryStatus string
 
@@ -2057,7 +2202,7 @@ type EntryView struct {
 	ID                        string               `json:"id"`
 	IncorporatedCheckpointSeq opt.Opt[int]         `json:"incorporated_checkpoint_seq"`
 	Input                     map[string]JSONValue `json:"input"`
-	Kind                      EntryViewKind        `json:"kind"`
+	Kind                      EntryKind            `json:"kind"`
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
 	Options     RunOptions      `json:"options"`
@@ -2067,9 +2212,6 @@ type EntryView struct {
 	Status      EntryStatus     `json:"status"`
 	ThreadID    string          `json:"thread_id"`
 }
-
-// EntryViewKind defines model for EntryView.Kind.
-type EntryViewKind string
 
 // EnvironmentAction Exact authorization values in the locked first-party catalog.
 type EnvironmentAction string
@@ -2129,6 +2271,24 @@ type Failure struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
 }
+
+// FilePathTrigger Match a logical path or a glob anchored by a literal component.
+type FilePathTrigger struct {
+	Kind FilePathTriggerKind `json:"kind"`
+	Path string              `json:"path"`
+}
+
+// FilePathTriggerKind defines model for FilePathTrigger.Kind.
+type FilePathTriggerKind string
+
+// FilesystemSandbox defines model for FilesystemSandbox.
+type FilesystemSandbox struct {
+	Grants *[]SandboxGrant       `json:"grants,omitempty"`
+	Mode   FilesystemSandboxMode `json:"mode"`
+}
+
+// FilesystemSandboxMode defines model for FilesystemSandbox.Mode.
+type FilesystemSandboxMode string
 
 // FreshRunEnvironment Reserve a primary instance for this accepted Run without changing Thread mounts.
 type FreshRunEnvironment struct {
@@ -2272,9 +2432,10 @@ type MCPElicitationMode string
 
 // MediaUnderstandingSelection The model, by key, describing each media kind a model cannot read; a kind without one is unavailable.
 type MediaUnderstandingSelection struct {
-	Audio opt.Opt[string] `json:"audio,omitzero"`
-	Image opt.Opt[string] `json:"image,omitzero"`
-	Video opt.Opt[string] `json:"video,omitzero"`
+	Audio    opt.Opt[string] `json:"audio,omitzero"`
+	Document opt.Opt[string] `json:"document,omitzero"`
+	Image    opt.Opt[string] `json:"image,omitzero"`
+	Video    opt.Opt[string] `json:"video,omitzero"`
 }
 
 // MemoryAccess defines model for MemoryAccess.
@@ -2556,6 +2717,7 @@ type RunView struct {
 	AppID             opt.Opt[string]               `json:"app_id,omitzero"`
 	Attempts          int                           `json:"attempts"`
 	BrowserBinding    opt.Opt[BrowserBinding]       `json:"browser_binding,omitzero"`
+	BrowserBindings   *[]BrowserBinding             `json:"browser_bindings,omitempty"`
 	CancelRequestedAt opt.Opt[time.Time]            `json:"cancel_requested_at"`
 	CreatedAt         time.Time                     `json:"created_at"`
 	CurrentAttemptID  opt.Opt[string]               `json:"current_attempt_id"`
@@ -2682,16 +2844,64 @@ type SharedSkillSync struct {
 // SharedSkillSyncMode defines model for SharedSkillSync.Mode.
 type SharedSkillSyncMode string
 
+// ShellCommandTrigger Match the executable basename and an optional literal argument prefix.
+type ShellCommandTrigger struct {
+	Executable  string                  `json:"executable"`
+	Kind        ShellCommandTriggerKind `json:"kind"`
+	Subcommands *[]string               `json:"subcommands,omitempty"`
+}
+
+// ShellCommandTriggerKind defines model for ShellCommandTrigger.Kind.
+type ShellCommandTriggerKind string
+
+// SkillOverride defines model for SkillOverride.
+type SkillOverride struct {
+	ExposeInInstructions opt.Opt[bool]                 `json:"expose_in_instructions,omitzero"`
+	TriggerOverride      opt.Opt[SkillTriggerOverride] `json:"trigger_override,omitzero"`
+}
+
+// SkillPolicy Instruction catalog and review delivery for the Agent's bound skills.
+type SkillPolicy struct {
+	BuiltinOverrides       *map[string]SkillOverride              `json:"builtin_overrides,omitempty"`
+	GateMode               *SkillPolicyGateMode                   `json:"gate_mode,omitempty"`
+	InstructionCatalog     opt.Opt[SkillPolicyInstructionCatalog] `json:"instruction_catalog,omitzero"`
+	MaxBlocksPerSkill      *int                                   `json:"max_blocks_per_skill,omitempty"`
+	MaxInlineBytes         *int                                   `json:"max_inline_bytes,omitempty"`
+	MaxSkillsPerCheckpoint *int                                   `json:"max_skills_per_checkpoint,omitempty"`
+}
+
+// SkillPolicyGateMode defines model for SkillPolicy.GateMode.
+type SkillPolicyGateMode string
+
+// SkillPolicyInstructionCatalog defines model for SkillPolicy.InstructionCatalog.
+type SkillPolicyInstructionCatalog string
+
 // SkillSelection defines model for SkillSelection.
 type SkillSelection struct {
-	RevisionID opt.Opt[string] `json:"revision_id,omitzero"`
-	SkillID    string          `json:"skill_id"`
+	ExposeInInstructions opt.Opt[bool]                 `json:"expose_in_instructions,omitzero"`
+	RevisionID           opt.Opt[string]               `json:"revision_id,omitzero"`
+	SkillID              string                        `json:"skill_id"`
+	TriggerOverride      opt.Opt[SkillTriggerOverride] `json:"trigger_override,omitzero"`
 }
 
 // SkillSync defines model for SkillSync.
 type SkillSync struct {
 	union json.RawMessage
 }
+
+// SkillTrigger defines model for SkillTrigger.
+type SkillTrigger struct {
+	union json.RawMessage
+}
+
+// SkillTriggerOverride Inherit, clear, replace, or append to a skill's declared triggers.
+type SkillTriggerOverride struct {
+	Mode  *SkillTriggerOverrideMode `json:"mode,omitempty"`
+	Rules *[]SkillTrigger           `json:"rules,omitempty"`
+}
+
+// SkillTriggerOverrideMode defines model for SkillTriggerOverride.Mode.
+type SkillTriggerOverrideMode string
 
 // Steering defines model for Steering.
 type Steering string
@@ -2791,6 +3001,15 @@ type ToolExecutionOverride struct {
 // ToolExecutionOverrideMode defines model for ToolExecutionOverride.Mode.
 type ToolExecutionOverrideMode string
 
+// ToolGroupTrigger Match a prepared tool's ToolSearch group membership.
+type ToolGroupTrigger struct {
+	Group string               `json:"group"`
+	Kind  ToolGroupTriggerKind `json:"kind"`
+}
+
+// ToolGroupTriggerKind defines model for ToolGroupTrigger.Kind.
+type ToolGroupTriggerKind string
+
 // ToolPermissionMode defines model for ToolPermissionMode.
 type ToolPermissionMode string
 
@@ -2854,6 +3073,15 @@ type ToolSelection struct {
 	Permission *ToolPermissionSetting `json:"permission,omitempty"`
 }
 
+// ToolTrigger Match an exact stable tool ID or an explicit namespace prefix.
+type ToolTrigger struct {
+	Kind   ToolTriggerKind `json:"kind"`
+	ToolID string          `json:"tool_id"`
+}
+
+// ToolTriggerKind defines model for ToolTrigger.Kind.
+type ToolTriggerKind string
+
 // ToolsetKey defines model for ToolsetKey.
 type ToolsetKey struct {
 	union json.RawMessage
@@ -2897,6 +3125,11 @@ type UsageLimit struct {
 //
 // The request count is tracked by Pydantic AI, and the request limit is checked at the start of each step of the
 // agent loop. Token counts are provided in responses from the model, and the token limits are checked after each response.
+//
+// The limits are checked against the run's [`RunUsage`][pydantic_ai.usage.RunUsage], which starts from the usage
+// the run carries in. A run given `conversation=` or `usage=` counts on from that usage, so the limits cover the
+// earlier runs as well as this one. A run given only `message_history=` starts from zero. To limit what each turn of
+// a conversation adds, see [Limiting each turn of a conversation](../agent.md#limiting-each-turn-of-a-conversation).
 //
 // Each of the limits can be set to `None` to disable that limit.
 type UsageLimits struct {
@@ -4191,6 +4424,40 @@ func (t *SandboxPolicy) MergeRestrictedSandbox(v RestrictedSandbox) error {
 	return err
 }
 
+// AsFilesystemSandbox returns the union data inside the SandboxPolicy as a FilesystemSandbox
+func (t SandboxPolicy) AsFilesystemSandbox() (FilesystemSandbox, error) {
+	var body FilesystemSandbox
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFilesystemSandbox overwrites any union data inside the SandboxPolicy as the provided FilesystemSandbox
+func (t *SandboxPolicy) FromFilesystemSandbox(v FilesystemSandbox) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"filesystem"}`))
+	t.union = b
+	return err
+}
+
+// MergeFilesystemSandbox performs a merge with any union data inside the SandboxPolicy, using the provided FilesystemSandbox
+func (t *SandboxPolicy) MergeFilesystemSandbox(v FilesystemSandbox) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"filesystem"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t SandboxPolicy) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"mode"`
@@ -4207,6 +4474,8 @@ func (t SandboxPolicy) ValueByDiscriminator() (interface{}, error) {
 	switch discriminator {
 	case "disabled":
 		return t.AsDisabledSandbox()
+	case "filesystem":
+		return t.AsFilesystemSandbox()
 	case "restricted":
 		return t.AsRestrictedSandbox()
 	default:
@@ -4484,6 +4753,179 @@ func (t SkillSync) MarshalJSON() ([]byte, error) {
 }
 
 func (t *SkillSync) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsShellCommandTrigger returns the union data inside the SkillTrigger as a ShellCommandTrigger
+func (t SkillTrigger) AsShellCommandTrigger() (ShellCommandTrigger, error) {
+	var body ShellCommandTrigger
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromShellCommandTrigger overwrites any union data inside the SkillTrigger as the provided ShellCommandTrigger
+func (t *SkillTrigger) FromShellCommandTrigger(v ShellCommandTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"shell_command"}`))
+	t.union = b
+	return err
+}
+
+// MergeShellCommandTrigger performs a merge with any union data inside the SkillTrigger, using the provided ShellCommandTrigger
+func (t *SkillTrigger) MergeShellCommandTrigger(v ShellCommandTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"shell_command"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFilePathTrigger returns the union data inside the SkillTrigger as a FilePathTrigger
+func (t SkillTrigger) AsFilePathTrigger() (FilePathTrigger, error) {
+	var body FilePathTrigger
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFilePathTrigger overwrites any union data inside the SkillTrigger as the provided FilePathTrigger
+func (t *SkillTrigger) FromFilePathTrigger(v FilePathTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"file_path"}`))
+	t.union = b
+	return err
+}
+
+// MergeFilePathTrigger performs a merge with any union data inside the SkillTrigger, using the provided FilePathTrigger
+func (t *SkillTrigger) MergeFilePathTrigger(v FilePathTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"file_path"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsToolTrigger returns the union data inside the SkillTrigger as a ToolTrigger
+func (t SkillTrigger) AsToolTrigger() (ToolTrigger, error) {
+	var body ToolTrigger
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolTrigger overwrites any union data inside the SkillTrigger as the provided ToolTrigger
+func (t *SkillTrigger) FromToolTrigger(v ToolTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool"}`))
+	t.union = b
+	return err
+}
+
+// MergeToolTrigger performs a merge with any union data inside the SkillTrigger, using the provided ToolTrigger
+func (t *SkillTrigger) MergeToolTrigger(v ToolTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsToolGroupTrigger returns the union data inside the SkillTrigger as a ToolGroupTrigger
+func (t SkillTrigger) AsToolGroupTrigger() (ToolGroupTrigger, error) {
+	var body ToolGroupTrigger
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolGroupTrigger overwrites any union data inside the SkillTrigger as the provided ToolGroupTrigger
+func (t *SkillTrigger) FromToolGroupTrigger(v ToolGroupTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool_group"}`))
+	t.union = b
+	return err
+}
+
+// MergeToolGroupTrigger performs a merge with any union data inside the SkillTrigger, using the provided ToolGroupTrigger
+func (t *SkillTrigger) MergeToolGroupTrigger(v ToolGroupTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool_group"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SkillTrigger) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t SkillTrigger) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "file_path":
+		return t.AsFilePathTrigger()
+	case "shell_command":
+		return t.AsShellCommandTrigger()
+	case "tool":
+		return t.AsToolTrigger()
+	case "tool_group":
+		return t.AsToolGroupTrigger()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t SkillTrigger) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SkillTrigger) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

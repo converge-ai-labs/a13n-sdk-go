@@ -16,10 +16,10 @@ concurrency:
 
 jobs:
   acceptance:
-    name: Go SDK with Service 0.9.0
+    name: Go SDK with Service 0.19.0
     env:
-      SERVICE_RUNNER_REF: 07f42ac7536d96e1792af0a99d565d56af12fded
-      SERVICE_IMAGE: ghcr.io/converge-ai-labs/a13n-service@sha256:2fd44902cddfe1d07c255640ec7a517e885b3bcec2849fcf3ae00616792f857f
+      SERVICE_RUNNER_REF: e3bd71149dd730df8ad160a5898206ec52b0dbe1
+      SERVICE_IMAGE: ghcr.io/converge-ai-labs/a13n-service@sha256:ae1d93638205ac7729760df035c43496d447228b487057296e8bd945d3d7c44a
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6

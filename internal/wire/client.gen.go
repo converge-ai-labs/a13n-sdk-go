@@ -20,6 +20,27 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for AccessMode.
+const (
+	AccessModeAll     AccessMode = "all"
+	AccessModeLimited AccessMode = "limited"
+	AccessModeNone    AccessMode = "none"
+)
+
+// Valid indicates whether the value is a known member of the AccessMode enum.
+func (e AccessMode) Valid() bool {
+	switch e {
+	case AccessModeAll:
+		return true
+	case AccessModeLimited:
+		return true
+	case AccessModeNone:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AgentConfigLazyEnvironment0.
 const (
 	AgentConfigLazyEnvironment0Eager    AgentConfigLazyEnvironment0 = "eager"
@@ -103,16 +124,16 @@ func (e AgentReviewerOnFlagged) Valid() bool {
 
 // Defines values for AgentSource.
 const (
-	Builtin AgentSource = "builtin"
-	Custom  AgentSource = "custom"
+	AgentSourceBuiltin AgentSource = "builtin"
+	AgentSourceCustom  AgentSource = "custom"
 )
 
 // Valid indicates whether the value is a known member of the AgentSource enum.
 func (e AgentSource) Valid() bool {
 	switch e {
-	case Builtin:
+	case AgentSourceBuiltin:
 		return true
-	case Custom:
+	case AgentSourceCustom:
 		return true
 	default:
 		return false
@@ -128,6 +149,27 @@ const (
 func (e AllowlistDestinationsMode) Valid() bool {
 	switch e {
 	case Allowlist:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalysisTrigger.
+const (
+	AnalysisTriggerManual    AnalysisTrigger = "manual"
+	AnalysisTriggerRunNow    AnalysisTrigger = "run_now"
+	AnalysisTriggerScheduled AnalysisTrigger = "scheduled"
+)
+
+// Valid indicates whether the value is a known member of the AnalysisTrigger enum.
+func (e AnalysisTrigger) Valid() bool {
+	switch e {
+	case AnalysisTriggerManual:
+		return true
+	case AnalysisTriggerRunNow:
+		return true
+	case AnalysisTriggerScheduled:
 		return true
 	default:
 		return false
@@ -323,6 +365,21 @@ func (e AuthorizationStatusState) Valid() bool {
 	}
 }
 
+// Defines values for BrowseAction.
+const (
+	List BrowseAction = "list"
+)
+
+// Valid indicates whether the value is a known member of the BrowseAction enum.
+func (e BrowseAction) Valid() bool {
+	switch e {
+	case List:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BrowserSource.
 const (
 	BrowserSourceExternalCdp BrowserSource = "external_cdp"
@@ -377,6 +434,30 @@ func (e BrowserBindingTabAccess) Valid() bool {
 	}
 }
 
+// Defines values for BrowserResizeResultStatus.
+const (
+	BrowserResizeResultStatusCannotFit   BrowserResizeResultStatus = "cannot_fit"
+	BrowserResizeResultStatusClamped     BrowserResizeResultStatus = "clamped"
+	BrowserResizeResultStatusOk          BrowserResizeResultStatus = "ok"
+	BrowserResizeResultStatusUnsupported BrowserResizeResultStatus = "unsupported"
+)
+
+// Valid indicates whether the value is a known member of the BrowserResizeResultStatus enum.
+func (e BrowserResizeResultStatus) Valid() bool {
+	switch e {
+	case BrowserResizeResultStatusCannotFit:
+		return true
+	case BrowserResizeResultStatusClamped:
+		return true
+	case BrowserResizeResultStatusOk:
+		return true
+	case BrowserResizeResultStatusUnsupported:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BrowserStatus.
 const (
 	BrowserStatusCreating BrowserStatus = "creating"
@@ -410,6 +491,24 @@ func (e BrowserStatus) Valid() bool {
 	case BrowserStatusStopped:
 		return true
 	case BrowserStatusStopping:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BrowserViewerProtocol.
+const (
+	Iframe BrowserViewerProtocol = "iframe"
+	Vnc    BrowserViewerProtocol = "vnc"
+)
+
+// Valid indicates whether the value is a known member of the BrowserViewerProtocol enum.
+func (e BrowserViewerProtocol) Valid() bool {
+	switch e {
+	case Iframe:
+		return true
+	case Vnc:
 		return true
 	default:
 		return false
@@ -461,6 +560,30 @@ func (e BuiltinToolsetKey) Valid() bool {
 	case BuiltinToolsetKeyShell:
 		return true
 	case BuiltinToolsetKeyWeb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Cadence.
+const (
+	N21600  Cadence = 21600
+	N3600   Cadence = 3600
+	N604800 Cadence = 604800
+	N86400  Cadence = 86400
+)
+
+// Valid indicates whether the value is a known member of the Cadence enum.
+func (e Cadence) Valid() bool {
+	switch e {
+	case N21600:
+		return true
+	case N3600:
+		return true
+	case N604800:
+		return true
+	case N86400:
 		return true
 	default:
 		return false
@@ -866,6 +989,7 @@ const (
 	ConfigSectionPlugins                      ConfigSection = "plugins"
 	ConfigSectionRetries                      ConfigSection = "retries"
 	ConfigSectionReviewer                     ConfigSection = "reviewer"
+	ConfigSectionSkillPolicy                  ConfigSection = "skill_policy"
 	ConfigSectionSkillSync                    ConfigSection = "skill_sync"
 	ConfigSectionSkills                       ConfigSection = "skills"
 	ConfigSectionSubagents                    ConfigSection = "subagents"
@@ -916,6 +1040,8 @@ func (e ConfigSection) Valid() bool {
 		return true
 	case ConfigSectionReviewer:
 		return true
+	case ConfigSectionSkillPolicy:
+		return true
 	case ConfigSectionSkillSync:
 		return true
 	case ConfigSectionSkills:
@@ -964,16 +1090,16 @@ func (e ConnectionAuth) Valid() bool {
 
 // Defines values for ConnectionFailureReason.
 const (
-	OutcomeUnknown ConnectionFailureReason = "outcome_unknown"
-	Rejected       ConnectionFailureReason = "rejected"
+	ConnectionFailureReasonOutcomeUnknown ConnectionFailureReason = "outcome_unknown"
+	ConnectionFailureReasonRejected       ConnectionFailureReason = "rejected"
 )
 
 // Valid indicates whether the value is a known member of the ConnectionFailureReason enum.
 func (e ConnectionFailureReason) Valid() bool {
 	switch e {
-	case OutcomeUnknown:
+	case ConnectionFailureReasonOutcomeUnknown:
 		return true
-	case Rejected:
+	case ConnectionFailureReasonRejected:
 		return true
 	default:
 		return false
@@ -1171,16 +1297,16 @@ func (e ControlStatus) Valid() bool {
 
 // Defines values for CreationProgressProfile.
 const (
-	Desktop  CreationProgressProfile = "desktop"
-	Headless CreationProgressProfile = "headless"
+	CreationProgressProfileDesktop  CreationProgressProfile = "desktop"
+	CreationProgressProfileHeadless CreationProgressProfile = "headless"
 )
 
 // Valid indicates whether the value is a known member of the CreationProgressProfile enum.
 func (e CreationProgressProfile) Valid() bool {
 	switch e {
-	case Desktop:
+	case CreationProgressProfileDesktop:
 		return true
-	case Headless:
+	case CreationProgressProfileHeadless:
 		return true
 	default:
 		return false
@@ -1408,19 +1534,19 @@ func (e DeploymentCleanup) Valid() bool {
 
 // Defines values for DeploymentOperation.
 const (
-	DeploymentOperationDeploy  DeploymentOperation = "deploy"
-	DeploymentOperationRetire  DeploymentOperation = "retire"
-	DeploymentOperationUpgrade DeploymentOperation = "upgrade"
+	Deploy  DeploymentOperation = "deploy"
+	Retire  DeploymentOperation = "retire"
+	Upgrade DeploymentOperation = "upgrade"
 )
 
 // Valid indicates whether the value is a known member of the DeploymentOperation enum.
 func (e DeploymentOperation) Valid() bool {
 	switch e {
-	case DeploymentOperationDeploy:
+	case Deploy:
 		return true
-	case DeploymentOperationRetire:
+	case Retire:
 		return true
-	case DeploymentOperationUpgrade:
+	case Upgrade:
 		return true
 	default:
 		return false
@@ -1478,6 +1604,24 @@ func (e DeploymentUpgradeTarget) Valid() bool {
 	}
 }
 
+// Defines values for DesktopViewerMode.
+const (
+	DesktopViewerModeControl DesktopViewerMode = "control"
+	DesktopViewerModeView    DesktopViewerMode = "view"
+)
+
+// Valid indicates whether the value is a known member of the DesktopViewerMode enum.
+func (e DesktopViewerMode) Valid() bool {
+	switch e {
+	case DesktopViewerModeControl:
+		return true
+	case DesktopViewerModeView:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DiagnosticsEnvd.
 const (
 	NotVerified     DiagnosticsEnvd = "not_verified"
@@ -1490,6 +1634,27 @@ func (e DiagnosticsEnvd) Valid() bool {
 	case NotVerified:
 		return true
 	case PreviouslyReady:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DirectResultStatus.
+const (
+	DirectResultStatusFailed         DirectResultStatus = "failed"
+	DirectResultStatusOutcomeUnknown DirectResultStatus = "outcome_unknown"
+	DirectResultStatusSucceeded      DirectResultStatus = "succeeded"
+)
+
+// Valid indicates whether the value is a known member of the DirectResultStatus enum.
+func (e DirectResultStatus) Valid() bool {
+	switch e {
+	case DirectResultStatusFailed:
+		return true
+	case DirectResultStatusOutcomeUnknown:
+		return true
+	case DirectResultStatusSucceeded:
 		return true
 	default:
 		return false
@@ -1532,6 +1697,33 @@ func (e DiscoverySourceKind) Valid() bool {
 	}
 }
 
+// Defines values for DispatchOutcome.
+const (
+	DispatchOutcomeAdmissionFailed  DispatchOutcome = "admission_failed"
+	DispatchOutcomeAdmitted         DispatchOutcome = "admitted"
+	DispatchOutcomeAuthorityInvalid DispatchOutcome = "authority_invalid"
+	DispatchOutcomeNoNewRuns        DispatchOutcome = "no_new_runs"
+	DispatchOutcomeTraceUnavailable DispatchOutcome = "trace_unavailable"
+)
+
+// Valid indicates whether the value is a known member of the DispatchOutcome enum.
+func (e DispatchOutcome) Valid() bool {
+	switch e {
+	case DispatchOutcomeAdmissionFailed:
+		return true
+	case DispatchOutcomeAdmitted:
+		return true
+	case DispatchOutcomeAuthorityInvalid:
+		return true
+	case DispatchOutcomeNoNewRuns:
+		return true
+	case DispatchOutcomeTraceUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EgressMode.
 const (
 	EgressModeControlled EgressMode = "controlled"
@@ -1547,6 +1739,36 @@ func (e EgressMode) Valid() bool {
 	case EgressModeDeny:
 		return true
 	case EgressModeInherit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EntryKind.
+const (
+	EntryKindBrowserHandback EntryKind = "browser_handback"
+	EntryKindChildMessage    EntryKind = "child_message"
+	EntryKindChildResult     EntryKind = "child_result"
+	EntryKindDesktopHandback EntryKind = "desktop_handback"
+	EntryKindMessage         EntryKind = "message"
+	EntryKindToolResult      EntryKind = "tool_result"
+)
+
+// Valid indicates whether the value is a known member of the EntryKind enum.
+func (e EntryKind) Valid() bool {
+	switch e {
+	case EntryKindBrowserHandback:
+		return true
+	case EntryKindChildMessage:
+		return true
+	case EntryKindChildResult:
+		return true
+	case EntryKindDesktopHandback:
+		return true
+	case EntryKindMessage:
+		return true
+	case EntryKindToolResult:
 		return true
 	default:
 		return false
@@ -1598,27 +1820,6 @@ func (e EntrySummaryDelivery) Valid() bool {
 	}
 }
 
-// Defines values for EntrySummaryKind.
-const (
-	EntrySummaryKindChildMessage EntrySummaryKind = "child_message"
-	EntrySummaryKindChildResult  EntrySummaryKind = "child_result"
-	EntrySummaryKindMessage      EntrySummaryKind = "message"
-)
-
-// Valid indicates whether the value is a known member of the EntrySummaryKind enum.
-func (e EntrySummaryKind) Valid() bool {
-	switch e {
-	case EntrySummaryKindChildMessage:
-		return true
-	case EntrySummaryKindChildResult:
-		return true
-	case EntrySummaryKindMessage:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for EntrySummaryView.
 const (
 	EntrySummaryViewCompact EntrySummaryView = "compact"
@@ -1628,36 +1829,6 @@ const (
 func (e EntrySummaryView) Valid() bool {
 	switch e {
 	case EntrySummaryViewCompact:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for EntryViewKind.
-const (
-	EntryViewKindBrowserHandback EntryViewKind = "browser_handback"
-	EntryViewKindChildMessage    EntryViewKind = "child_message"
-	EntryViewKindChildResult     EntryViewKind = "child_result"
-	EntryViewKindDesktopHandback EntryViewKind = "desktop_handback"
-	EntryViewKindMessage         EntryViewKind = "message"
-	EntryViewKindToolResult      EntryViewKind = "tool_result"
-)
-
-// Valid indicates whether the value is a known member of the EntryViewKind enum.
-func (e EntryViewKind) Valid() bool {
-	switch e {
-	case EntryViewKindBrowserHandback:
-		return true
-	case EntryViewKindChildMessage:
-		return true
-	case EntryViewKindChildResult:
-		return true
-	case EntryViewKindDesktopHandback:
-		return true
-	case EntryViewKindMessage:
-		return true
-	case EntryViewKindToolResult:
 		return true
 	default:
 		return false
@@ -2258,6 +2429,7 @@ const (
 	ErrorCodeInternal             ErrorCode = "internal"
 	ErrorCodeInvalidArgument      ErrorCode = "invalid_argument"
 	ErrorCodeInvalidCursor        ErrorCode = "invalid_cursor"
+	ErrorCodeInvalidSkillPolicy   ErrorCode = "invalid_skill_policy"
 	ErrorCodeNotFound             ErrorCode = "not_found"
 	ErrorCodePayloadTooLarge      ErrorCode = "payload_too_large"
 	ErrorCodePreconditionFailed   ErrorCode = "precondition_failed"
@@ -2284,6 +2456,8 @@ func (e ErrorCode) Valid() bool {
 	case ErrorCodeInvalidArgument:
 		return true
 	case ErrorCodeInvalidCursor:
+		return true
+	case ErrorCodeInvalidSkillPolicy:
 		return true
 	case ErrorCodeNotFound:
 		return true
@@ -2504,6 +2678,54 @@ func (e FileMemoryTargetKind) Valid() bool {
 	}
 }
 
+// Defines values for FilePathTriggerKind.
+const (
+	FilePath FilePathTriggerKind = "file_path"
+)
+
+// Valid indicates whether the value is a known member of the FilePathTriggerKind enum.
+func (e FilePathTriggerKind) Valid() bool {
+	switch e {
+	case FilePath:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FilesystemEntryKind.
+const (
+	FilesystemEntryKindDirectory FilesystemEntryKind = "directory"
+	FilesystemEntryKindFile      FilesystemEntryKind = "file"
+)
+
+// Valid indicates whether the value is a known member of the FilesystemEntryKind enum.
+func (e FilesystemEntryKind) Valid() bool {
+	switch e {
+	case FilesystemEntryKindDirectory:
+		return true
+	case FilesystemEntryKindFile:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FilesystemSandboxMode.
+const (
+	Filesystem FilesystemSandboxMode = "filesystem"
+)
+
+// Valid indicates whether the value is a known member of the FilesystemSandboxMode enum.
+func (e FilesystemSandboxMode) Valid() bool {
+	switch e {
+	case Filesystem:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ForkKind.
 const (
 	ForkKindMessage ForkKind = "message"
@@ -2528,6 +2750,24 @@ const (
 func (e FreshRunEnvironmentMode) Valid() bool {
 	switch e {
 	case Fresh:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GeometryChangeMode.
+const (
+	GeometryChangeModeDesktop  GeometryChangeMode = "desktop"
+	GeometryChangeModeViewport GeometryChangeMode = "viewport"
+)
+
+// Valid indicates whether the value is a known member of the GeometryChangeMode enum.
+func (e GeometryChangeMode) Valid() bool {
+	switch e {
+	case GeometryChangeModeDesktop:
+		return true
+	case GeometryChangeModeViewport:
 		return true
 	default:
 		return false
@@ -2648,6 +2888,24 @@ func (e InvitationReceiptDelivery) Valid() bool {
 	case InvitationReceiptDeliveryManual:
 		return true
 	case InvitationReceiptDeliveryQueued:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InviteLinkRedeemResultStatus.
+const (
+	AlreadyMember InviteLinkRedeemResultStatus = "already_member"
+	Joined        InviteLinkRedeemResultStatus = "joined"
+)
+
+// Valid indicates whether the value is a known member of the InviteLinkRedeemResultStatus enum.
+func (e InviteLinkRedeemResultStatus) Valid() bool {
+	switch e {
+	case AlreadyMember:
+		return true
+	case Joined:
 		return true
 	default:
 		return false
@@ -2894,6 +3152,21 @@ func (e LocalResultSource) Valid() bool {
 	}
 }
 
+// Defines values for LocateAction.
+const (
+	LocateActionLocate LocateAction = "locate"
+)
+
+// Valid indicates whether the value is a known member of the LocateAction enum.
+func (e LocateAction) Valid() bool {
+	switch e {
+	case LocateActionLocate:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MCPAuth.
 const (
 	MCPAuthBearer  MCPAuth = "bearer"
@@ -3049,16 +3322,16 @@ func (e MemoryAccess) Valid() bool {
 
 // Defines values for MemoryKind.
 const (
-	File   MemoryKind = "file"
-	Record MemoryKind = "record"
+	MemoryKindFile   MemoryKind = "file"
+	MemoryKindRecord MemoryKind = "record"
 )
 
 // Valid indicates whether the value is a known member of the MemoryKind enum.
 func (e MemoryKind) Valid() bool {
 	switch e {
-	case File:
+	case MemoryKindFile:
 		return true
-	case Record:
+	case MemoryKindRecord:
 		return true
 	default:
 		return false
@@ -3215,6 +3488,24 @@ func (e ModelCatalogPageStatus) Valid() bool {
 	case ModelCatalogPageStatusStale:
 		return true
 	case ModelCatalogPageStatusUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ModelCostQuoteSource.
+const (
+	ModelCostQuoteSourceCatalog ModelCostQuoteSource = "catalog"
+	ModelCostQuoteSourceCustom  ModelCostQuoteSource = "custom"
+)
+
+// Valid indicates whether the value is a known member of the ModelCostQuoteSource enum.
+func (e ModelCostQuoteSource) Valid() bool {
+	switch e {
+	case ModelCostQuoteSourceCatalog:
+		return true
+	case ModelCostQuoteSourceCustom:
 		return true
 	default:
 		return false
@@ -3779,6 +4070,48 @@ func (e PricingConstraintKind) Valid() bool {
 	}
 }
 
+// Defines values for PricingMode.
+const (
+	PricingModeCatalog PricingMode = "catalog"
+	PricingModeCustom  PricingMode = "custom"
+	PricingModeNone    PricingMode = "none"
+)
+
+// Valid indicates whether the value is a known member of the PricingMode enum.
+func (e PricingMode) Valid() bool {
+	switch e {
+	case PricingModeCatalog:
+		return true
+	case PricingModeCustom:
+		return true
+	case PricingModeNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PricingStatus.
+const (
+	PricingStatusMissing PricingStatus = "missing"
+	PricingStatusOff     PricingStatus = "off"
+	PricingStatusPriced  PricingStatus = "priced"
+)
+
+// Valid indicates whether the value is a known member of the PricingStatus enum.
+func (e PricingStatus) Valid() bool {
+	switch e {
+	case PricingStatusMissing:
+		return true
+	case PricingStatusOff:
+		return true
+	case PricingStatusPriced:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PromQLQueryKind.
 const (
 	Promql PromQLQueryKind = "promql"
@@ -3878,6 +4211,39 @@ const (
 func (e RangeQueryKind) Valid() bool {
 	switch e {
 	case Range:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReadAction.
+const (
+	ReadActionRead ReadAction = "read"
+)
+
+// Valid indicates whether the value is a known member of the ReadAction enum.
+func (e ReadAction) Valid() bool {
+	switch e {
+	case ReadActionRead:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReadEncoding.
+const (
+	Base64 ReadEncoding = "base64"
+	UTF8   ReadEncoding = "utf-8"
+)
+
+// Valid indicates whether the value is a known member of the ReadEncoding enum.
+func (e ReadEncoding) Valid() bool {
+	switch e {
+	case Base64:
+		return true
+	case UTF8:
 		return true
 	default:
 		return false
@@ -4118,6 +4484,66 @@ func (e RunAgentSummaryView) Valid() bool {
 	}
 }
 
+// Defines values for RunCompactLineage.
+const (
+	RunCompactLineageContinue RunCompactLineage = "continue"
+	RunCompactLineageFork     RunCompactLineage = "fork"
+	RunCompactLineageRoot     RunCompactLineage = "root"
+)
+
+// Valid indicates whether the value is a known member of the RunCompactLineage enum.
+func (e RunCompactLineage) Valid() bool {
+	switch e {
+	case RunCompactLineageContinue:
+		return true
+	case RunCompactLineageFork:
+		return true
+	case RunCompactLineageRoot:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunCompactRevisionSelection.
+const (
+	RunCompactRevisionSelectionDefault   RunCompactRevisionSelection = "default"
+	RunCompactRevisionSelectionInherited RunCompactRevisionSelection = "inherited"
+	RunCompactRevisionSelectionPinned    RunCompactRevisionSelection = "pinned"
+	RunCompactRevisionSelectionSnapshot  RunCompactRevisionSelection = "snapshot"
+)
+
+// Valid indicates whether the value is a known member of the RunCompactRevisionSelection enum.
+func (e RunCompactRevisionSelection) Valid() bool {
+	switch e {
+	case RunCompactRevisionSelectionDefault:
+		return true
+	case RunCompactRevisionSelectionInherited:
+		return true
+	case RunCompactRevisionSelectionPinned:
+		return true
+	case RunCompactRevisionSelectionSnapshot:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunCompactView.
+const (
+	RunCompactViewCompact RunCompactView = "compact"
+)
+
+// Valid indicates whether the value is a known member of the RunCompactView enum.
+func (e RunCompactView) Valid() bool {
+	switch e {
+	case RunCompactViewCompact:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunContentMediaType.
 const (
 	RunContentMediaTypeApplicationJSON RunContentMediaType = "application/json"
@@ -4130,6 +4556,30 @@ func (e RunContentMediaType) Valid() bool {
 	case RunContentMediaTypeApplicationJSON:
 		return true
 	case RunContentMediaTypeTextPlain:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunSampleKind.
+const (
+	RunSampleKindCancelled RunSampleKind = "cancelled"
+	RunSampleKindCompleted RunSampleKind = "completed"
+	RunSampleKindFailed    RunSampleKind = "failed"
+	RunSampleKindRecovered RunSampleKind = "recovered"
+)
+
+// Valid indicates whether the value is a known member of the RunSampleKind enum.
+func (e RunSampleKind) Valid() bool {
+	switch e {
+	case RunSampleKindCancelled:
+		return true
+	case RunSampleKindCompleted:
+		return true
+	case RunSampleKindFailed:
+		return true
+	case RunSampleKindRecovered:
 		return true
 	default:
 		return false
@@ -4160,66 +4610,6 @@ func (e RunStatus) Valid() bool {
 	case RunStatusRunning:
 		return true
 	case RunStatusWaiting:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for RunSummaryLineage.
-const (
-	RunSummaryLineageContinue RunSummaryLineage = "continue"
-	RunSummaryLineageFork     RunSummaryLineage = "fork"
-	RunSummaryLineageRoot     RunSummaryLineage = "root"
-)
-
-// Valid indicates whether the value is a known member of the RunSummaryLineage enum.
-func (e RunSummaryLineage) Valid() bool {
-	switch e {
-	case RunSummaryLineageContinue:
-		return true
-	case RunSummaryLineageFork:
-		return true
-	case RunSummaryLineageRoot:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for RunSummaryRevisionSelection.
-const (
-	RunSummaryRevisionSelectionDefault   RunSummaryRevisionSelection = "default"
-	RunSummaryRevisionSelectionInherited RunSummaryRevisionSelection = "inherited"
-	RunSummaryRevisionSelectionPinned    RunSummaryRevisionSelection = "pinned"
-	RunSummaryRevisionSelectionSnapshot  RunSummaryRevisionSelection = "snapshot"
-)
-
-// Valid indicates whether the value is a known member of the RunSummaryRevisionSelection enum.
-func (e RunSummaryRevisionSelection) Valid() bool {
-	switch e {
-	case RunSummaryRevisionSelectionDefault:
-		return true
-	case RunSummaryRevisionSelectionInherited:
-		return true
-	case RunSummaryRevisionSelectionPinned:
-		return true
-	case RunSummaryRevisionSelectionSnapshot:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for RunSummaryView.
-const (
-	RunSummaryViewCompact RunSummaryView = "compact"
-)
-
-// Valid indicates whether the value is a known member of the RunSummaryView enum.
-func (e RunSummaryView) Valid() bool {
-	switch e {
-	case RunSummaryViewCompact:
 		return true
 	default:
 		return false
@@ -4499,6 +4889,87 @@ const (
 func (e SharedSkillSyncMode) Valid() bool {
 	switch e {
 	case SharedSkillSyncModeShared:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShellCommandTriggerKind.
+const (
+	ShellCommand ShellCommandTriggerKind = "shell_command"
+)
+
+// Valid indicates whether the value is a known member of the ShellCommandTriggerKind enum.
+func (e ShellCommandTriggerKind) Valid() bool {
+	switch e {
+	case ShellCommand:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillPolicyGateMode.
+const (
+	SkillPolicyGateModeOff             SkillPolicyGateMode = "off"
+	SkillPolicyGateModeReject          SkillPolicyGateMode = "reject"
+	SkillPolicyGateModeRejectAndInline SkillPolicyGateMode = "reject_and_inline"
+)
+
+// Valid indicates whether the value is a known member of the SkillPolicyGateMode enum.
+func (e SkillPolicyGateMode) Valid() bool {
+	switch e {
+	case SkillPolicyGateModeOff:
+		return true
+	case SkillPolicyGateModeReject:
+		return true
+	case SkillPolicyGateModeRejectAndInline:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillPolicyInstructionCatalog.
+const (
+	SkillPolicyInstructionCatalogAll         SkillPolicyInstructionCatalog = "all"
+	SkillPolicyInstructionCatalogNone        SkillPolicyInstructionCatalog = "none"
+	SkillPolicyInstructionCatalogUntriggered SkillPolicyInstructionCatalog = "untriggered"
+)
+
+// Valid indicates whether the value is a known member of the SkillPolicyInstructionCatalog enum.
+func (e SkillPolicyInstructionCatalog) Valid() bool {
+	switch e {
+	case SkillPolicyInstructionCatalogAll:
+		return true
+	case SkillPolicyInstructionCatalogNone:
+		return true
+	case SkillPolicyInstructionCatalogUntriggered:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillTriggerOverrideMode.
+const (
+	SkillTriggerOverrideModeAppend  SkillTriggerOverrideMode = "append"
+	SkillTriggerOverrideModeInherit SkillTriggerOverrideMode = "inherit"
+	SkillTriggerOverrideModeNone    SkillTriggerOverrideMode = "none"
+	SkillTriggerOverrideModeReplace SkillTriggerOverrideMode = "replace"
+)
+
+// Valid indicates whether the value is a known member of the SkillTriggerOverrideMode enum.
+func (e SkillTriggerOverrideMode) Valid() bool {
+	switch e {
+	case SkillTriggerOverrideModeAppend:
+		return true
+	case SkillTriggerOverrideModeInherit:
+		return true
+	case SkillTriggerOverrideModeNone:
+		return true
+	case SkillTriggerOverrideModeReplace:
 		return true
 	default:
 		return false
@@ -4853,6 +5324,27 @@ func (e TextReadRepresentation) Valid() bool {
 	}
 }
 
+// Defines values for ThemeViewAppearance.
+const (
+	Both  ThemeViewAppearance = "both"
+	Dark  ThemeViewAppearance = "dark"
+	Light ThemeViewAppearance = "light"
+)
+
+// Valid indicates whether the value is a known member of the ThemeViewAppearance enum.
+func (e ThemeViewAppearance) Valid() bool {
+	switch e {
+	case Both:
+		return true
+	case Dark:
+		return true
+	case Light:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ThreadDetailOrigin.
 const (
 	ThreadDetailOriginChild ThreadDetailOrigin = "child"
@@ -5033,6 +5525,21 @@ func (e ToolExecutionOverrideMode) Valid() bool {
 	}
 }
 
+// Defines values for ToolGroupTriggerKind.
+const (
+	ToolGroup ToolGroupTriggerKind = "tool_group"
+)
+
+// Valid indicates whether the value is a known member of the ToolGroupTriggerKind enum.
+func (e ToolGroupTriggerKind) Valid() bool {
+	switch e {
+	case ToolGroup:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ToolPermissionMode.
 const (
 	ToolPermissionModeAllow  ToolPermissionMode = "allow"
@@ -5138,6 +5645,21 @@ const (
 func (e ToolSearchConfigMode) Valid() bool {
 	switch e {
 	case ToolSearchConfigModeProxy:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ToolTriggerKind.
+const (
+	Tool ToolTriggerKind = "tool"
+)
+
+// Valid indicates whether the value is a known member of the ToolTriggerKind enum.
+func (e ToolTriggerKind) Valid() bool {
+	switch e {
+	case Tool:
 		return true
 	default:
 		return false
@@ -5588,36 +6110,15 @@ func (e WebhookDeliveryStatus) Valid() bool {
 	}
 }
 
-// Defines values for A13NServiceRunsBrowsersSchemasViewerProtocol.
+// Defines values for WriteAction.
 const (
-	Iframe A13NServiceRunsBrowsersSchemasViewerProtocol = "iframe"
-	Vnc    A13NServiceRunsBrowsersSchemasViewerProtocol = "vnc"
+	WriteActionWrite WriteAction = "write"
 )
 
-// Valid indicates whether the value is a known member of the A13NServiceRunsBrowsersSchemasViewerProtocol enum.
-func (e A13NServiceRunsBrowsersSchemasViewerProtocol) Valid() bool {
+// Valid indicates whether the value is a known member of the WriteAction enum.
+func (e WriteAction) Valid() bool {
 	switch e {
-	case Iframe:
-		return true
-	case Vnc:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for A13NServiceRunsEnvironmentsDesktopSchemasViewerMode.
-const (
-	A13NServiceRunsEnvironmentsDesktopSchemasViewerModeControl A13NServiceRunsEnvironmentsDesktopSchemasViewerMode = "control"
-	A13NServiceRunsEnvironmentsDesktopSchemasViewerModeView    A13NServiceRunsEnvironmentsDesktopSchemasViewerMode = "view"
-)
-
-// Valid indicates whether the value is a known member of the A13NServiceRunsEnvironmentsDesktopSchemasViewerMode enum.
-func (e A13NServiceRunsEnvironmentsDesktopSchemasViewerMode) Valid() bool {
-	switch e {
-	case A13NServiceRunsEnvironmentsDesktopSchemasViewerModeControl:
-		return true
-	case A13NServiceRunsEnvironmentsDesktopSchemasViewerModeView:
+	case WriteActionWrite:
 		return true
 	default:
 		return false
@@ -5645,6 +6146,7 @@ const (
 	CompareAgentRevisionsParamsSectionPlugins                      CompareAgentRevisionsParamsSection = "plugins"
 	CompareAgentRevisionsParamsSectionRetries                      CompareAgentRevisionsParamsSection = "retries"
 	CompareAgentRevisionsParamsSectionReviewer                     CompareAgentRevisionsParamsSection = "reviewer"
+	CompareAgentRevisionsParamsSectionSkillPolicy                  CompareAgentRevisionsParamsSection = "skill_policy"
 	CompareAgentRevisionsParamsSectionSkillSync                    CompareAgentRevisionsParamsSection = "skill_sync"
 	CompareAgentRevisionsParamsSectionSkills                       CompareAgentRevisionsParamsSection = "skills"
 	CompareAgentRevisionsParamsSectionSubagents                    CompareAgentRevisionsParamsSection = "subagents"
@@ -5694,6 +6196,8 @@ func (e CompareAgentRevisionsParamsSection) Valid() bool {
 	case CompareAgentRevisionsParamsSectionRetries:
 		return true
 	case CompareAgentRevisionsParamsSectionReviewer:
+		return true
+	case CompareAgentRevisionsParamsSectionSkillPolicy:
 		return true
 	case CompareAgentRevisionsParamsSectionSkillSync:
 		return true
@@ -5771,24 +6275,21 @@ func (e ListAssetsParamsOrder) Valid() bool {
 	}
 }
 
-// Defines values for TransitionConnectorTriggerParamsCommand.
+// Defines values for ListConnectionsParamsArchiveView.
 const (
-	TransitionConnectorTriggerParamsCommandEnable    TransitionConnectorTriggerParamsCommand = "enable"
-	TransitionConnectorTriggerParamsCommandPause     TransitionConnectorTriggerParamsCommand = "pause"
-	TransitionConnectorTriggerParamsCommandReconcile TransitionConnectorTriggerParamsCommand = "reconcile"
-	TransitionConnectorTriggerParamsCommandRetire    TransitionConnectorTriggerParamsCommand = "retire"
+	ListConnectionsParamsArchiveViewAll        ListConnectionsParamsArchiveView = "all"
+	ListConnectionsParamsArchiveViewArchived   ListConnectionsParamsArchiveView = "archived"
+	ListConnectionsParamsArchiveViewUnarchived ListConnectionsParamsArchiveView = "unarchived"
 )
 
-// Valid indicates whether the value is a known member of the TransitionConnectorTriggerParamsCommand enum.
-func (e TransitionConnectorTriggerParamsCommand) Valid() bool {
+// Valid indicates whether the value is a known member of the ListConnectionsParamsArchiveView enum.
+func (e ListConnectionsParamsArchiveView) Valid() bool {
 	switch e {
-	case TransitionConnectorTriggerParamsCommandEnable:
+	case ListConnectionsParamsArchiveViewAll:
 		return true
-	case TransitionConnectorTriggerParamsCommandPause:
+	case ListConnectionsParamsArchiveViewArchived:
 		return true
-	case TransitionConnectorTriggerParamsCommandReconcile:
-		return true
-	case TransitionConnectorTriggerParamsCommandRetire:
+	case ListConnectionsParamsArchiveViewUnarchived:
 		return true
 	default:
 		return false
@@ -5896,6 +6397,8 @@ func (e ListRunsParamsStatus) Valid() bool {
 
 // Defines values for GetRunParamsSection.
 const (
+	GetRunParamsSectionBrowserBinding    GetRunParamsSection = "browser_binding"
+	GetRunParamsSectionBrowserBindings   GetRunParamsSection = "browser_bindings"
 	GetRunParamsSectionEnvironmentMounts GetRunParamsSection = "environment_mounts"
 	GetRunParamsSectionFailure           GetRunParamsSection = "failure"
 	GetRunParamsSectionInput             GetRunParamsSection = "input"
@@ -5911,6 +6414,10 @@ const (
 // Valid indicates whether the value is a known member of the GetRunParamsSection enum.
 func (e GetRunParamsSection) Valid() bool {
 	switch e {
+	case GetRunParamsSectionBrowserBinding:
+		return true
+	case GetRunParamsSectionBrowserBindings:
+		return true
 	case GetRunParamsSectionEnvironmentMounts:
 		return true
 	case GetRunParamsSectionFailure:
@@ -5978,6 +6485,7 @@ const (
 	GetRunAgentParamsPartPlugins                      GetRunAgentParamsPart = "plugins"
 	GetRunAgentParamsPartRetries                      GetRunAgentParamsPart = "retries"
 	GetRunAgentParamsPartReviewer                     GetRunAgentParamsPart = "reviewer"
+	GetRunAgentParamsPartSkillPolicy                  GetRunAgentParamsPart = "skill_policy"
 	GetRunAgentParamsPartSkillSync                    GetRunAgentParamsPart = "skill_sync"
 	GetRunAgentParamsPartSkills                       GetRunAgentParamsPart = "skills"
 	GetRunAgentParamsPartSubagents                    GetRunAgentParamsPart = "subagents"
@@ -6027,6 +6535,8 @@ func (e GetRunAgentParamsPart) Valid() bool {
 	case GetRunAgentParamsPartRetries:
 		return true
 	case GetRunAgentParamsPartReviewer:
+		return true
+	case GetRunAgentParamsPartSkillPolicy:
 		return true
 	case GetRunAgentParamsPartSkillSync:
 		return true
@@ -6224,27 +6734,6 @@ func (e ListThreadsParamsOrigin) Valid() bool {
 	case ListThreadsParamsOriginFork:
 		return true
 	case ListThreadsParamsOriginNew:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ListInboxParamsKind.
-const (
-	ListInboxParamsKindChildMessage ListInboxParamsKind = "child_message"
-	ListInboxParamsKindChildResult  ListInboxParamsKind = "child_result"
-	ListInboxParamsKindMessage      ListInboxParamsKind = "message"
-)
-
-// Valid indicates whether the value is a known member of the ListInboxParamsKind enum.
-func (e ListInboxParamsKind) Valid() bool {
-	switch e {
-	case ListInboxParamsKindChildMessage:
-		return true
-	case ListInboxParamsKindChildResult:
-		return true
-	case ListInboxParamsKindMessage:
 		return true
 	default:
 		return false
@@ -6512,6 +7001,29 @@ func (e UsageOverviewParamsMetric) Valid() bool {
 	}
 }
 
+// AccessInstanceFilesBody defines model for AccessInstanceFilesBody.
+type AccessInstanceFilesBody struct {
+	union json.RawMessage
+}
+
+// AccessInstanceFilesResult defines model for AccessInstanceFilesResult.
+type AccessInstanceFilesResult struct {
+	union json.RawMessage
+}
+
+// AccessMode defines model for AccessMode.
+type AccessMode string
+
+// AccessMountedFilesBody defines model for AccessMountedFilesBody.
+type AccessMountedFilesBody struct {
+	union json.RawMessage
+}
+
+// AccessMountedFilesResult defines model for AccessMountedFilesResult.
+type AccessMountedFilesResult struct {
+	union json.RawMessage
+}
+
 // AccountDisable defines model for AccountDisable.
 type AccountDisable struct {
 	CurrentPassword *string `json:"current_password,omitempty"`
@@ -6542,16 +7054,17 @@ type AgentConfig struct {
 	AsyncUserQuestions *bool `json:"async_user_questions,omitempty"`
 
 	// BackgroundCompaction Host-selected overlap policy, separate from the common compaction trigger.
-	BackgroundCompaction         *BackgroundCompactionPolicy   `json:"background_compaction,omitempty"`
-	BuiltinSkills                *[]BuiltinSkillName           `json:"builtin_skills,omitempty"`
-	ClientTools                  *[]ClientToolDefinition       `json:"client_tools,omitempty"`
-	ConnectionTools              *[]ConnectionSelection        `json:"connection_tools,omitempty"`
-	DefaultEnvironmentID         opt.Opt[string]               `json:"default_environment_id,omitzero"`
-	DefaultEnvironmentTemplateID opt.Opt[string]               `json:"default_environment_template_id,omitzero"`
-	DefaultSessionConfiguration  opt.Opt[SessionConfiguration] `json:"default_session_configuration,omitzero"`
-	Execution                    opt.Opt[ExecutionOverride]    `json:"execution,omitzero"`
-	Instructions                 *string                       `json:"instructions,omitempty"`
-	LazyEnvironment              *AgentConfig_LazyEnvironment  `json:"lazy_environment,omitempty"`
+	BackgroundCompaction         *BackgroundCompactionPolicy      `json:"background_compaction,omitempty"`
+	BuiltinSkills                *[]BuiltinSkillName              `json:"builtin_skills,omitempty"`
+	ClientTools                  *[]ClientToolDefinition          `json:"client_tools,omitempty"`
+	ConnectionTools              *[]ConnectionSelection           `json:"connection_tools,omitempty"`
+	DefaultEnvironmentID         opt.Opt[string]                  `json:"default_environment_id,omitzero"`
+	DefaultEnvironmentTemplateID opt.Opt[string]                  `json:"default_environment_template_id,omitzero"`
+	DefaultSessionConfiguration  opt.Opt[SessionConfiguration]    `json:"default_session_configuration,omitzero"`
+	Execution                    opt.Opt[ExecutionOverride]       `json:"execution,omitzero"`
+	FileUnderstanding            opt.Opt[FileUnderstandingPolicy] `json:"file_understanding,omitzero"`
+	Instructions                 *string                          `json:"instructions,omitempty"`
+	LazyEnvironment              *AgentConfig_LazyEnvironment     `json:"lazy_environment,omitempty"`
 
 	// MediaUnderstanding The model, by key, describing each media kind a model cannot read; a kind without one is unavailable.
 	MediaUnderstanding *MediaUnderstandingSelection `json:"media_understanding,omitempty"`
@@ -6569,6 +7082,7 @@ type AgentConfig struct {
 	RespectMCPAnnotations *bool                           `json:"respect_mcp_annotations,omitempty"`
 	Retries               opt.Opt[RetryConfig]            `json:"retries,omitzero"`
 	Reviewer              opt.Opt[AgentReviewer]          `json:"reviewer,omitzero"`
+	SkillPolicy           opt.Opt[SkillPolicy]            `json:"skill_policy,omitzero"`
 	SkillSync             *SkillSync                      `json:"skill_sync,omitempty"`
 	Skills                *[]SkillSelection               `json:"skills,omitempty"`
 	Subagents             *Subagents                      `json:"subagents,omitempty"`
@@ -6635,6 +7149,7 @@ type AgentOverride struct {
 	Plugins              opt.Opt[[]PluginSelection]             `json:"plugins,omitzero"`
 	Retries              opt.Opt[RetryOverride]                 `json:"retries,omitzero"`
 	Reviewer             opt.Opt[AgentReviewer]                 `json:"reviewer,omitzero"`
+	SkillPolicy          opt.Opt[SkillPolicy]                   `json:"skill_policy,omitzero"`
 	SkillSync            opt.Opt[SkillSync]                     `json:"skill_sync,omitzero"`
 	Skills               opt.Opt[[]SkillSelection]              `json:"skills,omitzero"`
 	Subagents            opt.Opt[Subagents]                     `json:"subagents,omitzero"`
@@ -6717,9 +7232,9 @@ type AgentSource string
 
 // AgentUpdate defines model for AgentUpdate.
 type AgentUpdate struct {
-	Description opt.Opt[string]            `json:"description,omitzero"`
-	Labels      opt.Opt[map[string]string] `json:"labels,omitzero"`
-	Name        opt.Opt[string]            `json:"name,omitzero"`
+	Description opt.Opt[string]    `json:"description,omitzero"`
+	Labels      *map[string]string `json:"labels,omitempty"`
+	Name        *string            `json:"name,omitempty"`
 }
 
 // AgentUsage defines model for AgentUsage.
@@ -6756,29 +7271,34 @@ type AllowlistDestinationsMode string
 
 // Analysis defines model for Analysis.
 type Analysis struct {
-	AgentID            opt.Opt[string] `json:"agent_id"`
-	CitedTraceCount    int             `json:"cited_trace_count"`
-	CreatedAt          time.Time       `json:"created_at"`
-	FindingCount       int             `json:"finding_count"`
-	ID                 string          `json:"id"`
-	ReadTraceIds       []string        `json:"read_trace_ids"`
-	RunID              string          `json:"run_id"`
-	RunStatus          string          `json:"run_status"`
-	SelectedTraces     []SelectedTrace `json:"selected_traces"`
-	Selection          AnalysisCreate  `json:"selection"`
-	SelectionTruncated bool            `json:"selection_truncated"`
-	SessionID          string          `json:"session_id"`
-	ThreadID           string          `json:"thread_id"`
+	AgentID            opt.Opt[string]    `json:"agent_id"`
+	AutoReopen         bool               `json:"auto_reopen"`
+	CitedTraceCount    int                `json:"cited_trace_count"`
+	CreatedAt          time.Time          `json:"created_at"`
+	FindingCount       int                `json:"finding_count"`
+	FocusAfter         opt.Opt[time.Time] `json:"focus_after"`
+	FocusBefore        opt.Opt[time.Time] `json:"focus_before"`
+	ID                 string             `json:"id"`
+	Instructions       string             `json:"instructions"`
+	Presets            []Preset           `json:"presets"`
+	PreviousAnalysisID opt.Opt[string]    `json:"previous_analysis_id"`
+	ReadTraceIds       []string           `json:"read_trace_ids"`
+	RecurrenceCount    int                `json:"recurrence_count"`
+	RunID              string             `json:"run_id"`
+	RunStatus          string             `json:"run_status"`
+	Scope              AnalysisScope      `json:"scope"`
+	SessionID          string             `json:"session_id"`
+	ThreadID           string             `json:"thread_id"`
+	Trigger            AnalysisTrigger    `json:"trigger"`
 }
 
 // AnalysisCreate defines model for AnalysisCreate.
 type AnalysisCreate struct {
 	AgentID opt.Opt[string] `json:"agent_id,omitzero"`
 
-	// Attribute Root-span key:value selectors matching the trace listing rules, combined with AND. With agent_id, searches the Agent's newest 100 ended Runs in the window.
+	// Attribute Exact key:value selectors on trace roots, combined with AND.
 	Attribute     *[]string          `json:"attribute,omitempty"`
 	Instructions  *string            `json:"instructions,omitempty"`
-	MaxTraces     *int               `json:"max_traces,omitempty"`
 	Presets       *[]Preset          `json:"presets,omitempty"`
 	SessionIds    *[]string          `json:"session_ids,omitempty"`
 	StartedAfter  opt.Opt[time.Time] `json:"started_after,omitzero"`
@@ -6791,6 +7311,21 @@ type AnalysisPage struct {
 	Items      []Analysis      `json:"items"`
 	NextCursor opt.Opt[string] `json:"next_cursor"`
 }
+
+// AnalysisScope defines model for AnalysisScope.
+type AnalysisScope struct {
+	AgentID opt.Opt[string] `json:"agent_id,omitzero"`
+
+	// Attribute Exact key:value selectors on trace roots, combined with AND.
+	Attribute     *[]string          `json:"attribute,omitempty"`
+	SessionIds    *[]string          `json:"session_ids,omitempty"`
+	StartedAfter  opt.Opt[time.Time] `json:"started_after,omitzero"`
+	StartedBefore opt.Opt[time.Time] `json:"started_before,omitzero"`
+	TraceID       opt.Opt[string]    `json:"trace_id,omitzero"`
+}
+
+// AnalysisTrigger defines model for AnalysisTrigger.
+type AnalysisTrigger string
 
 // AnyChangeTrigger defines model for AnyChangeTrigger.
 type AnyChangeTrigger struct {
@@ -6826,10 +7361,11 @@ type AppIDFilter = string
 
 // AppPlugins defines model for AppPlugins.
 type AppPlugins struct {
-	ID          string    `json:"id"`
-	Items       []AppView `json:"items"`
-	Permissions []string  `json:"permissions"`
-	Version     int       `json:"version"`
+	DefaultTheme opt.Opt[string] `json:"default_theme,omitzero"`
+	ID           string          `json:"id"`
+	Items        []AppView       `json:"items"`
+	Permissions  []string        `json:"permissions"`
+	Version      int             `json:"version"`
 }
 
 // AppReference defines model for AppReference.
@@ -6855,6 +7391,11 @@ type AppResource struct {
 // AppResourceRead defines model for AppResourceRead.
 type AppResourceRead struct {
 	URI string `json:"uri"`
+}
+
+// AppThemeUpdate defines model for AppThemeUpdate.
+type AppThemeUpdate struct {
+	DefaultTheme opt.Opt[string] `json:"default_theme,omitzero"`
 }
 
 // AppToolCall defines model for AppToolCall.
@@ -7091,6 +7632,43 @@ type AutomaticToolSearch struct {
 	ExcludePlatform    *bool                `json:"exclude_platform,omitempty"`
 }
 
+// AutomationConfig defines model for AutomationConfig.
+type AutomationConfig struct {
+	AgentID        opt.Opt[string] `json:"agent_id,omitzero"`
+	AutoReopen     *bool           `json:"auto_reopen,omitempty"`
+	CadenceSeconds *Cadence        `json:"cadence_seconds,omitempty"`
+	Enabled        *bool           `json:"enabled,omitempty"`
+	ID             string          `json:"id"`
+	Instructions   *string         `json:"instructions,omitempty"`
+	Presets        *[]Preset       `json:"presets,omitempty"`
+	Version        int             `json:"version"`
+}
+
+// AutomationDispatch defines model for AutomationDispatch.
+type AutomationDispatch struct {
+	Analysis opt.Opt[Analysis] `json:"analysis"`
+	Outcome  DispatchOutcome   `json:"outcome"`
+}
+
+// AutomationPolicy defines model for AutomationPolicy.
+type AutomationPolicy struct {
+	AgentID        opt.Opt[string] `json:"agent_id,omitzero"`
+	AutoReopen     *bool           `json:"auto_reopen,omitempty"`
+	CadenceSeconds *Cadence        `json:"cadence_seconds,omitempty"`
+	Enabled        *bool           `json:"enabled,omitempty"`
+	Instructions   *string         `json:"instructions,omitempty"`
+	Presets        *[]Preset       `json:"presets,omitempty"`
+}
+
+// AutomationStatus defines model for AutomationStatus.
+type AutomationStatus struct {
+	LastAnalysis             opt.Opt[Analysis]        `json:"last_analysis"`
+	LastDispatchOutcome      opt.Opt[DispatchOutcome] `json:"last_dispatch_outcome"`
+	LastSuccessfulAnalysisID opt.Opt[string]          `json:"last_successful_analysis_id"`
+	NextDueAt                opt.Opt[time.Time]       `json:"next_due_at"`
+	Watermark                opt.Opt[time.Time]       `json:"watermark"`
+}
+
 // BackgroundCompactionPolicy Host-selected overlap policy, separate from the common compaction trigger.
 type BackgroundCompactionPolicy struct {
 	BlockingThreshold *float32 `json:"blocking_threshold,omitempty"`
@@ -7101,9 +7679,6 @@ type BackgroundCompactionPolicy struct {
 type BearerCredential struct {
 	Token *string `json:"token,omitempty"`
 }
-
-// BindBrowserBody defines model for BindBrowserBody.
-type BindBrowserBody = BrowserBinding
 
 // BootstrapInput defines model for BootstrapInput.
 type BootstrapInput struct {
@@ -7118,28 +7693,43 @@ type BoxdVolumeMount struct {
 	ReadOnly  *bool  `json:"read_only,omitempty"`
 }
 
+// Browse defines model for Browse.
+type Browse struct {
+	Action        BrowseAction    `json:"action"`
+	Binding       opt.Opt[string] `json:"binding,omitzero"`
+	EnvironmentID string          `json:"environment_id"`
+	Offset        *int            `json:"offset,omitempty"`
+	Path          string          `json:"path"`
+}
+
+// BrowseAction defines model for Browse.Action.
+type BrowseAction string
+
 // Browser defines model for Browser.
 type Browser struct {
-	AppID              opt.Opt[string]    `json:"app_id,omitzero"`
-	Control            ControlStatus      `json:"control"`
-	ControlExpiresAt   opt.Opt[time.Time] `json:"control_expires_at"`
-	CreatedAt          time.Time          `json:"created_at"`
-	DeleteAfterSeconds opt.Opt[int]       `json:"delete_after_seconds"`
-	Episode            int                `json:"episode"`
-	ExpiresAt          opt.Opt[time.Time] `json:"expires_at"`
-	Failure            opt.Opt[string]    `json:"failure"`
-	Generation         int                `json:"generation"`
-	ID                 string             `json:"id"`
-	IdleSeconds        opt.Opt[int]       `json:"idle_seconds"`
-	Name               string             `json:"name"`
-	OrganizationID     string             `json:"organization_id"`
-	ProviderID         opt.Opt[string]    `json:"provider_id"`
-	Source             BrowserSource      `json:"source"`
-	Status             BrowserStatus      `json:"status"`
-	StopAfterSeconds   opt.Opt[int]       `json:"stop_after_seconds"`
-	UpdatedAt          time.Time          `json:"updated_at"`
-	Version            int                `json:"version"`
-	WorkspaceID        string             `json:"workspace_id"`
+	AppID                  opt.Opt[string]      `json:"app_id,omitzero"`
+	Control                ControlStatus        `json:"control"`
+	ControlExpiresAt       opt.Opt[time.Time]   `json:"control_expires_at"`
+	CreatedAt              time.Time            `json:"created_at"`
+	DeleteAfterSeconds     opt.Opt[int]         `json:"delete_after_seconds"`
+	DesktopResizeAvailable *bool                `json:"desktop_resize_available,omitempty"`
+	DisplaySize            opt.Opt[BrowserSize] `json:"display_size,omitzero"`
+	Episode                int                  `json:"episode"`
+	ExpiresAt              opt.Opt[time.Time]   `json:"expires_at"`
+	Failure                opt.Opt[string]      `json:"failure"`
+	Generation             int                  `json:"generation"`
+	GeometryRevision       *int                 `json:"geometry_revision,omitempty"`
+	ID                     string               `json:"id"`
+	IdleSeconds            opt.Opt[int]         `json:"idle_seconds"`
+	Name                   string               `json:"name"`
+	OrganizationID         string               `json:"organization_id"`
+	ProviderID             opt.Opt[string]      `json:"provider_id"`
+	Source                 BrowserSource        `json:"source"`
+	Status                 BrowserStatus        `json:"status"`
+	StopAfterSeconds       opt.Opt[int]         `json:"stop_after_seconds"`
+	UpdatedAt              time.Time            `json:"updated_at"`
+	Version                int                  `json:"version"`
+	WorkspaceID            string               `json:"workspace_id"`
 }
 
 // BrowserSource defines model for Browser.Source.
@@ -7167,6 +7757,27 @@ type BrowserBindingPreparation string
 // BrowserBindingTabAccess defines model for BrowserBinding.TabAccess.
 type BrowserBindingTabAccess string
 
+// BrowserBindingInput defines model for BrowserBindingInput.
+type BrowserBindingInput struct {
+	union json.RawMessage
+}
+
+// BrowserBindingInput0 defines model for BrowserBindingInput.0.
+type BrowserBindingInput0 = string
+
+// BrowserBindingsInput defines model for BrowserBindingsInput.
+type BrowserBindingsInput = []BrowserBindingInput
+
+// BrowserBindingsUpdate defines model for BrowserBindingsUpdate.
+type BrowserBindingsUpdate struct {
+	Items BrowserBindingsInput `json:"items"`
+}
+
+// BrowserBindingsView defines model for BrowserBindingsView.
+type BrowserBindingsView struct {
+	Items []BrowserBinding `json:"items"`
+}
+
 // BrowserCreate defines model for BrowserCreate.
 type BrowserCreate struct {
 	DeleteAfterSeconds opt.Opt[int]          `json:"delete_after_seconds,omitzero"`
@@ -7184,8 +7795,46 @@ type BrowserPage struct {
 	NextCursor opt.Opt[string] `json:"next_cursor,omitzero"`
 }
 
+// BrowserResizeResult defines model for BrowserResizeResult.
+type BrowserResizeResult struct {
+	Actual    opt.Opt[BrowserSize]      `json:"actual,omitzero"`
+	Display   opt.Opt[BrowserSize]      `json:"display,omitzero"`
+	Reobserve *bool                     `json:"reobserve,omitempty"`
+	Requested BrowserSize               `json:"requested"`
+	Status    BrowserResizeResultStatus `json:"status"`
+}
+
+// BrowserResizeResultStatus defines model for BrowserResizeResult.Status.
+type BrowserResizeResultStatus string
+
+// BrowserSize defines model for BrowserSize.
+type BrowserSize struct {
+	Height int `json:"height"`
+	Width  int `json:"width"`
+}
+
 // BrowserStatus defines model for BrowserStatus.
 type BrowserStatus string
+
+// BrowserTakeover defines model for BrowserTakeover.
+type BrowserTakeover struct {
+	LeaseSeconds opt.Opt[int]    `json:"lease_seconds,omitzero"`
+	ThreadID     opt.Opt[string] `json:"thread_id,omitzero"`
+}
+
+// BrowserViewer Sensitive, authorized control response; excluded from ordinary Browser reads.
+type BrowserViewer struct {
+	Episode    int                    `json:"episode"`
+	ExpiresAt  time.Time              `json:"expires_at"`
+	Generation opt.Opt[int]           `json:"generation,omitzero"`
+	Password   opt.Opt[string]        `json:"password,omitzero"`
+	Protocol   *BrowserViewerProtocol `json:"protocol,omitempty"`
+	Token      opt.Opt[string]        `json:"token,omitzero"`
+	URL        string                 `json:"url"`
+}
+
+// BrowserViewerProtocol defines model for BrowserViewer.Protocol.
+type BrowserViewerProtocol string
 
 // BuiltinSkill defines model for BuiltinSkill.
 type BuiltinSkill struct {
@@ -7226,6 +7875,9 @@ type BusyOccurrencePage struct {
 	Items      []BusyOccurrence `json:"items"`
 	NextCursor opt.Opt[string]  `json:"next_cursor,omitzero"`
 }
+
+// Cadence defines model for Cadence.
+type Cadence int
 
 // CallResult defines model for CallResult.
 type CallResult struct {
@@ -7313,7 +7965,7 @@ type CatalogIndexItem struct {
 	ToolCount            opt.Opt[int]    `json:"tool_count,omitzero"`
 }
 
-// CatalogModel A catalog model, with the characteristics and pricing a model created from it starts with.
+// CatalogModel A directory model with starting characteristics and an optional reference rate.
 type CatalogModel struct {
 	// Characteristics Resolved Harness characteristics of the active Agent model.
 	Characteristics HarnessModelCharacteristics `json:"characteristics"`
@@ -7468,7 +8120,7 @@ type CollectorCapabilityReason string
 
 // CollectorStatus defines model for CollectorStatus.
 type CollectorStatus struct {
-	CheckedAt opt.Opt[float32]      `json:"checked_at,omitzero"`
+	CheckedAt opt.Opt[time.Time]    `json:"checked_at,omitzero"`
 	Collector opt.Opt[Collector]    `json:"collector,omitzero"`
 	State     CollectorStatus_State `json:"state"`
 }
@@ -7516,6 +8168,7 @@ type Configuration struct {
 
 // Connection defines model for Connection.
 type Connection struct {
+	Archived               bool                           `json:"archived"`
 	Auth                   ConnectionAuth                 `json:"auth"`
 	AuthorizationPending   bool                           `json:"authorization_pending"`
 	ClientSecretConfigured bool                           `json:"client_secret_configured"`
@@ -7536,6 +8189,25 @@ type Connection struct {
 	UpdatedByID            string                         `json:"updated_by_id"`
 	Version                int                            `json:"version"`
 	WorkspaceID            string                         `json:"workspace_id"`
+}
+
+// ConnectionAccess defines model for ConnectionAccess.
+type ConnectionAccess struct {
+	Access       AccessMode `json:"access"`
+	ConnectionID string     `json:"connection_id"`
+	CreatedAt    time.Time  `json:"created_at"`
+	Name         string     `json:"name"`
+}
+
+// ConnectionAccessPage defines model for ConnectionAccessPage.
+type ConnectionAccessPage struct {
+	Items      []ConnectionAccess `json:"items"`
+	NextCursor opt.Opt[string]    `json:"next_cursor"`
+}
+
+// ConnectionAccessUpdate defines model for ConnectionAccessUpdate.
+type ConnectionAccessUpdate struct {
+	Allowed bool `json:"allowed"`
 }
 
 // ConnectionAuth defines model for ConnectionAuth.
@@ -7629,18 +8301,18 @@ type ConnectionTestOutcomeStatus string
 
 // ConnectionUpdate defines model for ConnectionUpdate.
 type ConnectionUpdate struct {
-	Auth         opt.Opt[ConnectionAuth]    `json:"auth,omitzero"`
+	Archived     *bool                      `json:"archived,omitempty"`
+	Auth         *ConnectionAuth            `json:"auth,omitempty"`
 	ClientSecret opt.Opt[string]            `json:"client_secret,omitzero"`
-	Config       opt.Opt[ConnectionConfig]  `json:"config,omitzero"`
+	Config       *ConnectionConfig          `json:"config,omitempty"`
 	Credential   opt.Opt[EnteredCredential] `json:"credential,omitzero"`
-	Enabled      opt.Opt[bool]              `json:"enabled,omitzero"`
-	Name         opt.Opt[string]            `json:"name,omitzero"`
+	Enabled      *bool                      `json:"enabled,omitempty"`
+	Name         *string                    `json:"name,omitempty"`
 }
 
 // ConnectorActionPage defines model for ConnectorActionPage.
 type ConnectorActionPage struct {
-	Items      []ToolInfo      `json:"items"`
-	NextCursor opt.Opt[string] `json:"next_cursor"`
+	Items []ToolInfo `json:"items"`
 }
 
 // ConnectorApp defines model for ConnectorApp.
@@ -7890,7 +8562,7 @@ type CredentialRotation struct {
 // CredentialUpdate defines model for CredentialUpdate.
 type CredentialUpdate struct {
 	Description opt.Opt[Description] `json:"description,omitzero"`
-	Name        opt.Opt[Name]        `json:"name,omitzero"`
+	Name        *Name                `json:"name,omitempty"`
 }
 
 // CredentialValue defines model for CredentialValue.
@@ -7969,8 +8641,8 @@ type DashboardPage struct {
 
 // DashboardUpdate defines model for DashboardUpdate.
 type DashboardUpdate struct {
-	Config opt.Opt[DashboardConfig] `json:"config,omitzero"`
-	Name   opt.Opt[string]          `json:"name,omitzero"`
+	Config *DashboardConfig `json:"config,omitempty"`
+	Name   *string          `json:"name,omitempty"`
 }
 
 // DataSource defines model for DataSource.
@@ -8010,11 +8682,11 @@ type DataSourcePage struct {
 
 // DataSourceUpdate defines model for DataSourceUpdate.
 type DataSourceUpdate struct {
-	Config            opt.Opt[Configuration] `json:"config,omitzero"`
-	Enabled           opt.Opt[bool]          `json:"enabled,omitzero"`
-	ExportCredentials opt.Opt[Credentials]   `json:"export_credentials,omitzero"`
-	Name              opt.Opt[string]        `json:"name,omitzero"`
-	QueryCredentials  opt.Opt[Credentials]   `json:"query_credentials,omitzero"`
+	Config            *Configuration       `json:"config,omitempty"`
+	Enabled           *bool                `json:"enabled,omitempty"`
+	ExportCredentials opt.Opt[Credentials] `json:"export_credentials,omitzero"`
+	Name              *string              `json:"name,omitempty"`
+	QueryCredentials  opt.Opt[Credentials] `json:"query_credentials,omitzero"`
 }
 
 // DaytonaVolumeMount defines model for DaytonaVolumeMount.
@@ -8098,27 +8770,30 @@ type DenyAction string
 
 // Deployment defines model for Deployment.
 type Deployment struct {
-	AccountID             string                           `json:"account_id"`
-	Attempts              int                              `json:"attempts"`
-	CancelRequested       bool                             `json:"cancel_requested"`
-	Cleanup               map[string]DeploymentCleanup     `json:"cleanup"`
-	CreatedAt             time.Time                        `json:"created_at"`
-	DueAt                 time.Time                        `json:"due_at"`
-	Endpoint              opt.Opt[string]                  `json:"endpoint"`
-	EnvdUpdateAvailable   bool                             `json:"envd_update_available"`
-	EnvdVersion           opt.Opt[string]                  `json:"envd_version"`
-	Error                 opt.Opt[string]                  `json:"error"`
-	GatewayRevision       int                              `json:"gateway_revision"`
-	ID                    string                           `json:"id"`
-	InFlight              bool                             `json:"in_flight"`
-	MaxAttempts           int                              `json:"max_attempts"`
-	Name                  string                           `json:"name"`
-	Operation             DeploymentOperation              `json:"operation"`
-	ProviderID            opt.Opt[string]                  `json:"provider_id"`
-	SourceImage           string                           `json:"source_image"`
-	Stage                 string                           `json:"stage"`
-	Status                DeploymentStatus                 `json:"status"`
-	TargetEnvdVersion     opt.Opt[string]                  `json:"target_envd_version"`
+	AccountID           string                       `json:"account_id"`
+	Attempts            int                          `json:"attempts"`
+	CancelRequested     bool                         `json:"cancel_requested"`
+	Cleanup             map[string]DeploymentCleanup `json:"cleanup"`
+	CreatedAt           time.Time                    `json:"created_at"`
+	DueAt               time.Time                    `json:"due_at"`
+	Endpoint            opt.Opt[string]              `json:"endpoint"`
+	EnvdUpdateAvailable bool                         `json:"envd_update_available"`
+	EnvdVersion         opt.Opt[string]              `json:"envd_version"`
+	Error               opt.Opt[string]              `json:"error"`
+	GatewayRevision     int                          `json:"gateway_revision"`
+	ID                  string                       `json:"id"`
+	InFlight            bool                         `json:"in_flight"`
+	MaxAttempts         int                          `json:"max_attempts"`
+	Name                string                       `json:"name"`
+	Operation           DeploymentOperation          `json:"operation"`
+	ProviderID          opt.Opt[string]              `json:"provider_id"`
+	SourceImage         string                       `json:"source_image"`
+	Stage               string                       `json:"stage"`
+	Status              DeploymentStatus             `json:"status"`
+	TargetEnvdVersion   opt.Opt[string]              `json:"target_envd_version"`
+
+	// TargetFingerprint Opaque fingerprint of the current upgrade target.
+	TargetFingerprint     string                           `json:"target_fingerprint"`
 	TargetGatewayRevision int                              `json:"target_gateway_revision"`
 	UpdatedAt             time.Time                        `json:"updated_at"`
 	UpgradeTarget         opt.Opt[DeploymentUpgradeTarget] `json:"upgrade_target"`
@@ -8146,8 +8821,9 @@ type DeploymentCreate struct {
 
 // DeploymentList defines model for DeploymentList.
 type DeploymentList struct {
-	Available bool         `json:"available"`
-	Items     []Deployment `json:"items"`
+	Available  bool            `json:"available"`
+	Items      []Deployment    `json:"items"`
+	NextCursor opt.Opt[string] `json:"next_cursor"`
 }
 
 // DeploymentPreset defines model for DeploymentPreset.
@@ -8167,6 +8843,9 @@ type DeploymentRetry struct {
 type DeploymentUpgrade struct {
 	APIToken opt.Opt[string]         `json:"api_token,omitzero"`
 	Target   DeploymentUpgradeTarget `json:"target"`
+
+	// TargetFingerprint The upgrade target fingerprint from the deployment view.
+	TargetFingerprint *string `json:"target_fingerprint,omitempty"`
 }
 
 // DeploymentUpgradeTarget defines model for DeploymentUpgradeTarget.
@@ -8174,6 +8853,26 @@ type DeploymentUpgradeTarget string
 
 // Description defines model for Description.
 type Description = string
+
+// DesktopTakeover defines model for DesktopTakeover.
+type DesktopTakeover struct {
+	LeaseSeconds opt.Opt[int] `json:"lease_seconds,omitzero"`
+	ThreadID     string       `json:"thread_id"`
+}
+
+// DesktopViewer defines model for DesktopViewer.
+type DesktopViewer struct {
+	Episode      int               `json:"episode"`
+	ExpiresAt    time.Time         `json:"expires_at"`
+	Generation   int               `json:"generation"`
+	Mode         DesktopViewerMode `json:"mode"`
+	Password     string            `json:"password"`
+	ViewerID     opt.Opt[string]   `json:"viewer_id,omitzero"`
+	WebsocketURL string            `json:"websocket_url"`
+}
+
+// DesktopViewerMode defines model for DesktopViewer.Mode.
+type DesktopViewerMode string
 
 // Device defines model for Device.
 type Device struct {
@@ -8220,9 +8919,9 @@ type DevicePage struct {
 
 // DeviceUpdate defines model for DeviceUpdate.
 type DeviceUpdate struct {
-	Enabled             opt.Opt[bool]   `json:"enabled,omitzero"`
+	Enabled             *bool           `json:"enabled,omitempty"`
 	MetricsDataSourceID opt.Opt[string] `json:"metrics_data_source_id,omitzero"`
-	Name                opt.Opt[string] `json:"name,omitzero"`
+	Name                *string         `json:"name,omitempty"`
 }
 
 // Diagnostics defines model for Diagnostics.
@@ -8246,6 +8945,29 @@ type Diagnostics struct {
 
 // DiagnosticsEnvd defines model for Diagnostics.Envd.
 type DiagnosticsEnvd string
+
+// DirectArguments defines model for DirectArguments.
+type DirectArguments struct {
+	Arguments map[string]JSONValue `json:"arguments"`
+}
+
+// DirectResult defines model for DirectResult.
+type DirectResult struct {
+	CallID string                        `json:"call_id"`
+	Reason opt.Opt[string]               `json:"reason,omitzero"`
+	Result opt.Opt[map[string]JSONValue] `json:"result,omitzero"`
+	Status DirectResultStatus            `json:"status"`
+}
+
+// DirectResultStatus defines model for DirectResult.Status.
+type DirectResultStatus string
+
+// Directory defines model for Directory.
+type Directory struct {
+	Binding    string       `json:"binding"`
+	Entries    []Entry      `json:"entries"`
+	NextOffset opt.Opt[int] `json:"next_offset"`
+}
 
 // DisabledSandbox defines model for DisabledSandbox.
 type DisabledSandbox struct {
@@ -8288,6 +9010,23 @@ type DiskIoMetrics struct {
 type DiskMetrics struct {
 	Devices   *map[string]DiskIoMetrics `json:"devices,omitempty"`
 	Truncated bool                      `json:"truncated"`
+}
+
+// DispatchOutcome defines model for DispatchOutcome.
+type DispatchOutcome string
+
+// DisplaySize defines model for DisplaySize.
+type DisplaySize struct {
+	Height int `json:"height"`
+	Width  int `json:"width"`
+}
+
+// Document defines model for Document.
+type Document struct {
+	Binding  string `json:"binding"`
+	Content  string `json:"content"`
+	Path     string `json:"path"`
+	Revision string `json:"revision"`
 }
 
 // DynamicSubagents Root-only task-specific delegation within the parent's capability boundary.
@@ -8333,6 +9072,15 @@ type EnteredCredential struct {
 	union json.RawMessage
 }
 
+// Entry defines model for Entry.
+type Entry struct {
+	Kind FilesystemEntryKind `json:"kind"`
+	Name string              `json:"name"`
+}
+
+// EntryKind defines model for EntryKind.
+type EntryKind string
+
 // EntryPage defines model for EntryPage.
 type EntryPage struct {
 	Items       []EntryView                 `json:"items"`
@@ -8357,7 +9105,7 @@ type EntrySummary struct {
 	FinishedAt      opt.Opt[time.Time]      `json:"finished_at"`
 	ID              string                  `json:"id"`
 	Input           Preview                 `json:"input"`
-	Kind            EntrySummaryKind        `json:"kind"`
+	Kind            EntryKind               `json:"kind"`
 	OmittedSections *[]string               `json:"omitted_sections,omitempty"`
 	OriginRunID     opt.Opt[string]         `json:"origin_run_id"`
 	Position        int                     `json:"position"`
@@ -8369,9 +9117,6 @@ type EntrySummary struct {
 
 // EntrySummaryDelivery defines model for EntrySummary.Delivery.
 type EntrySummaryDelivery string
-
-// EntrySummaryKind defines model for EntrySummary.Kind.
-type EntrySummaryKind string
 
 // EntrySummaryView defines model for EntrySummary.View.
 type EntrySummaryView string
@@ -8385,10 +9130,12 @@ type EntrySummaryPage struct {
 
 // EntryUpdate Pending entries only; the original request digest never changes.
 type EntryUpdate struct {
-	AgentRevisionID opt.Opt[string]         `json:"agent_revision_id,omitzero"`
-	Delivery        opt.Opt[Delivery]       `json:"delivery,omitzero"`
-	Input           opt.Opt[MessagePayload] `json:"input,omitzero"`
-	Options         opt.Opt[RunOptions]     `json:"options,omitzero"`
+	AgentRevisionID opt.Opt[string] `json:"agent_revision_id,omitzero"`
+	Delivery        *Delivery       `json:"delivery,omitempty"`
+	Input           *MessagePayload `json:"input,omitempty"`
+
+	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
+	Options *RunOptions `json:"options,omitempty"`
 }
 
 // EntryView defines model for EntryView.
@@ -8406,7 +9153,7 @@ type EntryView struct {
 	ID                        string               `json:"id"`
 	IncorporatedCheckpointSeq opt.Opt[int]         `json:"incorporated_checkpoint_seq"`
 	Input                     map[string]JSONValue `json:"input"`
-	Kind                      EntryViewKind        `json:"kind"`
+	Kind                      EntryKind            `json:"kind"`
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
 	Options     RunOptions      `json:"options"`
@@ -8416,9 +9163,6 @@ type EntryView struct {
 	Status      EntryStatus     `json:"status"`
 	ThreadID    string          `json:"thread_id"`
 }
-
-// EntryViewKind defines model for EntryView.Kind.
-type EntryViewKind string
 
 // EnvironmentAction Exact authorization values in the locked first-party catalog.
 type EnvironmentAction string
@@ -8503,11 +9247,13 @@ type EnvironmentState struct {
 // EnvironmentUpdate Omitted fields stay unchanged. Null idle_policy restores template inheritance. A new external endpoint
 // requires its token.
 type EnvironmentUpdate struct {
-	Endpoint    opt.Opt[string]      `json:"endpoint,omitzero"`
-	IdlePolicy  opt.Opt[IdlePolicy]  `json:"idle_policy,omitzero"`
-	Name        opt.Opt[string]      `json:"name,omitzero"`
-	Reclamation opt.Opt[Reclamation] `json:"reclamation,omitzero"`
-	Token       opt.Opt[string]      `json:"token,omitzero"`
+	Endpoint   *string             `json:"endpoint,omitempty"`
+	IdlePolicy opt.Opt[IdlePolicy] `json:"idle_policy,omitzero"`
+	Name       *string             `json:"name,omitempty"`
+
+	// Reclamation Instance-scoped reclamation settings copied at reservation; no stop/resume semantics.
+	Reclamation *Reclamation `json:"reclamation,omitempty"`
+	Token       *string      `json:"token,omitempty"`
 }
 
 // EnvironmentVariables Default variables for Agent commands. Ordinary readable configuration, not secret storage. Command variables override these defaults.
@@ -8615,8 +9361,7 @@ type EventType struct {
 
 // EventTypePage defines model for EventTypePage.
 type EventTypePage struct {
-	Items      []EventType  `json:"items"`
-	NextCursor opt.Opt[any] `json:"next_cursor,omitzero"`
+	Items []EventType `json:"items"`
 }
 
 // Evidence defines model for Evidence.
@@ -8774,6 +9519,12 @@ type FailureSummary struct {
 	Message Preview `json:"message"`
 }
 
+// FileLocation defines model for FileLocation.
+type FileLocation struct {
+	Binding string `json:"binding"`
+	Path    string `json:"path"`
+}
+
 // FileMemoryGuidance defines model for FileMemoryGuidance.
 type FileMemoryGuidance struct {
 	Custom         *string                `json:"custom,omitempty"`
@@ -8791,6 +9542,25 @@ type FileMemoryTarget struct {
 
 // FileMemoryTargetKind defines model for FileMemoryTarget.Kind.
 type FileMemoryTargetKind string
+
+// FilePathTrigger Match a logical path or a glob anchored by a literal component.
+type FilePathTrigger struct {
+	Kind FilePathTriggerKind `json:"kind"`
+	Path string              `json:"path"`
+}
+
+// FilePathTriggerKind defines model for FilePathTrigger.Kind.
+type FilePathTriggerKind string
+
+// FileUnderstandingPolicy Bound request-time descriptions of files the serving model cannot read.
+type FileUnderstandingPolicy struct {
+	Enabled            *bool `json:"enabled,omitempty"`
+	MaxFilesPerRequest *int  `json:"max_files_per_request,omitempty"`
+	MaxOutputChars     *int  `json:"max_output_chars,omitempty"`
+}
+
+// FilesystemEntryKind defines model for FilesystemEntryKind.
+type FilesystemEntryKind string
 
 // FilesystemInventory defines model for FilesystemInventory.
 type FilesystemInventory struct {
@@ -8813,6 +9583,15 @@ type FilesystemObservation struct {
 	Metrics opt.Opt[FilesystemMetrics] `json:"metrics,omitzero"`
 }
 
+// FilesystemSandbox defines model for FilesystemSandbox.
+type FilesystemSandbox struct {
+	Grants *[]SandboxGrant       `json:"grants,omitempty"`
+	Mode   FilesystemSandboxMode `json:"mode"`
+}
+
+// FilesystemSandboxMode defines model for FilesystemSandbox.Mode.
+type FilesystemSandboxMode string
+
 // Finding defines model for Finding.
 type Finding struct {
 	AgentID         string          `json:"agent_id"`
@@ -8822,10 +9601,11 @@ type Finding struct {
 	AssessmentNote  string          `json:"assessment_note"`
 
 	// Category One primary issue type for the central evidenced claim, separate from analysis presets, impact and review. Put uncertainty in explanation/limitations; do not invent categories.
-	Category    Category  `json:"category"`
-	Closed      bool      `json:"closed"`
-	CreatedAt   time.Time `json:"created_at"`
-	CreatedByID string    `json:"created_by_id"`
+	Category    Category           `json:"category"`
+	Closed      bool               `json:"closed"`
+	ClosedAt    opt.Opt[time.Time] `json:"closed_at,omitzero"`
+	CreatedAt   time.Time          `json:"created_at"`
+	CreatedByID string             `json:"created_by_id"`
 
 	// Evidence Pair each trace with its owning Run. In an analysis, first read every cited trace with get_trace, get_trace_span or a list_trace_spans call that returns spans.
 	Evidence    []Evidence      `json:"evidence"`
@@ -8866,11 +9646,22 @@ type FindingPage struct {
 	NextCursor opt.Opt[string] `json:"next_cursor"`
 }
 
+// FindingRecurrence defines model for FindingRecurrence.
+type FindingRecurrence struct {
+	CreatedAt        time.Time `json:"created_at"`
+	Evidence         Evidence  `json:"evidence"`
+	FindingID        string    `json:"finding_id"`
+	ID               string    `json:"id"`
+	Note             string    `json:"note"`
+	Reopened         bool      `json:"reopened"`
+	SourceAnalysisID string    `json:"source_analysis_id"`
+}
+
 // FindingUpdate defines model for FindingUpdate.
 type FindingUpdate struct {
-	Assessment     opt.Opt[Assessment] `json:"assessment,omitzero"`
-	AssessmentNote opt.Opt[string]     `json:"assessment_note,omitzero"`
-	Closed         opt.Opt[bool]       `json:"closed,omitzero"`
+	Assessment     *Assessment     `json:"assessment,omitempty"`
+	AssessmentNote opt.Opt[string] `json:"assessment_note,omitzero"`
+	Closed         *bool           `json:"closed,omitempty"`
 }
 
 // Fork defines model for Fork.
@@ -8906,9 +9697,32 @@ type FreshRunEnvironmentMode string
 
 // FrontendView defines model for FrontendView.
 type FrontendView struct {
-	Bridge int      `json:"bridge"`
-	Entry  string   `json:"entry"`
-	Styles []string `json:"styles"`
+	Bridge int             `json:"bridge"`
+	Entry  opt.Opt[string] `json:"entry,omitzero"`
+	Styles []string        `json:"styles"`
+	Themes *[]ThemeView    `json:"themes,omitempty"`
+}
+
+// GeometryChange defines model for GeometryChange.
+type GeometryChange struct {
+	Episode    int                 `json:"episode"`
+	Generation int                 `json:"generation"`
+	Mode       GeometryChangeMode  `json:"mode"`
+	Size       GeometryChange_Size `json:"size"`
+}
+
+// GeometryChangeMode defines model for GeometryChange.Mode.
+type GeometryChangeMode string
+
+// GeometryChange_Size defines model for GeometryChange.Size.
+type GeometryChange_Size struct {
+	union json.RawMessage
+}
+
+// GeometryResult defines model for GeometryResult.
+type GeometryResult struct {
+	Browser Browser             `json:"browser"`
+	Result  BrowserResizeResult `json:"result"`
 }
 
 // GetAgentRevisionResult defines model for GetAgentRevisionResult.
@@ -8999,8 +9813,11 @@ type HarnessModelCharacteristics struct {
 	ContextWindowTokens opt.Opt[int]       `json:"context_window_tokens,omitzero"`
 
 	// ImageInput Image preparation policy; omitted uses native defaults, null disables automatic preparation.
-	ImageInput                          opt.Opt[ImageInputPolicy] `json:"image_input,omitzero"`
-	ProactiveContextManagementThreshold opt.Opt[float32]          `json:"proactive_context_management_threshold,omitzero"`
+	ImageInput opt.Opt[ImageInputPolicy] `json:"image_input,omitzero"`
+
+	// MediaProfile Native file-input profile overrides for the model; null fields inherit provider defaults.
+	MediaProfile                        opt.Opt[MediaProfileOverride] `json:"media_profile,omitzero"`
+	ProactiveContextManagementThreshold opt.Opt[float32]              `json:"proactive_context_management_threshold,omitzero"`
 
 	// URLInput URL subtypes consumed natively by the selected transport.
 	URLInput *URLInputSupport `json:"url_input,omitempty"`
@@ -9184,6 +10001,61 @@ type InvitationReceipt struct {
 // InvitationReceiptDelivery defines model for InvitationReceipt.Delivery.
 type InvitationReceiptDelivery string
 
+// InviteLink defines model for InviteLink.
+type InviteLink struct {
+	CreatedAt      time.Time          `json:"created_at"`
+	CreatedByID    string             `json:"created_by_id"`
+	ExpiresAt      time.Time          `json:"expires_at"`
+	ID             string             `json:"id"`
+	OrganizationID string             `json:"organization_id"`
+	RevokedAt      opt.Opt[time.Time] `json:"revoked_at"`
+	Role           string             `json:"role"`
+	UpdatedAt      time.Time          `json:"updated_at"`
+	Version        int                `json:"version"`
+	WorkspaceID    opt.Opt[string]    `json:"workspace_id"`
+}
+
+// InviteLinkCreate defines model for InviteLinkCreate.
+type InviteLinkCreate struct {
+	Role string `json:"role"`
+}
+
+// InviteLinkPage defines model for InviteLinkPage.
+type InviteLinkPage struct {
+	Items      []InviteLink    `json:"items"`
+	NextCursor opt.Opt[string] `json:"next_cursor"`
+}
+
+// InviteLinkReceipt defines model for InviteLinkReceipt.
+type InviteLinkReceipt struct {
+	InviteLink InviteLink `json:"invite_link"`
+	InviteURL  string     `json:"invite_url"`
+}
+
+// InviteLinkRedeem defines model for InviteLinkRedeem.
+type InviteLinkRedeem struct {
+	Token opt.Opt[string] `json:"token,omitzero"`
+}
+
+// InviteLinkRedeemResult defines model for InviteLinkRedeemResult.
+type InviteLinkRedeemResult struct {
+	OrganizationID string                       `json:"organization_id"`
+	Role           string                       `json:"role"`
+	Status         InviteLinkRedeemResultStatus `json:"status"`
+	WorkspaceID    opt.Opt[string]              `json:"workspace_id"`
+}
+
+// InviteLinkRedeemResultStatus defines model for InviteLinkRedeemResult.Status.
+type InviteLinkRedeemResultStatus string
+
+// InviteLinkRegister defines model for InviteLinkRegister.
+type InviteLinkRegister struct {
+	Email    string          `json:"email"`
+	Name     opt.Opt[string] `json:"name,omitzero"`
+	Password *string         `json:"password,omitempty"`
+	Token    opt.Opt[string] `json:"token,omitzero"`
+}
+
 // IsolatedSkillSync Reuse immutable package directories, with a soft count budget.
 type IsolatedSkillSync struct {
 	CacheCount *int                   `json:"cache_count,omitempty"`
@@ -9222,7 +10094,7 @@ type ItemPage struct {
 	Items      []ItemPage_Items_Item `json:"items"`
 	NextAfter  opt.Opt[int]          `json:"next_after,omitzero"`
 	NextBefore opt.Opt[int]          `json:"next_before,omitzero"`
-	Run        RunSummary            `json:"run"`
+	Run        RunCompact            `json:"run"`
 	View       ItemPageView          `json:"view"`
 }
 
@@ -9366,6 +10238,17 @@ type LocalResult struct {
 // LocalResultSource defines model for LocalResult.Source.
 type LocalResultSource string
 
+// Locate defines model for Locate.
+type Locate struct {
+	Action        LocateAction    `json:"action"`
+	Binding       opt.Opt[string] `json:"binding,omitzero"`
+	EnvironmentID string          `json:"environment_id"`
+	Path          string          `json:"path"`
+}
+
+// LocateAction defines model for Locate.Action.
+type LocateAction string
+
 // LoginInput defines model for LoginInput.
 type LoginInput struct {
 	Email    string  `json:"email"`
@@ -9493,18 +10376,32 @@ type MCPServerPage struct {
 
 // MediaDefaults A workspace's media-understanding models for agents that select none for a kind; `id` is the workspace's.
 type MediaDefaults struct {
-	Audio   opt.Opt[string] `json:"audio,omitzero"`
-	ID      string          `json:"id"`
-	Image   opt.Opt[string] `json:"image,omitzero"`
-	Version int             `json:"version"`
-	Video   opt.Opt[string] `json:"video,omitzero"`
+	Audio    opt.Opt[string] `json:"audio,omitzero"`
+	Document opt.Opt[string] `json:"document,omitzero"`
+	ID       string          `json:"id"`
+	Image    opt.Opt[string] `json:"image,omitzero"`
+	Version  int             `json:"version"`
+	Video    opt.Opt[string] `json:"video,omitzero"`
+}
+
+// MediaProfileOverride Explicit native file-input capabilities. Null fields inherit the provider's value.
+type MediaProfileOverride struct {
+	SupportedAudioMediaTypes    opt.Opt[[]string] `json:"supported_audio_media_types,omitzero"`
+	SupportedDocumentMediaTypes opt.Opt[[]string] `json:"supported_document_media_types,omitzero"`
+	SupportedImageMediaTypes    opt.Opt[[]string] `json:"supported_image_media_types,omitzero"`
+	SupportedVideoMediaTypes    opt.Opt[[]string] `json:"supported_video_media_types,omitzero"`
+	SupportsAudioFileInput      opt.Opt[bool]     `json:"supports_audio_file_input,omitzero"`
+	SupportsDocumentInput       opt.Opt[bool]     `json:"supports_document_input,omitzero"`
+	SupportsImageInput          opt.Opt[bool]     `json:"supports_image_input,omitzero"`
+	SupportsVideoInput          opt.Opt[bool]     `json:"supports_video_input,omitzero"`
 }
 
 // MediaUnderstandingSelection The model, by key, describing each media kind a model cannot read; a kind without one is unavailable.
 type MediaUnderstandingSelection struct {
-	Audio opt.Opt[string] `json:"audio,omitzero"`
-	Image opt.Opt[string] `json:"image,omitzero"`
-	Video opt.Opt[string] `json:"video,omitzero"`
+	Audio    opt.Opt[string] `json:"audio,omitzero"`
+	Document opt.Opt[string] `json:"document,omitzero"`
+	Image    opt.Opt[string] `json:"image,omitzero"`
+	Video    opt.Opt[string] `json:"video,omitzero"`
 }
 
 // MemberPage defines model for MemberPage.
@@ -9694,14 +10591,13 @@ type MemoryMount struct {
 
 // MemoryMountPage defines model for MemoryMountPage.
 type MemoryMountPage struct {
-	Items      []MemoryMount   `json:"items"`
-	NextCursor opt.Opt[string] `json:"next_cursor,omitzero"`
+	Items []MemoryMount `json:"items"`
 }
 
 // MemoryMountUpdate Fields left out stay unchanged.
 type MemoryMountUpdate struct {
-	Access opt.Opt[MemoryAccess] `json:"access,omitzero"`
-	Recall opt.Opt[bool]         `json:"recall,omitzero"`
+	Access *MemoryAccess `json:"access,omitempty"`
+	Recall *bool         `json:"recall,omitempty"`
 }
 
 // MemoryOrganization defines model for MemoryOrganization.
@@ -9857,23 +10753,23 @@ type MemorySpacePage struct {
 
 // MemorySpaceUpdate defines model for MemorySpaceUpdate.
 type MemorySpaceUpdate struct {
-	AlwaysLoad   opt.Opt[[]string]           `json:"always_load,omitzero"`
-	Description  opt.Opt[string]             `json:"description,omitzero"`
-	Enabled      opt.Opt[bool]               `json:"enabled,omitzero"`
-	Guidance     opt.Opt[FileMemoryGuidance] `json:"guidance,omitzero"`
-	Labels       opt.Opt[map[string]string]  `json:"labels,omitzero"`
-	Name         opt.Opt[string]             `json:"name,omitzero"`
-	Organization opt.Opt[OrganizationPolicy] `json:"organization,omitzero"`
+	AlwaysLoad   *[]string           `json:"always_load,omitempty"`
+	Description  opt.Opt[string]     `json:"description,omitzero"`
+	Enabled      *bool               `json:"enabled,omitempty"`
+	Guidance     *FileMemoryGuidance `json:"guidance,omitempty"`
+	Labels       *map[string]string  `json:"labels,omitempty"`
+	Name         *string             `json:"name,omitempty"`
+	Organization *OrganizationPolicy `json:"organization,omitempty"`
 }
 
 // MemoryUpdate Fields left out stay unchanged; `description: null` clears it and `guide: null` inherits the default.
 type MemoryUpdate struct {
-	AlwaysLoad  opt.Opt[[]string]           `json:"always_load,omitzero"`
-	Description opt.Opt[string]             `json:"description,omitzero"`
-	Guidance    opt.Opt[FileMemoryGuidance] `json:"guidance,omitzero"`
-	Guide       opt.Opt[string]             `json:"guide,omitzero"`
-	Labels      opt.Opt[map[string]string]  `json:"labels,omitzero"`
-	Name        opt.Opt[string]             `json:"name,omitzero"`
+	AlwaysLoad  *[]string           `json:"always_load,omitempty"`
+	Description opt.Opt[string]     `json:"description,omitzero"`
+	Guidance    *FileMemoryGuidance `json:"guidance,omitempty"`
+	Guide       opt.Opt[string]     `json:"guide,omitzero"`
+	Labels      *map[string]string  `json:"labels,omitempty"`
+	Name        *string             `json:"name,omitempty"`
 }
 
 // Message defines model for Message.
@@ -9960,6 +10856,7 @@ type Model struct {
 	Name           string                     `json:"name"`
 	OrganizationID string                     `json:"organization_id"`
 	Pricing        opt.Opt[ModelPricingEntry] `json:"pricing"`
+	PricingMode    PricingMode                `json:"pricing_mode"`
 	ProviderID     string                     `json:"provider_id"`
 	UpdatedAt      time.Time                  `json:"updated_at"`
 	UpdatedByID    string                     `json:"updated_by_id"`
@@ -10008,6 +10905,9 @@ type ModelConfig struct {
 	TopP            opt.Opt[float32]             `json:"top_p,omitzero"`
 }
 
+// ModelCostQuoteSource defines model for ModelCostQuoteSource.
+type ModelCostQuoteSource string
+
 // ModelCreate defines model for ModelCreate.
 type ModelCreate struct {
 	CatalogRef  opt.Opt[CatalogRef]        `json:"catalog_ref,omitzero"`
@@ -10017,6 +10917,7 @@ type ModelCreate struct {
 	Key         opt.Opt[string]            `json:"key,omitzero"`
 	Name        string                     `json:"name"`
 	Pricing     opt.Opt[ModelPricingEntry] `json:"pricing,omitzero"`
+	PricingMode *PricingMode               `json:"pricing_mode,omitempty"`
 	ProviderID  string                     `json:"provider_id"`
 }
 
@@ -10040,8 +10941,9 @@ type ModelMetrics struct {
 
 // ModelPage defines model for ModelPage.
 type ModelPage struct {
-	Items      []Model         `json:"items"`
-	NextCursor opt.Opt[string] `json:"next_cursor"`
+	Items              []Model                           `json:"items"`
+	NextCursor         opt.Opt[string]                   `json:"next_cursor"`
+	PricingStatusByKey opt.Opt[map[string]PricingStatus] `json:"pricing_status_by_key,omitzero"`
 }
 
 // ModelPriceRule One complete set of prices and the condition selecting it.
@@ -10054,15 +10956,22 @@ type ModelPriceRule struct {
 	ServiceTier    opt.Opt[string]    `json:"service_tier,omitzero"`
 }
 
-// ModelPricingEntry Complete pricing declaration for one provider-qualified model.
+// ModelPricing Current price policy projection. It does not participate in Model versioning.
+type ModelPricing struct {
+	EffectivePricing opt.Opt[ModelPricingEntry]    `json:"effective_pricing"`
+	Source           opt.Opt[ModelCostQuoteSource] `json:"source"`
+	Status           PricingStatus                 `json:"status"`
+}
+
+// ModelPricingEntry Service pricing declaration; the HTTP field names the unit explicitly.
 type ModelPricingEntry struct {
-	ContextWindow  opt.Opt[int]     `json:"context_window,omitzero"`
-	Model          string           `json:"model"`
-	Provider       string           `json:"provider"`
-	Rules          []ModelPriceRule `json:"rules"`
-	Source         string           `json:"source"`
-	SourceRevision string           `json:"source_revision"`
-	SourceURL      opt.Opt[string]  `json:"source_url,omitzero"`
+	ContextWindowTokens opt.Opt[int]     `json:"context_window_tokens,omitzero"`
+	Model               string           `json:"model"`
+	Provider            string           `json:"provider"`
+	Rules               []ModelPriceRule `json:"rules"`
+	Source              string           `json:"source"`
+	SourceRevision      string           `json:"source_revision"`
+	SourceURL           opt.Opt[string]  `json:"source_url,omitzero"`
 }
 
 // ModelRequestMetrics Derived from the current model contribution.
@@ -10091,11 +11000,13 @@ type ModelSummaryView string
 // ModelUpdate defines model for ModelUpdate.
 type ModelUpdate struct {
 	CatalogRef  opt.Opt[CatalogRef]        `json:"catalog_ref,omitzero"`
-	Config      opt.Opt[ModelConfig]       `json:"config,omitzero"`
+	Config      *ModelConfig               `json:"config,omitempty"`
 	Description opt.Opt[string]            `json:"description,omitzero"`
-	Enabled     opt.Opt[bool]              `json:"enabled,omitzero"`
-	Name        opt.Opt[string]            `json:"name,omitzero"`
+	Enabled     *bool                      `json:"enabled,omitempty"`
+	Name        *string                    `json:"name,omitempty"`
 	Pricing     opt.Opt[ModelPricingEntry] `json:"pricing,omitzero"`
+	PricingMode *PricingMode               `json:"pricing_mode,omitempty"`
+	ProviderID  *string                    `json:"provider_id,omitempty"`
 }
 
 // ModelUsage defines model for ModelUsage.
@@ -10137,8 +11048,7 @@ type MountCreate struct {
 
 // MountPage defines model for MountPage.
 type MountPage struct {
-	Items      []MountView     `json:"items"`
-	NextCursor opt.Opt[string] `json:"next_cursor,omitzero"`
+	Items []MountView `json:"items"`
 }
 
 // MountUpdate defines model for MountUpdate.
@@ -10200,16 +11110,17 @@ type NetworkMetrics struct {
 
 // NewThread defines model for NewThread.
 type NewThread struct {
-	AgentID         string                     `json:"agent_id"`
-	AgentRevisionID opt.Opt[string]            `json:"agent_revision_id,omitzero"`
-	BrowserBinding  opt.Opt[BrowserBinding]    `json:"browser_binding,omitzero"`
-	Delivery        *Delivery                  `json:"delivery,omitempty"`
-	Environments    *InitialMounts             `json:"environments,omitempty"`
-	Execution       opt.Opt[ExecutionOverride] `json:"execution,omitzero"`
-	Input           MessagePayload             `json:"input"`
-	Kind            *NewThreadKind             `json:"kind,omitempty"`
-	MCPHeaders      *MCPHeaders                `json:"mcp_headers,omitempty"`
-	Memories        *[]MemoryMount             `json:"memories,omitempty"`
+	AgentID         string                       `json:"agent_id"`
+	AgentRevisionID opt.Opt[string]              `json:"agent_revision_id,omitzero"`
+	BrowserBinding  opt.Opt[BrowserBindingInput] `json:"browser_binding,omitzero"`
+	BrowserBindings *BrowserBindingsInput        `json:"browser_bindings,omitempty"`
+	Delivery        *Delivery                    `json:"delivery,omitempty"`
+	Environments    *InitialMounts               `json:"environments,omitempty"`
+	Execution       opt.Opt[ExecutionOverride]   `json:"execution,omitzero"`
+	Input           MessagePayload               `json:"input"`
+	Kind            *NewThreadKind               `json:"kind,omitempty"`
+	MCPHeaders      *MCPHeaders                  `json:"mcp_headers,omitempty"`
+	Memories        *[]MemoryMount               `json:"memories,omitempty"`
 
 	// MessageHistory Pydantic AI ModelMessage JSON objects, validated by the Service. Imports completed user text, model text and closed tool-call/JSON-result exchanges; no instructions, media or suspended execution. At most 256 messages and 256 KiB of normalized JSON.
 	MessageHistory *MessageHistory `json:"message_history,omitempty"`
@@ -10482,7 +11393,7 @@ type OrganizationTarget struct {
 
 // OrganizationUpdate defines model for OrganizationUpdate.
 type OrganizationUpdate struct {
-	Name opt.Opt[string] `json:"name,omitzero"`
+	Name *string `json:"name,omitempty"`
 }
 
 // OutputAlternative defines model for OutputAlternative.
@@ -10725,6 +11636,12 @@ type PricingConstraint struct {
 // PricingConstraintKind defines model for PricingConstraintKind.
 type PricingConstraintKind string
 
+// PricingMode defines model for PricingMode.
+type PricingMode string
+
+// PricingStatus defines model for PricingStatus.
+type PricingStatus string
+
 // PrincipalSummary defines model for PrincipalSummary.
 type PrincipalSummary struct {
 	Email     opt.Opt[string] `json:"email"`
@@ -10761,9 +11678,9 @@ type Profile struct {
 
 // ProfileUpdate defines model for ProfileUpdate.
 type ProfileUpdate struct {
-	CurrentPassword opt.Opt[string] `json:"current_password,omitzero"`
-	Email           opt.Opt[string] `json:"email,omitzero"`
-	Name            opt.Opt[string] `json:"name,omitzero"`
+	CurrentPassword *string `json:"current_password,omitempty"`
+	Email           *string `json:"email,omitempty"`
+	Name            *string `json:"name,omitempty"`
 }
 
 // PromQLQuery defines model for PromQLQuery.
@@ -10870,17 +11787,16 @@ type ProviderType struct {
 
 // ProviderTypePage defines model for ProviderTypePage.
 type ProviderTypePage struct {
-	Items      []ProviderType  `json:"items"`
-	NextCursor opt.Opt[string] `json:"next_cursor"`
+	Items []ProviderType `json:"items"`
 }
 
 // ProviderUpdate defines model for ProviderUpdate.
 type ProviderUpdate struct {
-	Config       opt.Opt[map[string]JSONValue] `json:"config,omitzero"`
+	Config       *map[string]JSONValue         `json:"config,omitempty"`
 	Credential   opt.Opt[map[string]JSONValue] `json:"credential,omitzero"`
-	Enabled      opt.Opt[bool]                 `json:"enabled,omitzero"`
+	Enabled      *bool                         `json:"enabled,omitempty"`
 	ExtraHeaders *map[string]interface{}       `json:"extra_headers,omitempty"`
-	Name         opt.Opt[string]               `json:"name,omitzero"`
+	Name         *string                       `json:"name,omitempty"`
 }
 
 // PublicDestinations defines model for PublicDestinations.
@@ -10943,6 +11859,21 @@ type RangeQuery struct {
 
 // RangeQueryKind defines model for RangeQuery.Kind.
 type RangeQueryKind string
+
+// Read defines model for Read.
+type Read struct {
+	Action        ReadAction      `json:"action"`
+	Binding       opt.Opt[string] `json:"binding,omitzero"`
+	Encoding      *ReadEncoding   `json:"encoding,omitempty"`
+	EnvironmentID string          `json:"environment_id"`
+	Path          string          `json:"path"`
+}
+
+// ReadAction defines model for Read.Action.
+type ReadAction string
+
+// ReadEncoding defines model for Read.Encoding.
+type ReadEncoding string
 
 // ReadView defines model for ReadView.
 type ReadView string
@@ -11052,6 +11983,12 @@ type Reclamation struct {
 type Recognition struct {
 	DeviceID      string `json:"device_id"`
 	EnvironmentID string `json:"environment_id"`
+}
+
+// RecurrencePage defines model for RecurrencePage.
+type RecurrencePage struct {
+	Items      []FindingRecurrence `json:"items"`
+	NextCursor opt.Opt[string]     `json:"next_cursor"`
 }
 
 // Registered defines model for Registered.
@@ -11188,6 +12125,7 @@ type RevisionSummaryPage struct {
 
 // RevokedConnection defines model for RevokedConnection.
 type RevokedConnection struct {
+	Archived               bool                              `json:"archived"`
 	Auth                   ConnectionAuth                    `json:"auth"`
 	AuthorizationPending   bool                              `json:"authorization_pending"`
 	ClientSecretConfigured bool                              `json:"client_secret_configured"`
@@ -11241,6 +12179,51 @@ type RunAgentSummary struct {
 
 // RunAgentSummaryView defines model for RunAgentSummary.View.
 type RunAgentSummaryView string
+
+// RunCompact defines model for RunCompact.
+type RunCompact struct {
+	AgentID           string                      `json:"agent_id"`
+	AgentName         opt.Opt[string]             `json:"agent_name"`
+	AgentRevisionID   opt.Opt[string]             `json:"agent_revision_id"`
+	AppID             opt.Opt[string]             `json:"app_id,omitzero"`
+	Attempts          int                         `json:"attempts"`
+	CreatedAt         time.Time                   `json:"created_at"`
+	CurrentAttemptID  opt.Opt[string]             `json:"current_attempt_id"`
+	Failure           opt.Opt[FailureSummary]     `json:"failure"`
+	ID                string                      `json:"id"`
+	Input             Preview                     `json:"input"`
+	Lineage           RunCompactLineage           `json:"lineage"`
+	MaxAttempts       int                         `json:"max_attempts"`
+	OmittedSections   *[]string                   `json:"omitted_sections,omitempty"`
+	Output            Preview                     `json:"output"`
+	ParentRunID       opt.Opt[string]             `json:"parent_run_id"`
+	PrincipalID       string                      `json:"principal_id"`
+	RevisionSelection RunCompactRevisionSelection `json:"revision_selection"`
+	ScheduleOrigin    opt.Opt[ScheduleOrigin]     `json:"schedule_origin,omitzero"`
+	SealedAt          opt.Opt[time.Time]          `json:"sealed_at"`
+	SessionID         string                      `json:"session_id"`
+	SourceEntryID     opt.Opt[string]             `json:"source_entry_id"`
+	StartedAt         opt.Opt[time.Time]          `json:"started_at"`
+	Status            RunStatus                   `json:"status"`
+	ThreadID          string                      `json:"thread_id"`
+	Trigger           Trigger                     `json:"trigger"`
+	TriggerAppID      opt.Opt[string]             `json:"trigger_app_id,omitzero"`
+	UpdatedAt         time.Time                   `json:"updated_at"`
+	Usage             Preview                     `json:"usage"`
+	Version           int                         `json:"version"`
+	View              *RunCompactView             `json:"view,omitempty"`
+	WaitReason        opt.Opt[WaitReason]         `json:"wait_reason"`
+	WorkspaceID       string                      `json:"workspace_id"`
+}
+
+// RunCompactLineage defines model for RunCompact.Lineage.
+type RunCompactLineage string
+
+// RunCompactRevisionSelection defines model for RunCompact.RevisionSelection.
+type RunCompactRevisionSelection string
+
+// RunCompactView defines model for RunCompact.View.
+type RunCompactView string
 
 // RunConfiguration An accepted snapshot, independent of Agent definitions and Capability configuration.
 //
@@ -11349,53 +12332,41 @@ type RunPage struct {
 	NextCursor opt.Opt[string] `json:"next_cursor"`
 }
 
+// RunSample defines model for RunSample.
+type RunSample struct {
+	Kind  RunSampleKind `json:"kind"`
+	RunID string        `json:"run_id"`
+}
+
+// RunSampleKind defines model for RunSample.Kind.
+type RunSampleKind string
+
 // RunStatus defines model for RunStatus.
 type RunStatus string
 
 // RunSummary defines model for RunSummary.
 type RunSummary struct {
-	AgentID           string                      `json:"agent_id"`
-	AgentName         opt.Opt[string]             `json:"agent_name"`
-	AgentRevisionID   opt.Opt[string]             `json:"agent_revision_id"`
-	AppID             opt.Opt[string]             `json:"app_id,omitzero"`
-	Attempts          int                         `json:"attempts"`
-	CreatedAt         time.Time                   `json:"created_at"`
-	CurrentAttemptID  opt.Opt[string]             `json:"current_attempt_id"`
-	Failure           opt.Opt[FailureSummary]     `json:"failure"`
-	ID                string                      `json:"id"`
-	Input             Preview                     `json:"input"`
-	Lineage           RunSummaryLineage           `json:"lineage"`
-	MaxAttempts       int                         `json:"max_attempts"`
-	OmittedSections   *[]string                   `json:"omitted_sections,omitempty"`
-	Output            Preview                     `json:"output"`
-	ParentRunID       opt.Opt[string]             `json:"parent_run_id"`
-	PrincipalID       string                      `json:"principal_id"`
-	RevisionSelection RunSummaryRevisionSelection `json:"revision_selection"`
-	ScheduleOrigin    opt.Opt[ScheduleOrigin]     `json:"schedule_origin,omitzero"`
-	SealedAt          opt.Opt[time.Time]          `json:"sealed_at"`
-	SessionID         string                      `json:"session_id"`
-	SourceEntryID     opt.Opt[string]             `json:"source_entry_id"`
-	StartedAt         opt.Opt[time.Time]          `json:"started_at"`
-	Status            RunStatus                   `json:"status"`
-	ThreadID          string                      `json:"thread_id"`
-	Trigger           Trigger                     `json:"trigger"`
-	TriggerAppID      opt.Opt[string]             `json:"trigger_app_id,omitzero"`
-	UpdatedAt         time.Time                   `json:"updated_at"`
-	Usage             Preview                     `json:"usage"`
-	Version           int                         `json:"version"`
-	View              *RunSummaryView             `json:"view,omitempty"`
-	WaitReason        opt.Opt[WaitReason]         `json:"wait_reason"`
-	WorkspaceID       string                      `json:"workspace_id"`
+	Cancelled     *int              `json:"cancelled,omitempty"`
+	Completed     *int              `json:"completed,omitempty"`
+	Failed        *int              `json:"failed,omitempty"`
+	Groups        []RunSummaryGroup `json:"groups"`
+	OmittedGroups int               `json:"omitted_groups"`
+	Retried       *int              `json:"retried,omitempty"`
+	Total         *int              `json:"total,omitempty"`
 }
 
-// RunSummaryLineage defines model for RunSummary.Lineage.
-type RunSummaryLineage string
-
-// RunSummaryRevisionSelection defines model for RunSummary.RevisionSelection.
-type RunSummaryRevisionSelection string
-
-// RunSummaryView defines model for RunSummary.View.
-type RunSummaryView string
+// RunSummaryGroup defines model for RunSummaryGroup.
+type RunSummaryGroup struct {
+	AgentID         string          `json:"agent_id"`
+	AgentName       string          `json:"agent_name"`
+	AgentRevisionID opt.Opt[string] `json:"agent_revision_id"`
+	Cancelled       *int            `json:"cancelled,omitempty"`
+	Completed       *int            `json:"completed,omitempty"`
+	Failed          *int            `json:"failed,omitempty"`
+	Retried         *int            `json:"retried,omitempty"`
+	Samples         []RunSample     `json:"samples"`
+	Total           *int            `json:"total,omitempty"`
+}
 
 // RunUsage defines model for RunUsage.
 type RunUsage struct {
@@ -11420,6 +12391,7 @@ type RunView struct {
 	AppID             opt.Opt[string]               `json:"app_id,omitzero"`
 	Attempts          int                           `json:"attempts"`
 	BrowserBinding    opt.Opt[BrowserBinding]       `json:"browser_binding,omitzero"`
+	BrowserBindings   *[]BrowserBinding             `json:"browser_bindings,omitempty"`
 	CancelRequestedAt opt.Opt[time.Time]            `json:"cancel_requested_at"`
 	CreatedAt         time.Time                     `json:"created_at"`
 	CurrentAttemptID  opt.Opt[string]               `json:"current_attempt_id"`
@@ -11560,11 +12532,12 @@ type ScheduleDuplicate struct {
 
 // ScheduleInvocation defines model for ScheduleInvocation.
 type ScheduleInvocation struct {
-	AgentID         string                  `json:"agent_id"`
-	AgentRevisionID opt.Opt[string]         `json:"agent_revision_id"`
-	BrowserBinding  opt.Opt[BrowserBinding] `json:"browser_binding,omitzero"`
-	Environments    *InitialMounts          `json:"environments,omitempty"`
-	Memories        *[]MemoryMount          `json:"memories,omitempty"`
+	AgentID         string                       `json:"agent_id"`
+	AgentRevisionID opt.Opt[string]              `json:"agent_revision_id"`
+	BrowserBinding  opt.Opt[BrowserBindingInput] `json:"browser_binding,omitzero"`
+	BrowserBindings *BrowserBindingsInput        `json:"browser_bindings,omitempty"`
+	Environments    *InitialMounts               `json:"environments,omitempty"`
+	Memories        *[]MemoryMount               `json:"memories,omitempty"`
 
 	// Options What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.
 	Options *RunOptions    `json:"options,omitempty"`
@@ -11637,13 +12610,15 @@ type ScheduleTrigger string
 
 // ScheduleUpdate defines model for ScheduleUpdate.
 type ScheduleUpdate struct {
-	Description        opt.Opt[string]             `json:"description,omitzero"`
-	Invocation         opt.Opt[ScheduleInvocation] `json:"invocation,omitzero"`
-	Labels             opt.Opt[map[string]string]  `json:"labels,omitzero"`
-	MaxLatenessSeconds opt.Opt[int]                `json:"max_lateness_seconds,omitzero"`
-	Name               opt.Opt[string]             `json:"name,omitzero"`
-	Schedule           opt.Opt[ScheduleRule]       `json:"schedule,omitzero"`
-	Target             opt.Opt[ScheduleTarget]     `json:"target,omitzero"`
+	Description        opt.Opt[string]     `json:"description,omitzero"`
+	Invocation         *ScheduleInvocation `json:"invocation,omitempty"`
+	Labels             *map[string]string  `json:"labels,omitempty"`
+	MaxLatenessSeconds *int                `json:"max_lateness_seconds,omitempty"`
+	Name               *string             `json:"name,omitempty"`
+	Schedule           *ScheduleRule       `json:"schedule,omitempty"`
+
+	// Target Omitted IDs create a session and, for thread mode, one empty reusable thread.
+	Target *ScheduleTarget `json:"target,omitempty"`
 }
 
 // SecretReference defines model for SecretReference.
@@ -11664,13 +12639,6 @@ type SecurityAdvisory struct {
 
 // SecurityAdvisorySeverity defines model for SecurityAdvisory.Severity.
 type SecurityAdvisorySeverity string
-
-// SelectedTrace defines model for SelectedTrace.
-type SelectedTrace struct {
-	RunID     string          `json:"run_id"`
-	SessionID opt.Opt[string] `json:"session_id,omitzero"`
-	TraceID   string          `json:"trace_id"`
-}
 
 // Selection defines model for Selection.
 type Selection struct {
@@ -11717,10 +12685,10 @@ type ServiceAccountPage struct {
 
 // ServiceAccountUpdate defines model for ServiceAccountUpdate.
 type ServiceAccountUpdate struct {
-	Description opt.Opt[string]                     `json:"description,omitzero"`
-	Name        opt.Opt[string]                     `json:"name,omitzero"`
-	Role        opt.Opt[string]                     `json:"role,omitzero"`
-	Status      opt.Opt[ServiceAccountUpdateStatus] `json:"status,omitzero"`
+	Description opt.Opt[string]             `json:"description,omitzero"`
+	Name        *string                     `json:"name,omitempty"`
+	Role        *string                     `json:"role,omitempty"`
+	Status      *ServiceAccountUpdateStatus `json:"status,omitempty"`
 }
 
 // ServiceAccountUpdateStatus defines model for ServiceAccountUpdate.Status.
@@ -11876,11 +12844,13 @@ type SessionSummaryPage struct {
 
 // SessionUpdate defines model for SessionUpdate.
 type SessionUpdate struct {
-	AutoRecreateLostEnvironment *bool                          `json:"auto_recreate_lost_environment,omitempty"`
-	Labels                      opt.Opt[map[string]string]     `json:"labels,omitzero"`
-	Memory                      opt.Opt[SessionMemorySettings] `json:"memory,omitzero"`
-	Origin                      opt.Opt[SessionOrigin]         `json:"origin,omitzero"`
-	Title                       opt.Opt[string]                `json:"title,omitzero"`
+	AutoRecreateLostEnvironment *bool              `json:"auto_recreate_lost_environment,omitempty"`
+	Labels                      *map[string]string `json:"labels,omitempty"`
+
+	// Memory Participation and complete Space selection; policy belongs to each Space.
+	Memory *SessionMemorySettings `json:"memory,omitempty"`
+	Origin opt.Opt[SessionOrigin] `json:"origin,omitzero"`
+	Title  opt.Opt[string]        `json:"title,omitzero"`
 }
 
 // SessionUsage defines model for SessionUsage.
@@ -11938,6 +12908,16 @@ type SharedSkillSync struct {
 // SharedSkillSyncMode defines model for SharedSkillSync.Mode.
 type SharedSkillSyncMode string
 
+// ShellCommandTrigger Match the executable basename and an optional literal argument prefix.
+type ShellCommandTrigger struct {
+	Executable  string                  `json:"executable"`
+	Kind        ShellCommandTriggerKind `json:"kind"`
+	Subcommands *[]string               `json:"subcommands,omitempty"`
+}
+
+// ShellCommandTriggerKind defines model for ShellCommandTrigger.Kind.
+type ShellCommandTriggerKind string
+
 // ShellPreview defines model for ShellPreview.
 type ShellPreview struct {
 	Status ProcessStatusProjection `json:"status"`
@@ -11992,18 +12972,20 @@ type SkillFile struct {
 
 // SkillManifest The frozen configuration of a skill revision: what its SKILL.md declares and the exact package bytes.
 type SkillManifest struct {
-	Description   string      `json:"description"`
-	Files         []SkillFile `json:"files"`
-	Name          string      `json:"name"`
-	PackageDigest string      `json:"package_digest"`
-	PackageSize   int         `json:"package_size"`
+	Description          string        `json:"description"`
+	ExposeInInstructions opt.Opt[bool] `json:"expose_in_instructions,omitzero"`
+	Files                []SkillFile   `json:"files"`
+	Name                 string        `json:"name"`
+	PackageDigest        string        `json:"package_digest"`
+	PackageSize          int           `json:"package_size"`
 
 	// Root The archive directory holding SKILL.md: "" or "<directory>/"
 	Root string `json:"root"`
 
 	// Size Expanded bytes of all files
-	Size   int                  `json:"size"`
-	Source SkillManifest_Source `json:"source"`
+	Size     int                  `json:"size"`
+	Source   SkillManifest_Source `json:"source"`
+	Triggers *[]SkillTrigger      `json:"triggers,omitempty"`
 }
 
 // SkillManifest_Source defines model for SkillManifest.Source.
@@ -12011,11 +12993,33 @@ type SkillManifest_Source struct {
 	union json.RawMessage
 }
 
+// SkillOverride defines model for SkillOverride.
+type SkillOverride struct {
+	ExposeInInstructions opt.Opt[bool]                 `json:"expose_in_instructions,omitzero"`
+	TriggerOverride      opt.Opt[SkillTriggerOverride] `json:"trigger_override,omitzero"`
+}
+
 // SkillPage defines model for SkillPage.
 type SkillPage struct {
 	Items      []Skill         `json:"items"`
 	NextCursor opt.Opt[string] `json:"next_cursor"`
 }
+
+// SkillPolicy Instruction catalog and review delivery for the Agent's bound skills.
+type SkillPolicy struct {
+	BuiltinOverrides       *map[string]SkillOverride              `json:"builtin_overrides,omitempty"`
+	GateMode               *SkillPolicyGateMode                   `json:"gate_mode,omitempty"`
+	InstructionCatalog     opt.Opt[SkillPolicyInstructionCatalog] `json:"instruction_catalog,omitzero"`
+	MaxBlocksPerSkill      *int                                   `json:"max_blocks_per_skill,omitempty"`
+	MaxInlineBytes         *int                                   `json:"max_inline_bytes,omitempty"`
+	MaxSkillsPerCheckpoint *int                                   `json:"max_skills_per_checkpoint,omitempty"`
+}
+
+// SkillPolicyGateMode defines model for SkillPolicy.GateMode.
+type SkillPolicyGateMode string
+
+// SkillPolicyInstructionCatalog defines model for SkillPolicy.InstructionCatalog.
+type SkillPolicyInstructionCatalog string
 
 // SkillRevision defines model for SkillRevision.
 type SkillRevision struct {
@@ -12063,8 +13067,10 @@ type SkillRevisionSummary_Source struct {
 
 // SkillSelection defines model for SkillSelection.
 type SkillSelection struct {
-	RevisionID opt.Opt[string] `json:"revision_id,omitzero"`
-	SkillID    string          `json:"skill_id"`
+	ExposeInInstructions opt.Opt[bool]                 `json:"expose_in_instructions,omitzero"`
+	RevisionID           opt.Opt[string]               `json:"revision_id,omitzero"`
+	SkillID              string                        `json:"skill_id"`
+	TriggerOverride      opt.Opt[SkillTriggerOverride] `json:"trigger_override,omitzero"`
 }
 
 // SkillSync defines model for SkillSync.
@@ -12072,11 +13078,25 @@ type SkillSync struct {
 	union json.RawMessage
 }
 
+// SkillTrigger defines model for SkillTrigger.
+type SkillTrigger struct {
+	union json.RawMessage
+}
+
+// SkillTriggerOverride Inherit, clear, replace, or append to a skill's declared triggers.
+type SkillTriggerOverride struct {
+	Mode  *SkillTriggerOverrideMode `json:"mode,omitempty"`
+	Rules *[]SkillTrigger           `json:"rules,omitempty"`
+}
+
+// SkillTriggerOverrideMode defines model for SkillTriggerOverride.Mode.
+type SkillTriggerOverrideMode string
+
 // SkillUpdate defines model for SkillUpdate.
 type SkillUpdate struct {
-	Description opt.Opt[string]            `json:"description,omitzero"`
-	Labels      opt.Opt[map[string]string] `json:"labels,omitzero"`
-	Name        opt.Opt[string]            `json:"name,omitzero"`
+	Description opt.Opt[string]    `json:"description,omitzero"`
+	Labels      *map[string]string `json:"labels,omitempty"`
+	Name        *string            `json:"name,omitempty"`
 }
 
 // SkillValidate A package to read and check as creating a skill or revision would, storing nothing.
@@ -12146,12 +13166,6 @@ type Span struct {
 
 // SpanStatus defines model for Span.Status.
 type SpanStatus string
-
-// SpanContentPage A matching span's selected content, or no items when the trace has no such span.
-type SpanContentPage struct {
-	Items      []TextRead      `json:"items"`
-	NextCursor opt.Opt[string] `json:"next_cursor"`
-}
 
 // SpanEvent Something the span recorded at one moment, such as an exception.
 type SpanEvent struct {
@@ -12354,12 +13368,14 @@ type SubscriptionPage struct {
 
 // SubscriptionUpdate Secret replacement applies only to newly queued deliveries.
 type SubscriptionUpdate struct {
-	Enabled       opt.Opt[bool]               `json:"enabled,omitzero"`
-	Filter        opt.Opt[SubscriptionFilter] `json:"filter,omitzero"`
-	Kinds         opt.Opt[[]LifecycleKind]    `json:"kinds,omitzero"`
-	Name          opt.Opt[string]             `json:"name,omitzero"`
-	SigningSecret opt.Opt[string]             `json:"signing_secret,omitzero"`
-	URL           opt.Opt[string]             `json:"url,omitzero"`
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Filter Absent fields match every event; a specified identity must exist and match.
+	Filter        *SubscriptionFilter `json:"filter,omitempty"`
+	Kinds         *[]LifecycleKind    `json:"kinds,omitempty"`
+	Name          *string             `json:"name,omitempty"`
+	SigningSecret *string             `json:"signing_secret,omitempty"`
+	URL           *string             `json:"url,omitempty"`
 }
 
 // SuccessfulResponse defines model for SuccessfulResponse.
@@ -12402,6 +13418,9 @@ type SystemMetrics struct {
 
 // SystemPreset defines model for SystemPreset.
 type SystemPreset string
+
+// TakeoverBrowserBody defines model for TakeoverBrowserBody.
+type TakeoverBrowserBody = BrowserTakeover
 
 // Target defines model for Target.
 type Target struct {
@@ -12462,12 +13481,12 @@ type TemplatePage struct {
 // existing ones keep their accepted recipe. Idle timers apply live to instances that inherit them. `enabled: false`
 // refuses new environments, including reserved ones never created; created ones keep working.
 type TemplateUpdate struct {
-	Config      opt.Opt[TemplateConfig]    `json:"config,omitzero"`
-	Description opt.Opt[string]            `json:"description,omitzero"`
-	Enabled     opt.Opt[bool]              `json:"enabled,omitzero"`
-	Labels      opt.Opt[map[string]string] `json:"labels,omitzero"`
-	Name        opt.Opt[string]            `json:"name,omitzero"`
-	ProviderID  opt.Opt[string]            `json:"provider_id,omitzero"`
+	Config      *TemplateConfig    `json:"config,omitempty"`
+	Description opt.Opt[string]    `json:"description,omitzero"`
+	Enabled     *bool              `json:"enabled,omitempty"`
+	Labels      *map[string]string `json:"labels,omitempty"`
+	Name        *string            `json:"name,omitempty"`
+	ProviderID  *string            `json:"provider_id,omitempty"`
 }
 
 // TextPart defines model for TextPart.
@@ -12500,6 +13519,44 @@ type TextReadMediaType string
 
 // TextReadRepresentation defines model for TextRead.Representation.
 type TextReadRepresentation string
+
+// ThemeView defines model for ThemeView.
+type ThemeView struct {
+	Appearance    *ThemeViewAppearance           `json:"appearance,omitempty"`
+	Description   opt.Opt[ThemeView_Description] `json:"description,omitzero"`
+	FaviconURL    opt.Opt[string]                `json:"favicon_url,omitzero"`
+	ID            string                         `json:"id"`
+	Label         ThemeView_Label                `json:"label"`
+	LogoURL       opt.Opt[string]                `json:"logo_url,omitzero"`
+	Preview       *[]string                      `json:"preview,omitempty"`
+	StylesheetURL string                         `json:"stylesheet_url"`
+	Title         opt.Opt[string]                `json:"title,omitzero"`
+}
+
+// ThemeViewAppearance defines model for ThemeView.Appearance.
+type ThemeViewAppearance string
+
+// ThemeViewDescription0 defines model for ThemeView.Description.0.
+type ThemeViewDescription0 = string
+
+// ThemeViewDescription1 defines model for ThemeView.Description.1.
+type ThemeViewDescription1 map[string]string
+
+// ThemeView_Description defines model for ThemeView.Description.
+type ThemeView_Description struct {
+	union json.RawMessage
+}
+
+// ThemeViewLabel0 defines model for ThemeView.Label.0.
+type ThemeViewLabel0 = string
+
+// ThemeViewLabel1 defines model for ThemeView.Label.1.
+type ThemeViewLabel1 map[string]string
+
+// ThemeView_Label defines model for ThemeView.Label.
+type ThemeView_Label struct {
+	union json.RawMessage
+}
 
 // ThreadDetail defines model for ThreadDetail.
 type ThreadDetail struct {
@@ -12632,8 +13689,8 @@ type ThreadSummaryPage struct {
 // ThreadUpdate defines model for ThreadUpdate.
 type ThreadUpdate struct {
 	Execution  opt.Opt[ExecutionOverride] `json:"execution,omitzero"`
-	Labels     opt.Opt[map[string]string] `json:"labels,omitzero"`
-	MCPHeaders opt.Opt[MCPHeaders]        `json:"mcp_headers,omitzero"`
+	Labels     *map[string]string         `json:"labels,omitempty"`
+	MCPHeaders *MCPHeaders                `json:"mcp_headers,omitempty"`
 }
 
 // ThreadView defines model for ThreadView.
@@ -12696,6 +13753,15 @@ type ToolExecutionOverride struct {
 // ToolExecutionOverrideMode defines model for ToolExecutionOverride.Mode.
 type ToolExecutionOverrideMode string
 
+// ToolGroupTrigger Match a prepared tool's ToolSearch group membership.
+type ToolGroupTrigger struct {
+	Group string               `json:"group"`
+	Kind  ToolGroupTriggerKind `json:"kind"`
+}
+
+// ToolGroupTriggerKind defines model for ToolGroupTrigger.Kind.
+type ToolGroupTriggerKind string
+
 // ToolInfo defines model for ToolInfo.
 type ToolInfo struct {
 	Annotations     *map[string]JSONValue         `json:"annotations,omitempty"`
@@ -12709,8 +13775,7 @@ type ToolInfo struct {
 
 // ToolPage defines model for ToolPage.
 type ToolPage struct {
-	Items      []ToolInfo      `json:"items"`
-	NextCursor opt.Opt[string] `json:"next_cursor"`
+	Items []ToolInfo `json:"items"`
 }
 
 // ToolPermissionMode defines model for ToolPermissionMode.
@@ -12784,6 +13849,15 @@ type ToolSelection struct {
 	Enabled    *bool                  `json:"enabled,omitempty"`
 	Permission *ToolPermissionSetting `json:"permission,omitempty"`
 }
+
+// ToolTrigger Match an exact stable tool ID or an explicit namespace prefix.
+type ToolTrigger struct {
+	Kind   ToolTriggerKind `json:"kind"`
+	ToolID string          `json:"tool_id"`
+}
+
+// ToolTriggerKind defines model for ToolTrigger.Kind.
+type ToolTriggerKind string
 
 // ToolsetCatalog defines model for ToolsetCatalog.
 type ToolsetCatalog struct {
@@ -12867,8 +13941,8 @@ type TriggerPage struct {
 
 // TriggerUpdate defines model for TriggerUpdate.
 type TriggerUpdate struct {
-	Name   opt.Opt[string] `json:"name,omitzero"`
-	Target opt.Opt[Target] `json:"target,omitzero"`
+	Name   *string `json:"name,omitempty"`
+	Target *Target `json:"target,omitempty"`
 }
 
 // TypedQuery defines model for TypedQuery.
@@ -12975,6 +14049,11 @@ type UsageLimit struct {
 // The request count is tracked by Pydantic AI, and the request limit is checked at the start of each step of the
 // agent loop. Token counts are provided in responses from the model, and the token limits are checked after each response.
 //
+// The limits are checked against the run's [`RunUsage`][pydantic_ai.usage.RunUsage], which starts from the usage
+// the run carries in. A run given `conversation=` or `usage=` counts on from that usage, so the limits cover the
+// earlier runs as well as this one. A run given only `message_history=` starts from zero. To limit what each turn of
+// a conversation adds, see [Limiting each turn of a conversation](../agent.md#limiting-each-turn-of-a-conversation).
+//
 // Each of the limits can be set to `None` to disable that limit.
 type UsageLimits struct {
 	CostLimit                  opt.Opt[string] `json:"cost_limit,omitzero"`
@@ -13044,6 +14123,18 @@ type VideoInputPolicy struct {
 
 // VideoURLType defines model for VideoUrlType.
 type VideoURLType string
+
+// ViewportHeight defines model for ViewportHeight.
+type ViewportHeight = int
+
+// ViewportSize defines model for ViewportSize.
+type ViewportSize struct {
+	Height ViewportHeight `json:"height"`
+	Width  ViewportWidth  `json:"width"`
+}
+
+// ViewportWidth defines model for ViewportWidth.
+type ViewportWidth = int
 
 // VMBackend defines model for VmBackend.
 type VMBackend string
@@ -13140,48 +14231,21 @@ type WorkspaceStorage struct {
 
 // WorkspaceUpdate defines model for WorkspaceUpdate.
 type WorkspaceUpdate struct {
-	Name opt.Opt[string] `json:"name,omitzero"`
+	Name *string `json:"name,omitempty"`
 }
 
-// A13NServiceRunsBrowsersSchemasTakeover defines model for a13n_service__runs__browsers__schemas__Takeover.
-type A13NServiceRunsBrowsersSchemasTakeover struct {
-	LeaseSeconds opt.Opt[int] `json:"lease_seconds,omitzero"`
-	ThreadID     string       `json:"thread_id"`
+// Write defines model for Write.
+type Write struct {
+	Action        WriteAction `json:"action"`
+	Binding       string      `json:"binding"`
+	Content       string      `json:"content"`
+	EnvironmentID string      `json:"environment_id"`
+	Path          string      `json:"path"`
+	Revision      string      `json:"revision"`
 }
 
-// A13NServiceRunsBrowsersSchemasViewer Sensitive, authorized control response; excluded from ordinary Browser reads.
-type A13NServiceRunsBrowsersSchemasViewer struct {
-	Episode    int                                           `json:"episode"`
-	ExpiresAt  time.Time                                     `json:"expires_at"`
-	Generation opt.Opt[int]                                  `json:"generation,omitzero"`
-	Password   opt.Opt[string]                               `json:"password,omitzero"`
-	Protocol   *A13NServiceRunsBrowsersSchemasViewerProtocol `json:"protocol,omitempty"`
-	Token      opt.Opt[string]                               `json:"token,omitzero"`
-	URL        string                                        `json:"url"`
-}
-
-// A13NServiceRunsBrowsersSchemasViewerProtocol defines model for A13NServiceRunsBrowsersSchemasViewer.Protocol.
-type A13NServiceRunsBrowsersSchemasViewerProtocol string
-
-// A13NServiceRunsEnvironmentsDesktopSchemasTakeover defines model for a13n_service__runs__environments__desktop__schemas__Takeover.
-type A13NServiceRunsEnvironmentsDesktopSchemasTakeover struct {
-	LeaseSeconds opt.Opt[int] `json:"lease_seconds,omitzero"`
-	ThreadID     string       `json:"thread_id"`
-}
-
-// A13NServiceRunsEnvironmentsDesktopSchemasViewer defines model for a13n_service__runs__environments__desktop__schemas__Viewer.
-type A13NServiceRunsEnvironmentsDesktopSchemasViewer struct {
-	Episode      int                                                 `json:"episode"`
-	ExpiresAt    time.Time                                           `json:"expires_at"`
-	Generation   int                                                 `json:"generation"`
-	Mode         A13NServiceRunsEnvironmentsDesktopSchemasViewerMode `json:"mode"`
-	Password     string                                              `json:"password"`
-	ViewerID     opt.Opt[string]                                     `json:"viewer_id,omitzero"`
-	WebsocketURL string                                              `json:"websocket_url"`
-}
-
-// A13NServiceRunsEnvironmentsDesktopSchemasViewerMode defines model for A13NServiceRunsEnvironmentsDesktopSchemasViewer.Mode.
-type A13NServiceRunsEnvironmentsDesktopSchemasViewerMode string
+// WriteAction defines model for Write.Action.
+type WriteAction string
 
 // Error How every failure answers, whatever its status.
 type Error = ErrorEnvelope
@@ -13300,11 +14364,21 @@ type ReadBuiltinSkillArchiveParams struct {
 	PackageDigest *string `form:"package_digest,omitempty" json:"package_digest,omitempty"`
 }
 
-// ListConnectionsParams defines parameters for ListConnections.
-type ListConnectionsParams struct {
+// ListCloudflareDeploymentsParams defines parameters for ListCloudflareDeployments.
+type ListCloudflareDeploymentsParams struct {
 	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
+
+// ListConnectionsParams defines parameters for ListConnections.
+type ListConnectionsParams struct {
+	Limit       *int                              `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor      *string                           `form:"cursor,omitempty" json:"cursor,omitempty"`
+	ArchiveView *ListConnectionsParamsArchiveView `form:"archive_view,omitempty" json:"archive_view,omitempty"`
+}
+
+// ListConnectionsParamsArchiveView defines parameters for ListConnections.
+type ListConnectionsParamsArchiveView string
 
 // CompleteAuthorizationParams defines parameters for CompleteAuthorization.
 type CompleteAuthorizationParams struct {
@@ -13411,9 +14485,6 @@ type ListConnectorTriggersParams struct {
 	Cursor       *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
-// TransitionConnectorTriggerParamsCommand defines parameters for TransitionConnectorTrigger.
-type TransitionConnectorTriggerParamsCommand string
-
 // ListDevicesParams defines parameters for ListDevices.
 type ListDevicesParams struct {
 	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
@@ -13465,6 +14536,11 @@ type ListEnvironmentCredentialSessionsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// AccessInstanceFiles200JSONResponseBody defines parameters for AccessInstanceFiles.
+type AccessInstanceFiles200JSONResponseBody struct {
+	union json.RawMessage
+}
+
 // GetKubernetesEnvironmentLogsParams defines parameters for GetKubernetesEnvironmentLogs.
 type GetKubernetesEnvironmentLogsParams struct {
 	Container *string `form:"container,omitempty" json:"container,omitempty"`
@@ -13492,6 +14568,12 @@ type ListFindingsParams struct {
 	Closed     *bool       `form:"closed,omitempty" json:"closed,omitempty"`
 	Limit      *int        `form:"limit,omitempty" json:"limit,omitempty"`
 	Cursor     *string     `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListFindingRecurrencesParams defines parameters for ListFindingRecurrences.
+type ListFindingRecurrencesParams struct {
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListMCPServersParams defines parameters for ListMCPServers.
@@ -13643,10 +14725,17 @@ type ListModelProvidersParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// PreviewModelCatalogPricingParams defines parameters for PreviewModelCatalogPricing.
+type PreviewModelCatalogPricingParams struct {
+	ModelName string  `form:"model_name" json:"model_name"`
+	ModelAPI  *string `form:"model_api,omitempty" json:"model_api,omitempty"`
+}
+
 // ListModelsParams defines parameters for ListModels.
 type ListModelsParams struct {
-	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit                *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor               *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+	IncludePricingStatus *bool   `form:"include_pricing_status,omitempty" json:"include_pricing_status,omitempty"`
 }
 
 // ListOrganizationsParams defines parameters for ListOrganizations.
@@ -13669,6 +14758,12 @@ type ListOrganizationGrantsParams struct {
 
 // ListOrganizationInvitationsParams defines parameters for ListOrganizationInvitations.
 type ListOrganizationInvitationsParams struct {
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListOrganizationInviteLinksParams defines parameters for ListOrganizationInviteLinks.
+type ListOrganizationInviteLinksParams struct {
 	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
@@ -13712,12 +14807,31 @@ type ListRunsParams struct {
 	Status        *ListRunsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 	CreatedAfter  *time.Time            `form:"created_after,omitempty" json:"created_after,omitempty"`
 	CreatedBefore *time.Time            `form:"created_before,omitempty" json:"created_before,omitempty"`
-	Limit         *int                  `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor        *string               `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// SealedAfter Inclusive lower bound on Run seal time.
+	SealedAfter *time.Time `form:"sealed_after,omitempty" json:"sealed_after,omitempty"`
+
+	// SealedBefore Exclusive upper bound on Run seal time.
+	SealedBefore    *time.Time `form:"sealed_before,omitempty" json:"sealed_before,omitempty"`
+	AgentRevisionID *string    `form:"agent_revision_id,omitempty" json:"agent_revision_id,omitempty"`
+	Limit           *int       `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor          *string    `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListRunsParamsStatus defines parameters for ListRuns.
 type ListRunsParamsStatus string
+
+// SummarizeRunsParams defines parameters for SummarizeRuns.
+type SummarizeRunsParams struct {
+	// SealedAfter Exclusive lower bound on Run seal time.
+	SealedAfter time.Time `form:"sealed_after" json:"sealed_after"`
+
+	// SealedBefore Inclusive upper bound; defaults to now.
+	SealedBefore    *time.Time `form:"sealed_before,omitempty" json:"sealed_before,omitempty"`
+	AgentID         *string    `form:"agent_id,omitempty" json:"agent_id,omitempty"`
+	AgentRevisionID *string    `form:"agent_revision_id,omitempty" json:"agent_revision_id,omitempty"`
+	SessionIds      *[]string  `form:"session_ids,omitempty" json:"session_ids,omitempty"`
+}
 
 // GetRunParams defines parameters for GetRun.
 type GetRunParams struct {
@@ -14014,19 +15128,21 @@ type ListThreads200JSONResponseBody struct {
 	union json.RawMessage
 }
 
+// AccessMountedFiles200JSONResponseBody defines parameters for AccessMountedFiles.
+type AccessMountedFiles200JSONResponseBody struct {
+	union json.RawMessage
+}
+
 // ListInboxParams defines parameters for ListInbox.
 type ListInboxParams struct {
 	Status *[]EntryStatus `form:"status,omitempty" json:"status,omitempty"`
 
 	// View Use compact for discovery; detailed preserves the original response.
-	View   *ReadView            `form:"view,omitempty" json:"view,omitempty"`
-	Kind   *ListInboxParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
-	Limit  *int                 `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor *string              `form:"cursor,omitempty" json:"cursor,omitempty"`
+	View   *ReadView  `form:"view,omitempty" json:"view,omitempty"`
+	Kind   *EntryKind `form:"kind,omitempty" json:"kind,omitempty"`
+	Limit  *int       `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string    `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
-
-// ListInboxParamsKind defines parameters for ListInbox.
-type ListInboxParamsKind string
 
 // ListInbox200JSONResponseBody defines parameters for ListInbox.
 type ListInbox200JSONResponseBody struct {
@@ -14406,6 +15522,12 @@ type ListWorkspaceInvitationsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// ListWorkspaceInviteLinksParams defines parameters for ListWorkspaceInviteLinks.
+type ListWorkspaceInviteLinksParams struct {
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // ListWorkspaceKeysParams defines parameters for ListWorkspaceKeys.
 type ListWorkspaceKeysParams struct {
 	PrincipalID *string `form:"principal_id,omitempty" json:"principal_id,omitempty"`
@@ -14417,6 +15539,13 @@ type ListWorkspaceKeysParams struct {
 type ListServiceAccountsParams struct {
 	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListServiceAccountConnectionsParams defines parameters for ListServiceAccountConnections.
+type ListServiceAccountConnectionsParams struct {
+	Limit     *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+	ReadyOnly *bool   `form:"ready_only,omitempty" json:"ready_only,omitempty"`
 }
 
 // ListServiceAccountKeysParams defines parameters for ListServiceAccountKeys.
@@ -14470,11 +15599,14 @@ type CreateBrowserJSONRequestBody = BrowserCreate
 // AttachBrowserJSONRequestBody defines body for AttachBrowser for application/json ContentType.
 type AttachBrowserJSONRequestBody = BrowserAttach
 
+// ChangeBrowserGeometryJSONRequestBody defines body for ChangeBrowserGeometry for application/json ContentType.
+type ChangeBrowserGeometryJSONRequestBody = GeometryChange
+
 // RenewBrowserControlJSONRequestBody defines body for RenewBrowserControl for application/json ContentType.
 type RenewBrowserControlJSONRequestBody = RenewControl
 
 // TakeoverBrowserJSONRequestBody defines body for TakeoverBrowser for application/json ContentType.
-type TakeoverBrowserJSONRequestBody = A13NServiceRunsBrowsersSchemasTakeover
+type TakeoverBrowserJSONRequestBody = TakeoverBrowserBody
 
 // RegisterClientEnvironmentJSONRequestBody defines body for RegisterClientEnvironment for application/json ContentType.
 type RegisterClientEnvironmentJSONRequestBody = Registration
@@ -14511,6 +15643,9 @@ type UpdateConnectionJSONRequestBody = ConnectionUpdate
 
 // AuthorizeConnectionJSONRequestBody defines body for AuthorizeConnection for application/json ContentType.
 type AuthorizeConnectionJSONRequestBody = AuthorizationRequest
+
+// ExecuteConnectionToolJSONRequestBody defines body for ExecuteConnectionTool for application/json ContentType.
+type ExecuteConnectionToolJSONRequestBody = DirectArguments
 
 // CreateConnectorProviderJSONRequestBody defines body for CreateConnectorProvider for application/json ContentType.
 type CreateConnectorProviderJSONRequestBody = ProviderCreate
@@ -14573,10 +15708,13 @@ type SetEnvironmentDebugHoldJSONRequestBody = DebugHold
 type RenewDesktopControlJSONRequestBody = Renew
 
 // TakeOverDesktopJSONRequestBody defines body for TakeOverDesktop for application/json ContentType.
-type TakeOverDesktopJSONRequestBody = A13NServiceRunsEnvironmentsDesktopSchemasTakeover
+type TakeOverDesktopJSONRequestBody = DesktopTakeover
 
 // OpenDesktopViewerJSONRequestBody defines body for OpenDesktopViewer for application/json ContentType.
 type OpenDesktopViewerJSONRequestBody = OpenViewer
+
+// AccessInstanceFilesJSONRequestBody defines body for AccessInstanceFiles for application/json ContentType.
+type AccessInstanceFilesJSONRequestBody = AccessInstanceFilesBody
 
 // SelectMetricsSourceJSONRequestBody defines body for SelectMetricsSource for application/json ContentType.
 type SelectMetricsSourceJSONRequestBody = Selection
@@ -14587,6 +15725,9 @@ type QueryEnvironmentMetricsJSONRequestBody = EnvironmentQuery
 // StartAnalysisJSONRequestBody defines body for StartAnalysis for application/json ContentType.
 type StartAnalysisJSONRequestBody = AnalysisCreate
 
+// ConfigureFindingAutomationJSONRequestBody defines body for ConfigureFindingAutomation for application/json ContentType.
+type ConfigureFindingAutomationJSONRequestBody = AutomationPolicy
+
 // CreateFindingJSONRequestBody defines body for CreateFinding for application/json ContentType.
 type CreateFindingJSONRequestBody = FindingCreate
 
@@ -14595,6 +15736,12 @@ type UpdateFindingJSONRequestBody = FindingUpdate
 
 // AcceptJSONRequestBody defines body for Accept for application/json ContentType.
 type AcceptJSONRequestBody = InvitationAccept
+
+// RedeemInviteLinkJSONRequestBody defines body for RedeemInviteLink for application/json ContentType.
+type RedeemInviteLinkJSONRequestBody = InviteLinkRedeem
+
+// RegisterWithInviteLinkJSONRequestBody defines body for RegisterWithInviteLink for application/json ContentType.
+type RegisterWithInviteLinkJSONRequestBody = InviteLinkRegister
 
 // ReplaceMediaDefaultsJSONRequestBody defines body for ReplaceMediaDefaults for application/json ContentType.
 type ReplaceMediaDefaultsJSONRequestBody = MediaUnderstandingSelection
@@ -14683,6 +15830,9 @@ type DuplicateModelJSONRequestBody = ModelDuplicate
 // UpdateOrganizationJSONRequestBody defines body for UpdateOrganization for application/json ContentType.
 type UpdateOrganizationJSONRequestBody = OrganizationUpdate
 
+// UpdateAppPluginDefaultsJSONRequestBody defines body for UpdateAppPluginDefaults for application/json ContentType.
+type UpdateAppPluginDefaultsJSONRequestBody = AppThemeUpdate
+
 // UpdateAppPluginJSONRequestBody defines body for UpdateAppPlugin for application/json ContentType.
 type UpdateAppPluginJSONRequestBody = AppUpdate
 
@@ -14694,6 +15844,9 @@ type ChangeOrganizationGrantJSONRequestBody = GrantUpdate
 
 // CreateOrganizationInvitationJSONRequestBody defines body for CreateOrganizationInvitation for application/json ContentType.
 type CreateOrganizationInvitationJSONRequestBody = InvitationCreate
+
+// CreateOrganizationInviteLinkJSONRequestBody defines body for CreateOrganizationInviteLink for application/json ContentType.
+type CreateOrganizationInviteLinkJSONRequestBody = InviteLinkCreate
 
 // CreateWorkspaceJSONRequestBody defines body for CreateWorkspace for application/json ContentType.
 type CreateWorkspaceJSONRequestBody = WorkspaceCreate
@@ -14773,14 +15926,17 @@ type CreateThreadJSONRequestBody = NewThread
 // UpdateThreadJSONRequestBody defines body for UpdateThread for application/json ContentType.
 type UpdateThreadJSONRequestBody = ThreadUpdate
 
-// BindBrowserJSONRequestBody defines body for BindBrowser for application/json ContentType.
-type BindBrowserJSONRequestBody = BindBrowserBody
+// ReplaceBrowserBindingsJSONRequestBody defines body for ReplaceBrowserBindings for application/json ContentType.
+type ReplaceBrowserBindingsJSONRequestBody = BrowserBindingsUpdate
 
 // AddEnvironmentMountJSONRequestBody defines body for AddEnvironmentMount for application/json ContentType.
 type AddEnvironmentMountJSONRequestBody = MountCreate
 
 // UpdateEnvironmentMountJSONRequestBody defines body for UpdateEnvironmentMount for application/json ContentType.
 type UpdateEnvironmentMountJSONRequestBody = MountUpdate
+
+// AccessMountedFilesJSONRequestBody defines body for AccessMountedFiles for application/json ContentType.
+type AccessMountedFilesJSONRequestBody = AccessMountedFilesBody
 
 // SubmitMessageJSONRequestBody defines body for SubmitMessage for application/json ContentType.
 type SubmitMessageJSONRequestBody = Message
@@ -14836,14 +15992,424 @@ type ChangeWorkspaceGrantJSONRequestBody = GrantUpdate
 // CreateWorkspaceInvitationJSONRequestBody defines body for CreateWorkspaceInvitation for application/json ContentType.
 type CreateWorkspaceInvitationJSONRequestBody = InvitationCreate
 
+// CreateWorkspaceInviteLinkJSONRequestBody defines body for CreateWorkspaceInviteLink for application/json ContentType.
+type CreateWorkspaceInviteLinkJSONRequestBody = InviteLinkCreate
+
 // CreateServiceAccountJSONRequestBody defines body for CreateServiceAccount for application/json ContentType.
 type CreateServiceAccountJSONRequestBody = ServiceAccountCreate
 
 // UpdateServiceAccountJSONRequestBody defines body for UpdateServiceAccount for application/json ContentType.
 type UpdateServiceAccountJSONRequestBody = ServiceAccountUpdate
 
+// SetServiceAccountConnectionAccessJSONRequestBody defines body for SetServiceAccountConnectionAccess for application/json ContentType.
+type SetServiceAccountConnectionAccessJSONRequestBody = ConnectionAccessUpdate
+
 // CreateServiceAccountKeyJSONRequestBody defines body for CreateServiceAccountKey for application/json ContentType.
 type CreateServiceAccountKeyJSONRequestBody = KeyCreate
+
+// AsBrowse returns the union data inside the AccessInstanceFilesBody as a Browse
+func (t AccessInstanceFilesBody) AsBrowse() (Browse, error) {
+	var body Browse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowse overwrites any union data inside the AccessInstanceFilesBody as the provided Browse
+func (t *AccessInstanceFilesBody) FromBrowse(v Browse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowse performs a merge with any union data inside the AccessInstanceFilesBody, using the provided Browse
+func (t *AccessInstanceFilesBody) MergeBrowse(v Browse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsLocate returns the union data inside the AccessInstanceFilesBody as a Locate
+func (t AccessInstanceFilesBody) AsLocate() (Locate, error) {
+	var body Locate
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromLocate overwrites any union data inside the AccessInstanceFilesBody as the provided Locate
+func (t *AccessInstanceFilesBody) FromLocate(v Locate) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeLocate performs a merge with any union data inside the AccessInstanceFilesBody, using the provided Locate
+func (t *AccessInstanceFilesBody) MergeLocate(v Locate) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRead returns the union data inside the AccessInstanceFilesBody as a Read
+func (t AccessInstanceFilesBody) AsRead() (Read, error) {
+	var body Read
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRead overwrites any union data inside the AccessInstanceFilesBody as the provided Read
+func (t *AccessInstanceFilesBody) FromRead(v Read) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRead performs a merge with any union data inside the AccessInstanceFilesBody, using the provided Read
+func (t *AccessInstanceFilesBody) MergeRead(v Read) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWrite returns the union data inside the AccessInstanceFilesBody as a Write
+func (t AccessInstanceFilesBody) AsWrite() (Write, error) {
+	var body Write
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWrite overwrites any union data inside the AccessInstanceFilesBody as the provided Write
+func (t *AccessInstanceFilesBody) FromWrite(v Write) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWrite performs a merge with any union data inside the AccessInstanceFilesBody, using the provided Write
+func (t *AccessInstanceFilesBody) MergeWrite(v Write) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AccessInstanceFilesBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AccessInstanceFilesBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDirectory returns the union data inside the AccessInstanceFilesResult as a Directory
+func (t AccessInstanceFilesResult) AsDirectory() (Directory, error) {
+	var body Directory
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDirectory overwrites any union data inside the AccessInstanceFilesResult as the provided Directory
+func (t *AccessInstanceFilesResult) FromDirectory(v Directory) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDirectory performs a merge with any union data inside the AccessInstanceFilesResult, using the provided Directory
+func (t *AccessInstanceFilesResult) MergeDirectory(v Directory) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDocument returns the union data inside the AccessInstanceFilesResult as a Document
+func (t AccessInstanceFilesResult) AsDocument() (Document, error) {
+	var body Document
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDocument overwrites any union data inside the AccessInstanceFilesResult as the provided Document
+func (t *AccessInstanceFilesResult) FromDocument(v Document) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDocument performs a merge with any union data inside the AccessInstanceFilesResult, using the provided Document
+func (t *AccessInstanceFilesResult) MergeDocument(v Document) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFileLocation returns the union data inside the AccessInstanceFilesResult as a FileLocation
+func (t AccessInstanceFilesResult) AsFileLocation() (FileLocation, error) {
+	var body FileLocation
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFileLocation overwrites any union data inside the AccessInstanceFilesResult as the provided FileLocation
+func (t *AccessInstanceFilesResult) FromFileLocation(v FileLocation) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFileLocation performs a merge with any union data inside the AccessInstanceFilesResult, using the provided FileLocation
+func (t *AccessInstanceFilesResult) MergeFileLocation(v FileLocation) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AccessInstanceFilesResult) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AccessInstanceFilesResult) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBrowse returns the union data inside the AccessMountedFilesBody as a Browse
+func (t AccessMountedFilesBody) AsBrowse() (Browse, error) {
+	var body Browse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowse overwrites any union data inside the AccessMountedFilesBody as the provided Browse
+func (t *AccessMountedFilesBody) FromBrowse(v Browse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowse performs a merge with any union data inside the AccessMountedFilesBody, using the provided Browse
+func (t *AccessMountedFilesBody) MergeBrowse(v Browse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsLocate returns the union data inside the AccessMountedFilesBody as a Locate
+func (t AccessMountedFilesBody) AsLocate() (Locate, error) {
+	var body Locate
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromLocate overwrites any union data inside the AccessMountedFilesBody as the provided Locate
+func (t *AccessMountedFilesBody) FromLocate(v Locate) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeLocate performs a merge with any union data inside the AccessMountedFilesBody, using the provided Locate
+func (t *AccessMountedFilesBody) MergeLocate(v Locate) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRead returns the union data inside the AccessMountedFilesBody as a Read
+func (t AccessMountedFilesBody) AsRead() (Read, error) {
+	var body Read
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRead overwrites any union data inside the AccessMountedFilesBody as the provided Read
+func (t *AccessMountedFilesBody) FromRead(v Read) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRead performs a merge with any union data inside the AccessMountedFilesBody, using the provided Read
+func (t *AccessMountedFilesBody) MergeRead(v Read) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWrite returns the union data inside the AccessMountedFilesBody as a Write
+func (t AccessMountedFilesBody) AsWrite() (Write, error) {
+	var body Write
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWrite overwrites any union data inside the AccessMountedFilesBody as the provided Write
+func (t *AccessMountedFilesBody) FromWrite(v Write) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWrite performs a merge with any union data inside the AccessMountedFilesBody, using the provided Write
+func (t *AccessMountedFilesBody) MergeWrite(v Write) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AccessMountedFilesBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AccessMountedFilesBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDirectory returns the union data inside the AccessMountedFilesResult as a Directory
+func (t AccessMountedFilesResult) AsDirectory() (Directory, error) {
+	var body Directory
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDirectory overwrites any union data inside the AccessMountedFilesResult as the provided Directory
+func (t *AccessMountedFilesResult) FromDirectory(v Directory) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDirectory performs a merge with any union data inside the AccessMountedFilesResult, using the provided Directory
+func (t *AccessMountedFilesResult) MergeDirectory(v Directory) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDocument returns the union data inside the AccessMountedFilesResult as a Document
+func (t AccessMountedFilesResult) AsDocument() (Document, error) {
+	var body Document
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDocument overwrites any union data inside the AccessMountedFilesResult as the provided Document
+func (t *AccessMountedFilesResult) FromDocument(v Document) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDocument performs a merge with any union data inside the AccessMountedFilesResult, using the provided Document
+func (t *AccessMountedFilesResult) MergeDocument(v Document) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFileLocation returns the union data inside the AccessMountedFilesResult as a FileLocation
+func (t AccessMountedFilesResult) AsFileLocation() (FileLocation, error) {
+	var body FileLocation
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFileLocation overwrites any union data inside the AccessMountedFilesResult as the provided FileLocation
+func (t *AccessMountedFilesResult) FromFileLocation(v FileLocation) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFileLocation performs a merge with any union data inside the AccessMountedFilesResult, using the provided FileLocation
+func (t *AccessMountedFilesResult) MergeFileLocation(v FileLocation) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AccessMountedFilesResult) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AccessMountedFilesResult) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
 
 // AsAgentConfigLazyEnvironment0 returns the union data inside the AgentConfig_LazyEnvironment as a AgentConfigLazyEnvironment0
 func (t AgentConfig_LazyEnvironment) AsAgentConfigLazyEnvironment0() (AgentConfigLazyEnvironment0, error) {
@@ -15278,6 +16844,68 @@ func (t AuthenticationCase_Equals) MarshalJSON() ([]byte, error) {
 }
 
 func (t *AuthenticationCase_Equals) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBrowserBindingInput0 returns the union data inside the BrowserBindingInput as a BrowserBindingInput0
+func (t BrowserBindingInput) AsBrowserBindingInput0() (BrowserBindingInput0, error) {
+	var body BrowserBindingInput0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserBindingInput0 overwrites any union data inside the BrowserBindingInput as the provided BrowserBindingInput0
+func (t *BrowserBindingInput) FromBrowserBindingInput0(v BrowserBindingInput0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowserBindingInput0 performs a merge with any union data inside the BrowserBindingInput, using the provided BrowserBindingInput0
+func (t *BrowserBindingInput) MergeBrowserBindingInput0(v BrowserBindingInput0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBrowserBinding returns the union data inside the BrowserBindingInput as a BrowserBinding
+func (t BrowserBindingInput) AsBrowserBinding() (BrowserBinding, error) {
+	var body BrowserBinding
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBrowserBinding overwrites any union data inside the BrowserBindingInput as the provided BrowserBinding
+func (t *BrowserBindingInput) FromBrowserBinding(v BrowserBinding) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBrowserBinding performs a merge with any union data inside the BrowserBindingInput, using the provided BrowserBinding
+func (t *BrowserBindingInput) MergeBrowserBinding(v BrowserBinding) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BrowserBindingInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BrowserBindingInput) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -16165,6 +17793,68 @@ func (t EnvironmentQuery_Metric) MarshalJSON() ([]byte, error) {
 }
 
 func (t *EnvironmentQuery_Metric) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDisplaySize returns the union data inside the GeometryChange_Size as a DisplaySize
+func (t GeometryChange_Size) AsDisplaySize() (DisplaySize, error) {
+	var body DisplaySize
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDisplaySize overwrites any union data inside the GeometryChange_Size as the provided DisplaySize
+func (t *GeometryChange_Size) FromDisplaySize(v DisplaySize) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDisplaySize performs a merge with any union data inside the GeometryChange_Size, using the provided DisplaySize
+func (t *GeometryChange_Size) MergeDisplaySize(v DisplaySize) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsViewportSize returns the union data inside the GeometryChange_Size as a ViewportSize
+func (t GeometryChange_Size) AsViewportSize() (ViewportSize, error) {
+	var body ViewportSize
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromViewportSize overwrites any union data inside the GeometryChange_Size as the provided ViewportSize
+func (t *GeometryChange_Size) FromViewportSize(v ViewportSize) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeViewportSize performs a merge with any union data inside the GeometryChange_Size, using the provided ViewportSize
+func (t *GeometryChange_Size) MergeViewportSize(v ViewportSize) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GeometryChange_Size) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GeometryChange_Size) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -18764,6 +20454,40 @@ func (t *SandboxPolicy) MergeRestrictedSandbox(v RestrictedSandbox) error {
 	return err
 }
 
+// AsFilesystemSandbox returns the union data inside the SandboxPolicy as a FilesystemSandbox
+func (t SandboxPolicy) AsFilesystemSandbox() (FilesystemSandbox, error) {
+	var body FilesystemSandbox
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFilesystemSandbox overwrites any union data inside the SandboxPolicy as the provided FilesystemSandbox
+func (t *SandboxPolicy) FromFilesystemSandbox(v FilesystemSandbox) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"filesystem"}`))
+	t.union = b
+	return err
+}
+
+// MergeFilesystemSandbox performs a merge with any union data inside the SandboxPolicy, using the provided FilesystemSandbox
+func (t *SandboxPolicy) MergeFilesystemSandbox(v FilesystemSandbox) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"mode":"filesystem"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t SandboxPolicy) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"mode"`
@@ -18780,6 +20504,8 @@ func (t SandboxPolicy) ValueByDiscriminator() (interface{}, error) {
 	switch discriminator {
 	case "disabled":
 		return t.AsDisabledSandbox()
+	case "filesystem":
+		return t.AsFilesystemSandbox()
 	case "restricted":
 		return t.AsRestrictedSandbox()
 	default:
@@ -19602,6 +21328,179 @@ func (t *SkillSync) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsShellCommandTrigger returns the union data inside the SkillTrigger as a ShellCommandTrigger
+func (t SkillTrigger) AsShellCommandTrigger() (ShellCommandTrigger, error) {
+	var body ShellCommandTrigger
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromShellCommandTrigger overwrites any union data inside the SkillTrigger as the provided ShellCommandTrigger
+func (t *SkillTrigger) FromShellCommandTrigger(v ShellCommandTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"shell_command"}`))
+	t.union = b
+	return err
+}
+
+// MergeShellCommandTrigger performs a merge with any union data inside the SkillTrigger, using the provided ShellCommandTrigger
+func (t *SkillTrigger) MergeShellCommandTrigger(v ShellCommandTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"shell_command"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFilePathTrigger returns the union data inside the SkillTrigger as a FilePathTrigger
+func (t SkillTrigger) AsFilePathTrigger() (FilePathTrigger, error) {
+	var body FilePathTrigger
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFilePathTrigger overwrites any union data inside the SkillTrigger as the provided FilePathTrigger
+func (t *SkillTrigger) FromFilePathTrigger(v FilePathTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"file_path"}`))
+	t.union = b
+	return err
+}
+
+// MergeFilePathTrigger performs a merge with any union data inside the SkillTrigger, using the provided FilePathTrigger
+func (t *SkillTrigger) MergeFilePathTrigger(v FilePathTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"file_path"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsToolTrigger returns the union data inside the SkillTrigger as a ToolTrigger
+func (t SkillTrigger) AsToolTrigger() (ToolTrigger, error) {
+	var body ToolTrigger
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolTrigger overwrites any union data inside the SkillTrigger as the provided ToolTrigger
+func (t *SkillTrigger) FromToolTrigger(v ToolTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool"}`))
+	t.union = b
+	return err
+}
+
+// MergeToolTrigger performs a merge with any union data inside the SkillTrigger, using the provided ToolTrigger
+func (t *SkillTrigger) MergeToolTrigger(v ToolTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsToolGroupTrigger returns the union data inside the SkillTrigger as a ToolGroupTrigger
+func (t SkillTrigger) AsToolGroupTrigger() (ToolGroupTrigger, error) {
+	var body ToolGroupTrigger
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolGroupTrigger overwrites any union data inside the SkillTrigger as the provided ToolGroupTrigger
+func (t *SkillTrigger) FromToolGroupTrigger(v ToolGroupTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool_group"}`))
+	t.union = b
+	return err
+}
+
+// MergeToolGroupTrigger performs a merge with any union data inside the SkillTrigger, using the provided ToolGroupTrigger
+func (t *SkillTrigger) MergeToolGroupTrigger(v ToolGroupTrigger) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool_group"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SkillTrigger) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t SkillTrigger) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "file_path":
+		return t.AsFilePathTrigger()
+	case "shell_command":
+		return t.AsShellCommandTrigger()
+	case "tool":
+		return t.AsToolTrigger()
+	case "tool_group":
+		return t.AsToolGroupTrigger()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t SkillTrigger) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SkillTrigger) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsUploadSource returns the union data inside the SkillValidate_Source as a UploadSource
 func (t SkillValidate_Source) AsUploadSource() (UploadSource, error) {
 	var body UploadSource
@@ -19924,6 +21823,130 @@ func (t Target) MarshalJSON() ([]byte, error) {
 }
 
 func (t *Target) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsThemeViewDescription0 returns the union data inside the ThemeView_Description as a ThemeViewDescription0
+func (t ThemeView_Description) AsThemeViewDescription0() (ThemeViewDescription0, error) {
+	var body ThemeViewDescription0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromThemeViewDescription0 overwrites any union data inside the ThemeView_Description as the provided ThemeViewDescription0
+func (t *ThemeView_Description) FromThemeViewDescription0(v ThemeViewDescription0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeThemeViewDescription0 performs a merge with any union data inside the ThemeView_Description, using the provided ThemeViewDescription0
+func (t *ThemeView_Description) MergeThemeViewDescription0(v ThemeViewDescription0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsThemeViewDescription1 returns the union data inside the ThemeView_Description as a ThemeViewDescription1
+func (t ThemeView_Description) AsThemeViewDescription1() (ThemeViewDescription1, error) {
+	var body ThemeViewDescription1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromThemeViewDescription1 overwrites any union data inside the ThemeView_Description as the provided ThemeViewDescription1
+func (t *ThemeView_Description) FromThemeViewDescription1(v ThemeViewDescription1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeThemeViewDescription1 performs a merge with any union data inside the ThemeView_Description, using the provided ThemeViewDescription1
+func (t *ThemeView_Description) MergeThemeViewDescription1(v ThemeViewDescription1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ThemeView_Description) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ThemeView_Description) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsThemeViewLabel0 returns the union data inside the ThemeView_Label as a ThemeViewLabel0
+func (t ThemeView_Label) AsThemeViewLabel0() (ThemeViewLabel0, error) {
+	var body ThemeViewLabel0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromThemeViewLabel0 overwrites any union data inside the ThemeView_Label as the provided ThemeViewLabel0
+func (t *ThemeView_Label) FromThemeViewLabel0(v ThemeViewLabel0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeThemeViewLabel0 performs a merge with any union data inside the ThemeView_Label, using the provided ThemeViewLabel0
+func (t *ThemeView_Label) MergeThemeViewLabel0(v ThemeViewLabel0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsThemeViewLabel1 returns the union data inside the ThemeView_Label as a ThemeViewLabel1
+func (t ThemeView_Label) AsThemeViewLabel1() (ThemeViewLabel1, error) {
+	var body ThemeViewLabel1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromThemeViewLabel1 overwrites any union data inside the ThemeView_Label as the provided ThemeViewLabel1
+func (t *ThemeView_Label) FromThemeViewLabel1(v ThemeViewLabel1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeThemeViewLabel1 performs a merge with any union data inside the ThemeView_Label, using the provided ThemeViewLabel1
+func (t *ThemeView_Label) MergeThemeViewLabel1(v ThemeViewLabel1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ThemeView_Label) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ThemeView_Label) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -20450,6 +22473,94 @@ func (t *QueryDeviceMetrics200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsDirectory returns the union data inside the AccessInstanceFiles200JSONResponseBody as a Directory
+func (t AccessInstanceFiles200JSONResponseBody) AsDirectory() (Directory, error) {
+	var body Directory
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDirectory overwrites any union data inside the AccessInstanceFiles200JSONResponseBody as the provided Directory
+func (t *AccessInstanceFiles200JSONResponseBody) FromDirectory(v Directory) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDirectory performs a merge with any union data inside the AccessInstanceFiles200JSONResponseBody, using the provided Directory
+func (t *AccessInstanceFiles200JSONResponseBody) MergeDirectory(v Directory) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDocument returns the union data inside the AccessInstanceFiles200JSONResponseBody as a Document
+func (t AccessInstanceFiles200JSONResponseBody) AsDocument() (Document, error) {
+	var body Document
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDocument overwrites any union data inside the AccessInstanceFiles200JSONResponseBody as the provided Document
+func (t *AccessInstanceFiles200JSONResponseBody) FromDocument(v Document) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDocument performs a merge with any union data inside the AccessInstanceFiles200JSONResponseBody, using the provided Document
+func (t *AccessInstanceFiles200JSONResponseBody) MergeDocument(v Document) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFileLocation returns the union data inside the AccessInstanceFiles200JSONResponseBody as a FileLocation
+func (t AccessInstanceFiles200JSONResponseBody) AsFileLocation() (FileLocation, error) {
+	var body FileLocation
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFileLocation overwrites any union data inside the AccessInstanceFiles200JSONResponseBody as the provided FileLocation
+func (t *AccessInstanceFiles200JSONResponseBody) FromFileLocation(v FileLocation) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFileLocation performs a merge with any union data inside the AccessInstanceFiles200JSONResponseBody, using the provided FileLocation
+func (t *AccessInstanceFiles200JSONResponseBody) MergeFileLocation(v FileLocation) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AccessInstanceFiles200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AccessInstanceFiles200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsQueryResult returns the union data inside the QueryEnvironmentMetrics200JSONResponseBody as a QueryResult
 func (t QueryEnvironmentMetrics200JSONResponseBody) AsQueryResult() (QueryResult, error) {
 	var body QueryResult
@@ -20626,22 +22737,22 @@ func (t *GetRun200JSONResponseBody) MergeRunView(v RunView) error {
 	return err
 }
 
-// AsRunSummary returns the union data inside the GetRun200JSONResponseBody as a RunSummary
-func (t GetRun200JSONResponseBody) AsRunSummary() (RunSummary, error) {
-	var body RunSummary
+// AsRunCompact returns the union data inside the GetRun200JSONResponseBody as a RunCompact
+func (t GetRun200JSONResponseBody) AsRunCompact() (RunCompact, error) {
+	var body RunCompact
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromRunSummary overwrites any union data inside the GetRun200JSONResponseBody as the provided RunSummary
-func (t *GetRun200JSONResponseBody) FromRunSummary(v RunSummary) error {
+// FromRunCompact overwrites any union data inside the GetRun200JSONResponseBody as the provided RunCompact
+func (t *GetRun200JSONResponseBody) FromRunCompact(v RunCompact) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeRunSummary performs a merge with any union data inside the GetRun200JSONResponseBody, using the provided RunSummary
-func (t *GetRun200JSONResponseBody) MergeRunSummary(v RunSummary) error {
+// MergeRunCompact performs a merge with any union data inside the GetRun200JSONResponseBody, using the provided RunCompact
+func (t *GetRun200JSONResponseBody) MergeRunCompact(v RunCompact) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -21108,6 +23219,94 @@ func (t ListThreads200JSONResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ListThreads200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDirectory returns the union data inside the AccessMountedFiles200JSONResponseBody as a Directory
+func (t AccessMountedFiles200JSONResponseBody) AsDirectory() (Directory, error) {
+	var body Directory
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDirectory overwrites any union data inside the AccessMountedFiles200JSONResponseBody as the provided Directory
+func (t *AccessMountedFiles200JSONResponseBody) FromDirectory(v Directory) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDirectory performs a merge with any union data inside the AccessMountedFiles200JSONResponseBody, using the provided Directory
+func (t *AccessMountedFiles200JSONResponseBody) MergeDirectory(v Directory) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDocument returns the union data inside the AccessMountedFiles200JSONResponseBody as a Document
+func (t AccessMountedFiles200JSONResponseBody) AsDocument() (Document, error) {
+	var body Document
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDocument overwrites any union data inside the AccessMountedFiles200JSONResponseBody as the provided Document
+func (t *AccessMountedFiles200JSONResponseBody) FromDocument(v Document) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDocument performs a merge with any union data inside the AccessMountedFiles200JSONResponseBody, using the provided Document
+func (t *AccessMountedFiles200JSONResponseBody) MergeDocument(v Document) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFileLocation returns the union data inside the AccessMountedFiles200JSONResponseBody as a FileLocation
+func (t AccessMountedFiles200JSONResponseBody) AsFileLocation() (FileLocation, error) {
+	var body FileLocation
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFileLocation overwrites any union data inside the AccessMountedFiles200JSONResponseBody as the provided FileLocation
+func (t *AccessMountedFiles200JSONResponseBody) FromFileLocation(v FileLocation) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFileLocation performs a merge with any union data inside the AccessMountedFiles200JSONResponseBody, using the provided FileLocation
+func (t *AccessMountedFiles200JSONResponseBody) MergeFileLocation(v FileLocation) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AccessMountedFiles200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AccessMountedFiles200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -21644,8 +23843,9 @@ type ClientInterface interface {
 
 	// ValidateAgentWithBody Validate Agent
 	//
-	// No content when creating a revision of the configuration would accept it, else the same `invalid_argument`
-	// error with the field's path relative to `config`; nothing is stored.
+	// Check whether a revision would accept this configuration without storing it.
+	//
+	// Field errors report paths relative to `config`. A selection above the deployment limit returns `invalid_skill_policy`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -21654,8 +23854,9 @@ type ClientInterface interface {
 
 	// ValidateAgent Validate Agent
 	//
-	// No content when creating a revision of the configuration would accept it, else the same `invalid_argument`
-	// error with the field's path relative to `config`; nothing is stored.
+	// Check whether a revision would accept this configuration without storing it.
+	//
+	// Field errors report paths relative to `config`. A selection above the deployment limit returns `invalid_skill_policy`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -21781,11 +23982,6 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/assets (the `CreateAsset` operationId).
 	CreateAsset(ctx context.Context, body CreateAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RetireAsset Retire Asset
-	//
-	// Corresponds with DELETE /api/v1/assets/{asset_id} (the `RetireAsset` operationId).
-	RetireAsset(ctx context.Context, assetID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetAsset Get Asset
 	//
 	// Corresponds with GET /api/v1/assets/{asset_id} (the `GetAsset` operationId).
@@ -21795,6 +23991,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/assets/{asset_id}/content (the `ReadAssetContent` operationId).
 	ReadAssetContent(ctx context.Context, assetID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RetireAsset Retire Asset
+	//
+	// Retire the asset while keeping its content available for existing references.
+	//
+	// Corresponds with POST /api/v1/assets/{asset_id}/retire (the `RetireAsset` operationId).
+	RetireAsset(ctx context.Context, assetID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BootstrapAdministratorWithBody Bootstrap Administrator
 	//
@@ -21978,6 +24181,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/browsers/{browser_id} (the `GetBrowser` operationId).
 	GetBrowser(ctx context.Context, browserID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChangeBrowserGeometryWithBody Change Browser Geometry
+	//
+	// Resize the managed browser during the current human control episode.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/browsers/{browser_id}/geometry (the `ChangeBrowserGeometry` operationId).
+	ChangeBrowserGeometryWithBody(ctx context.Context, browserID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChangeBrowserGeometry Change Browser Geometry
+	//
+	// Resize the managed browser during the current human control episode.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/browsers/{browser_id}/geometry (the `ChangeBrowserGeometry` operationId).
+	ChangeBrowserGeometry(ctx context.Context, browserID string, body ChangeBrowserGeometryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// HandbackBrowser Handback Browser
 	//
@@ -22169,8 +24390,10 @@ type ClientInterface interface {
 
 	// ListCloudflareDeployments List Cloudflare Deployments
 	//
+	// List non-retired deployments and report whether managed provisioning is available.
+	//
 	// Corresponds with GET /api/v1/cloudflare-deployments (the `ListCloudflareDeployments` operationId).
-	ListCloudflareDeployments(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListCloudflareDeployments(ctx context.Context, params *ListCloudflareDeploymentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateCloudflareDeploymentWithBody Create Cloudflare Deployment
 	//
@@ -22217,12 +24440,16 @@ type ClientInterface interface {
 
 	// UpgradeCloudflareDeploymentWithBody Upgrade Cloudflare Deployment
 	//
+	// Queue an upgrade for the selected components and check the observed target fingerprint when supplied.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/upgrade (the `UpgradeCloudflareDeployment` operationId).
 	UpgradeCloudflareDeploymentWithBody(ctx context.Context, deploymentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpgradeCloudflareDeployment Upgrade Cloudflare Deployment
+	//
+	// Queue an upgrade for the selected components and check the observed target fingerprint when supplied.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22333,6 +24560,24 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/connections/{connection_id}/tools/index (the `IndexConnectionTools` operationId).
 	IndexConnectionTools(ctx context.Context, connectionID string, params *IndexConnectionToolsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ExecuteConnectionToolWithBody Execute Connection Tool
+	//
+	// Execute one explicitly granted connection tool synchronously.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/connections/{connection_id}/tools/{tool_name}/execute (the `ExecuteConnectionTool` operationId).
+	ExecuteConnectionToolWithBody(ctx context.Context, connectionID string, toolName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ExecuteConnectionTool Execute Connection Tool
+	//
+	// Execute one explicitly granted connection tool synchronously.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/connections/{connection_id}/tools/{tool_name}/execute (the `ExecuteConnectionTool` operationId).
+	ExecuteConnectionTool(ctx context.Context, connectionID string, toolName string, body ExecuteConnectionToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListConnectorEvents List Connector Events
 	//
 	// Corresponds with GET /api/v1/connector-events (the `ListConnectorEvents` operationId).
@@ -22434,6 +24679,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/connector-providers/{provider_id}/apps/{app}/event-types/{event_type} (the `GetConnectorEventType` operationId).
 	GetConnectorEventType(ctx context.Context, providerID string, app string, eventType string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DeleteConnectorEventWebhook Delete Connector Event Webhook
+	//
+	// Clear the local callback binding and signing secret without modifying the upstream project.
+	//
+	// Corresponds with DELETE /api/v1/connector-providers/{provider_id}/event-webhook (the `DeleteConnectorEventWebhook` operationId).
+	DeleteConnectorEventWebhook(ctx context.Context, providerID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetConnectorEventWebhook Get Connector Event Webhook
 	//
 	// Corresponds with GET /api/v1/connector-providers/{provider_id}/event-webhook (the `GetConnectorEventWebhook` operationId).
@@ -22487,10 +24739,33 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/connector-triggers/{trigger_id} (the `UpdateConnectorTrigger` operationId).
 	UpdateConnectorTrigger(ctx context.Context, triggerID string, body UpdateConnectorTriggerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// TransitionConnectorTrigger Transition Connector Trigger
+	// EnableConnectorTrigger Enable Connector Trigger
 	//
-	// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/{command} (the `TransitionConnectorTrigger` operationId).
-	TransitionConnectorTrigger(ctx context.Context, triggerID string, command TransitionConnectorTriggerParamsCommand, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Enable the trigger to accept matching provider events.
+	//
+	// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/enable (the `EnableConnectorTrigger` operationId).
+	EnableConnectorTrigger(ctx context.Context, triggerID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PauseConnectorTrigger Pause Connector Trigger
+	//
+	// Pause future event acceptance without withdrawing accepted events.
+	//
+	// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/pause (the `PauseConnectorTrigger` operationId).
+	PauseConnectorTrigger(ctx context.Context, triggerID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReconcileConnectorTrigger Reconcile Connector Trigger
+	//
+	// Retry an eligible trigger reconciliation.
+	//
+	// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/reconcile (the `ReconcileConnectorTrigger` operationId).
+	ReconcileConnectorTrigger(ctx context.Context, triggerID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RetireConnectorTrigger Retire Connector Trigger
+	//
+	// Retire the trigger and remove its remote subscription.
+	//
+	// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/retire (the `RetireConnectorTrigger` operationId).
+	RetireConnectorTrigger(ctx context.Context, triggerID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListDevices List Devices
 	//
@@ -22883,6 +25158,20 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/environments/{environment_id}/desktop-viewer (the `OpenDesktopViewer` operationId).
 	OpenDesktopViewer(ctx context.Context, environmentID string, body OpenDesktopViewerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AccessInstanceFilesWithBody Access Instance Files
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/environments/{environment_id}/files (the `AccessInstanceFiles` operationId).
+	AccessInstanceFilesWithBody(ctx context.Context, environmentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AccessInstanceFiles Access Instance Files
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/environments/{environment_id}/files (the `AccessInstanceFiles` operationId).
+	AccessInstanceFiles(ctx context.Context, environmentID string, body AccessInstanceFilesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetKubernetesEnvironmentDiagnostics Get Kubernetes Environment Diagnostics
 	//
 	// Corresponds with GET /api/v1/environments/{environment_id}/kubernetes/diagnostics (the `GetKubernetesEnvironmentDiagnostics` operationId).
@@ -22965,6 +25254,52 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/finding-analyses (the `StartAnalysis` operationId).
 	StartAnalysis(ctx context.Context, body StartAnalysisJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetFindingAnalysis Get Finding Analysis
+	//
+	// Read analysis scope, focus window, Run status and evidence counts.
+	//
+	// Corresponds with GET /api/v1/finding-analyses/{analysis_id} (the `GetFindingAnalysis` operationId).
+	GetFindingAnalysis(ctx context.Context, analysisID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetFindingAutomation Get Finding Automation
+	//
+	// Read the workspace investigation policy and its configuration ETag.
+	//
+	// Corresponds with GET /api/v1/finding-automation (the `GetFindingAutomation` operationId).
+	GetFindingAutomation(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfigureFindingAutomationWithBody Configure Finding Automation
+	//
+	// Replace the policy under If-Match and delegate execution within the editor's current workspace authority.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/finding-automation (the `ConfigureFindingAutomation` operationId).
+	ConfigureFindingAutomationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfigureFindingAutomation Configure Finding Automation
+	//
+	// Replace the policy under If-Match and delegate execution within the editor's current workspace authority.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/finding-automation (the `ConfigureFindingAutomation` operationId).
+	ConfigureFindingAutomation(ctx context.Context, body ConfigureFindingAutomationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunFindingAutomation Run Finding Automation
+	//
+	// Check the saved policy now. A quiet window does not create an analysis Run.
+	//
+	// Corresponds with POST /api/v1/finding-automation/run (the `RunFindingAutomation` operationId).
+	RunFindingAutomation(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetFindingAutomationStatus Get Finding Automation Status
+	//
+	// Read the next check, completed watermark and latest automated analysis without changing the policy ETag.
+	//
+	// Corresponds with GET /api/v1/finding-automation/status (the `GetFindingAutomationStatus` operationId).
+	GetFindingAutomationStatus(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListFindings List Findings
 	//
 	// Corresponds with GET /api/v1/findings (the `ListFindings` operationId).
@@ -23009,6 +25344,13 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/findings/{finding_id} (the `UpdateFinding` operationId).
 	UpdateFinding(ctx context.Context, findingID string, body UpdateFindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListFindingRecurrences List Finding Recurrences
+	//
+	// List independently verified subsequent Runs for a Finding, newest first.
+	//
+	// Corresponds with GET /api/v1/findings/{finding_id}/recurrences (the `ListFindingRecurrences` operationId).
+	ListFindingRecurrences(ctx context.Context, findingID string, params *ListFindingRecurrencesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AcceptWithBody Accept
 	//
 	// Public by token: creates or joins the invited account and starts a login session.
@@ -23026,6 +25368,34 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/invitations/{invitation_id}/accept (the `Accept` operationId).
 	Accept(ctx context.Context, invitationID string, body AcceptJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RedeemInviteLinkWithBody Redeem Invite Link
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/invite-links/{link_id}/redeem (the `RedeemInviteLink` operationId).
+	RedeemInviteLinkWithBody(ctx context.Context, linkID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RedeemInviteLink Redeem Invite Link
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/invite-links/{link_id}/redeem (the `RedeemInviteLink` operationId).
+	RedeemInviteLink(ctx context.Context, linkID string, body RedeemInviteLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RegisterWithInviteLinkWithBody Register With Invite Link
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/invite-links/{link_id}/register (the `RegisterWithInviteLink` operationId).
+	RegisterWithInviteLinkWithBody(ctx context.Context, linkID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RegisterWithInviteLink Register With Invite Link
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/invite-links/{link_id}/register (the `RegisterWithInviteLink` operationId).
+	RegisterWithInviteLink(ctx context.Context, linkID string, body RegisterWithInviteLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListMCPServers List Mcp Servers
 	//
@@ -23568,7 +25938,7 @@ type ClientInterface interface {
 	//
 	// Both filters match exactly and combine with AND; omitted filters leave that dimension unrestricted.
 	// No match returns empty items with the catalog status. Refreshes always fetch the full catalog when due.
-	// Copy the selected item's characteristics, pricing and ref into model config, pricing and catalog_ref when saving.
+	// Select characteristics and catalog provenance here. Models follow their exact Harness pricing channel by default.
 	//
 	// Corresponds with GET /api/v1/model-catalog (the `GetModelCatalog` operationId).
 	GetModelCatalog(ctx context.Context, params *GetModelCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -23658,6 +26028,13 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/model-providers/{provider_id}/authorize (the `AuthorizeModel` operationId).
 	AuthorizeModel(ctx context.Context, providerID string, body AuthorizeModelJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PreviewModelCatalogPricing Preview Model Catalog Pricing
+	//
+	// Preview the catalog price on the provider's exact channel for a proposed model.
+	//
+	// Corresponds with GET /api/v1/model-providers/{provider_id}/catalog-pricing (the `PreviewModelCatalogPricing` operationId).
+	PreviewModelCatalogPricing(ctx context.Context, providerID string, params *PreviewModelCatalogPricingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DiscoverModelProviderModels Discover Model Provider Models
 	//
 	// Corresponds with GET /api/v1/model-providers/{provider_id}/models (the `DiscoverModelProviderModels` operationId).
@@ -23728,6 +26105,13 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/models/{key}/duplicate (the `DuplicateModel` operationId).
 	DuplicateModel(ctx context.Context, key string, body DuplicateModelJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetModelPricing Get Model Pricing
+	//
+	// Read the current pricing policy and price entry for a configured model.
+	//
+	// Corresponds with GET /api/v1/models/{key}/pricing (the `GetModelPricing` operationId).
+	GetModelPricing(ctx context.Context, key string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListOrganizations List Organizations
 	//
 	// Corresponds with GET /api/v1/organizations (the `ListOrganizations` operationId).
@@ -23758,6 +26142,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/organizations/{organization_id}/app-plugins (the `ListAppPlugins` operationId).
 	ListAppPlugins(ctx context.Context, organizationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAppPluginDefaultsWithBody Update App Plugin Defaults
+	//
+	// Update organization-level App plugin preferences (default Console theme); outside MCP.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/organizations/{organization_id}/app-plugins (the `UpdateAppPluginDefaults` operationId).
+	UpdateAppPluginDefaultsWithBody(ctx context.Context, organizationID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAppPluginDefaults Update App Plugin Defaults
+	//
+	// Update organization-level App plugin preferences (default Console theme); outside MCP.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/organizations/{organization_id}/app-plugins (the `UpdateAppPluginDefaults` operationId).
+	UpdateAppPluginDefaults(ctx context.Context, organizationID string, body UpdateAppPluginDefaultsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateAppPluginWithBody Update App Plugin
 	//
@@ -23866,6 +26268,30 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/organizations/{organization_id}/invitations/{invitation_id}/revoke (the `RevokeOrganizationInvitation` operationId).
 	RevokeOrganizationInvitation(ctx context.Context, organizationID string, invitationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListOrganizationInviteLinks List Organization Invite Links
+	//
+	// Corresponds with GET /api/v1/organizations/{organization_id}/invite-links (the `ListOrganizationInviteLinks` operationId).
+	ListOrganizationInviteLinks(ctx context.Context, organizationID string, params *ListOrganizationInviteLinksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateOrganizationInviteLinkWithBody Create Organization Invite Link
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/organizations/{organization_id}/invite-links (the `CreateOrganizationInviteLink` operationId).
+	CreateOrganizationInviteLinkWithBody(ctx context.Context, organizationID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateOrganizationInviteLink Create Organization Invite Link
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/organizations/{organization_id}/invite-links (the `CreateOrganizationInviteLink` operationId).
+	CreateOrganizationInviteLink(ctx context.Context, organizationID string, body CreateOrganizationInviteLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RevokeOrganizationInviteLink Revoke Organization Invite Link
+	//
+	// Corresponds with POST /api/v1/organizations/{organization_id}/invite-links/{link_id}/revoke (the `RevokeOrganizationInviteLink` operationId).
+	RevokeOrganizationInviteLink(ctx context.Context, organizationID string, linkID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListMembers List Members
 	//
 	// Corresponds with GET /api/v1/organizations/{organization_id}/members (the `ListMembers` operationId).
@@ -23943,6 +26369,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/runs (the `ListRuns` operationId).
 	ListRuns(ctx context.Context, params *ListRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SummarizeRuns Summarize Runs
+	//
+	// Summarize started, ended non-Finding Runs by Agent revision in a seal-time window.
+	//
+	// Corresponds with GET /api/v1/runs/summary (the `SummarizeRuns` operationId).
+	SummarizeRuns(ctx context.Context, params *SummarizeRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRun Get Run
 	//
@@ -24178,11 +26611,6 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/schedules/preview (the `PreviewSchedule` operationId).
 	PreviewSchedule(ctx context.Context, body PreviewScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ArchiveSchedule Archive Schedule
-	//
-	// Corresponds with DELETE /api/v1/schedules/{schedule_id} (the `ArchiveSchedule` operationId).
-	ArchiveSchedule(ctx context.Context, scheduleID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetSchedule Get Schedule
 	//
 	// Corresponds with GET /api/v1/schedules/{schedule_id} (the `GetSchedule` operationId).
@@ -24201,6 +26629,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/schedules/{schedule_id} (the `UpdateSchedule` operationId).
 	UpdateSchedule(ctx context.Context, scheduleID string, body UpdateScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArchiveSchedule Archive Schedule
+	//
+	// Archive the schedule and return its retained configuration.
+	//
+	// Corresponds with POST /api/v1/schedules/{schedule_id}/archive (the `ArchiveSchedule` operationId).
+	ArchiveSchedule(ctx context.Context, scheduleID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DispatchScheduleWithBody Dispatch Schedule
 	//
@@ -24534,7 +26969,16 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/subscriptions/{subscription_id}/deliveries (the `ListDeliveries` operationId).
 	ListDeliveries(ctx context.Context, subscriptionID string, params *ListDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetDelivery Get Delivery
+	//
+	// Read one delivery belonging to this subscription.
+	//
+	// Corresponds with GET /api/v1/subscriptions/{subscription_id}/deliveries/{delivery_id} (the `GetDelivery` operationId).
+	GetDelivery(ctx context.Context, subscriptionID string, deliveryID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// Redeliver Redeliver
+	//
+	// Queue one dead delivery for retry with the same delivery ID.
 	//
 	// Corresponds with POST /api/v1/subscriptions/{subscription_id}/deliveries/{delivery_id}/redeliver (the `Redeliver` operationId).
 	Redeliver(ctx context.Context, subscriptionID string, deliveryID string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -24586,24 +27030,30 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/threads/{thread_id}/archive (the `ArchiveThread` operationId).
 	ArchiveThread(ctx context.Context, threadID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetBinding Get Binding
+	// GetBrowserBindings Get Browser Bindings
 	//
-	// Corresponds with GET /api/v1/threads/{thread_id}/browser (the `GetBinding` operationId).
-	GetBinding(ctx context.Context, threadID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// List desired browser bindings in default-first order.
+	//
+	// Corresponds with GET /api/v1/threads/{thread_id}/browsers (the `GetBrowserBindings` operationId).
+	GetBrowserBindings(ctx context.Context, threadID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// BindBrowserWithBody Bind Browser
+	// ReplaceBrowserBindingsWithBody Replace Browser Bindings
+	//
+	// Replace all desired browser bindings, with the default first.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PUT /api/v1/threads/{thread_id}/browser (the `BindBrowser` operationId).
-	BindBrowserWithBody(ctx context.Context, threadID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PUT /api/v1/threads/{thread_id}/browsers (the `ReplaceBrowserBindings` operationId).
+	ReplaceBrowserBindingsWithBody(ctx context.Context, threadID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// BindBrowser Bind Browser
+	// ReplaceBrowserBindings Replace Browser Bindings
+	//
+	// Replace all desired browser bindings, with the default first.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PUT /api/v1/threads/{thread_id}/browser (the `BindBrowser` operationId).
-	BindBrowser(ctx context.Context, threadID string, body BindBrowserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PUT /api/v1/threads/{thread_id}/browsers (the `ReplaceBrowserBindings` operationId).
+	ReplaceBrowserBindings(ctx context.Context, threadID string, body ReplaceBrowserBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListEnvironmentMounts List Environment Mounts
 	//
@@ -24626,22 +27076,36 @@ type ClientInterface interface {
 
 	// RemoveEnvironmentMount Remove Environment Mount
 	//
-	// Corresponds with DELETE /api/v1/threads/{thread_id}/environments/{name} (the `RemoveEnvironmentMount` operationId).
-	RemoveEnvironmentMount(ctx context.Context, threadID string, name string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /api/v1/threads/{thread_id}/environments/{mount_name} (the `RemoveEnvironmentMount` operationId).
+	RemoveEnvironmentMount(ctx context.Context, threadID string, mountName string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateEnvironmentMountWithBody Update Environment Mount
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PATCH /api/v1/threads/{thread_id}/environments/{name} (the `UpdateEnvironmentMount` operationId).
-	UpdateEnvironmentMountWithBody(ctx context.Context, threadID string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /api/v1/threads/{thread_id}/environments/{mount_name} (the `UpdateEnvironmentMount` operationId).
+	UpdateEnvironmentMountWithBody(ctx context.Context, threadID string, mountName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateEnvironmentMount Update Environment Mount
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PATCH /api/v1/threads/{thread_id}/environments/{name} (the `UpdateEnvironmentMount` operationId).
-	UpdateEnvironmentMount(ctx context.Context, threadID string, name string, body UpdateEnvironmentMountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /api/v1/threads/{thread_id}/environments/{mount_name} (the `UpdateEnvironmentMount` operationId).
+	UpdateEnvironmentMount(ctx context.Context, threadID string, mountName string, body UpdateEnvironmentMountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AccessMountedFilesWithBody Access Mounted Files
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/environments/{mount_name}/files (the `AccessMountedFiles` operationId).
+	AccessMountedFilesWithBody(ctx context.Context, threadID string, mountName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AccessMountedFiles Access Mounted Files
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/threads/{thread_id}/environments/{mount_name}/files (the `AccessMountedFiles` operationId).
+	AccessMountedFiles(ctx context.Context, threadID string, mountName string, body AccessMountedFilesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListInbox List Inbox
 	//
@@ -24892,8 +27356,7 @@ type ClientInterface interface {
 
 	// ReadSpanContent Read Span Content
 	//
-	// Read a fragment of one span's content. The backend is queried for that span alone; items is empty when the
-	// trace has no such span. Continue fragments with version and next_offset.
+	// Read a fragment of one span's content. Continue fragments with version and next_offset.
 	//
 	// Corresponds with GET /api/v1/traces/{trace_id}/spans/{span_id}/content (the `ReadSpanContent` operationId).
 	ReadSpanContent(ctx context.Context, traceID string, spanID string, params *ReadSpanContentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -25243,6 +27706,30 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/workspaces/{workspace_id}/invitations/{invitation_id}/revoke (the `RevokeWorkspaceInvitation` operationId).
 	RevokeWorkspaceInvitation(ctx context.Context, workspaceID string, invitationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListWorkspaceInviteLinks List Workspace Invite Links
+	//
+	// Corresponds with GET /api/v1/workspaces/{workspace_id}/invite-links (the `ListWorkspaceInviteLinks` operationId).
+	ListWorkspaceInviteLinks(ctx context.Context, workspaceID string, params *ListWorkspaceInviteLinksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateWorkspaceInviteLinkWithBody Create Workspace Invite Link
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/workspaces/{workspace_id}/invite-links (the `CreateWorkspaceInviteLink` operationId).
+	CreateWorkspaceInviteLinkWithBody(ctx context.Context, workspaceID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateWorkspaceInviteLink Create Workspace Invite Link
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/workspaces/{workspace_id}/invite-links (the `CreateWorkspaceInviteLink` operationId).
+	CreateWorkspaceInviteLink(ctx context.Context, workspaceID string, body CreateWorkspaceInviteLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RevokeWorkspaceInviteLink Revoke Workspace Invite Link
+	//
+	// Corresponds with POST /api/v1/workspaces/{workspace_id}/invite-links/{link_id}/revoke (the `RevokeWorkspaceInviteLink` operationId).
+	RevokeWorkspaceInviteLink(ctx context.Context, workspaceID string, linkID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListWorkspaceKeys List Workspace Keys
 	//
 	// Corresponds with GET /api/v1/workspaces/{workspace_id}/keys (the `ListWorkspaceKeys` operationId).
@@ -25295,6 +27782,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /api/v1/workspaces/{workspace_id}/service-accounts/{account_id} (the `UpdateServiceAccount` operationId).
 	UpdateServiceAccount(ctx context.Context, workspaceID string, accountID string, body UpdateServiceAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListServiceAccountConnections List Service Account Connections
+	//
+	// List the workspace connections and their direct access for this service account.
+	//
+	// Corresponds with GET /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections (the `ListServiceAccountConnections` operationId).
+	ListServiceAccountConnections(ctx context.Context, workspaceID string, accountID string, params *ListServiceAccountConnectionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetServiceAccountConnectionAccessWithBody Set Service Account Connection Access
+	//
+	// Allow or revoke direct calls to the tools exposed by one connection.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections/{connection_id} (the `SetServiceAccountConnectionAccess` operationId).
+	SetServiceAccountConnectionAccessWithBody(ctx context.Context, workspaceID string, accountID string, connectionID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetServiceAccountConnectionAccess Set Service Account Connection Access
+	//
+	// Allow or revoke direct calls to the tools exposed by one connection.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections/{connection_id} (the `SetServiceAccountConnectionAccess` operationId).
+	SetServiceAccountConnectionAccess(ctx context.Context, workspaceID string, accountID string, connectionID string, body SetServiceAccountConnectionAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListServiceAccountKeys List Service Account Keys
 	//
@@ -25407,8 +27919,9 @@ func (c *Client) CreateAgent(ctx context.Context, body CreateAgentJSONRequestBod
 
 // ValidateAgentWithBody Validate Agent
 //
-// No content when creating a revision of the configuration would accept it, else the same `invalid_argument`
-// error with the field's path relative to `config`; nothing is stored.
+// Check whether a revision would accept this configuration without storing it.
+//
+// Field errors report paths relative to `config`. A selection above the deployment limit returns `invalid_skill_policy`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -25427,8 +27940,9 @@ func (c *Client) ValidateAgentWithBody(ctx context.Context, contentType string, 
 
 // ValidateAgent Validate Agent
 //
-// No content when creating a revision of the configuration would accept it, else the same `invalid_argument`
-// error with the field's path relative to `config`; nothing is stored.
+// Check whether a revision would accept this configuration without storing it.
+//
+// Field errors report paths relative to `config`. A selection above the deployment limit returns `invalid_skill_policy`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -25754,21 +28268,6 @@ func (c *Client) CreateAsset(ctx context.Context, body CreateAssetJSONRequestBod
 	return c.Client.Do(req)
 }
 
-// RetireAsset Retire Asset
-//
-// Corresponds with DELETE /api/v1/assets/{asset_id} (the `RetireAsset` operationId).
-func (c *Client) RetireAsset(ctx context.Context, assetID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewRetireAssetRequest(c.Server, assetID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetAsset Get Asset
 //
 // Corresponds with GET /api/v1/assets/{asset_id} (the `GetAsset` operationId).
@@ -25789,6 +28288,23 @@ func (c *Client) GetAsset(ctx context.Context, assetID string, reqEditors ...Req
 // Corresponds with GET /api/v1/assets/{asset_id}/content (the `ReadAssetContent` operationId).
 func (c *Client) ReadAssetContent(ctx context.Context, assetID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewReadAssetContentRequest(c.Server, assetID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RetireAsset Retire Asset
+//
+// Retire the asset while keeping its content available for existing references.
+//
+// Corresponds with POST /api/v1/assets/{asset_id}/retire (the `RetireAsset` operationId).
+func (c *Client) RetireAsset(ctx context.Context, assetID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRetireAssetRequest(c.Server, assetID)
 	if err != nil {
 		return nil, err
 	}
@@ -26242,6 +28758,44 @@ func (c *Client) AttachBrowser(ctx context.Context, body AttachBrowserJSONReques
 // Corresponds with GET /api/v1/browsers/{browser_id} (the `GetBrowser` operationId).
 func (c *Client) GetBrowser(ctx context.Context, browserID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetBrowserRequest(c.Server, browserID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChangeBrowserGeometryWithBody Change Browser Geometry
+//
+// Resize the managed browser during the current human control episode.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/browsers/{browser_id}/geometry (the `ChangeBrowserGeometry` operationId).
+func (c *Client) ChangeBrowserGeometryWithBody(ctx context.Context, browserID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChangeBrowserGeometryRequestWithBody(c.Server, browserID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChangeBrowserGeometry Change Browser Geometry
+//
+// Resize the managed browser during the current human control episode.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/browsers/{browser_id}/geometry (the `ChangeBrowserGeometry` operationId).
+func (c *Client) ChangeBrowserGeometry(ctx context.Context, browserID string, body ChangeBrowserGeometryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChangeBrowserGeometryRequest(c.Server, browserID, body)
 	if err != nil {
 		return nil, err
 	}
@@ -26742,9 +29296,11 @@ func (c *Client) ChangeClientEnvironmentStatus(ctx context.Context, environmentI
 
 // ListCloudflareDeployments List Cloudflare Deployments
 //
+// List non-retired deployments and report whether managed provisioning is available.
+//
 // Corresponds with GET /api/v1/cloudflare-deployments (the `ListCloudflareDeployments` operationId).
-func (c *Client) ListCloudflareDeployments(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListCloudflareDeploymentsRequest(c.Server)
+func (c *Client) ListCloudflareDeployments(ctx context.Context, params *ListCloudflareDeploymentsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCloudflareDeploymentsRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -26870,6 +29426,8 @@ func (c *Client) RetryCloudflareDeployment(ctx context.Context, deploymentID str
 
 // UpgradeCloudflareDeploymentWithBody Upgrade Cloudflare Deployment
 //
+// Queue an upgrade for the selected components and check the observed target fingerprint when supplied.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /api/v1/cloudflare-deployments/{deployment_id}/upgrade (the `UpgradeCloudflareDeployment` operationId).
@@ -26886,6 +29444,8 @@ func (c *Client) UpgradeCloudflareDeploymentWithBody(ctx context.Context, deploy
 }
 
 // UpgradeCloudflareDeployment Upgrade Cloudflare Deployment
+//
+// Queue an upgrade for the selected components and check the observed target fingerprint when supplied.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -27146,6 +29706,44 @@ func (c *Client) DefineConnectionTools(ctx context.Context, connectionID string,
 // Corresponds with GET /api/v1/connections/{connection_id}/tools/index (the `IndexConnectionTools` operationId).
 func (c *Client) IndexConnectionTools(ctx context.Context, connectionID string, params *IndexConnectionToolsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewIndexConnectionToolsRequest(c.Server, connectionID, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ExecuteConnectionToolWithBody Execute Connection Tool
+//
+// Execute one explicitly granted connection tool synchronously.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/connections/{connection_id}/tools/{tool_name}/execute (the `ExecuteConnectionTool` operationId).
+func (c *Client) ExecuteConnectionToolWithBody(ctx context.Context, connectionID string, toolName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExecuteConnectionToolRequestWithBody(c.Server, connectionID, toolName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ExecuteConnectionTool Execute Connection Tool
+//
+// Execute one explicitly granted connection tool synchronously.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/connections/{connection_id}/tools/{tool_name}/execute (the `ExecuteConnectionTool` operationId).
+func (c *Client) ExecuteConnectionTool(ctx context.Context, connectionID string, toolName string, body ExecuteConnectionToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExecuteConnectionToolRequest(c.Server, connectionID, toolName, body)
 	if err != nil {
 		return nil, err
 	}
@@ -27427,6 +30025,23 @@ func (c *Client) GetConnectorEventType(ctx context.Context, providerID string, a
 	return c.Client.Do(req)
 }
 
+// DeleteConnectorEventWebhook Delete Connector Event Webhook
+//
+// Clear the local callback binding and signing secret without modifying the upstream project.
+//
+// Corresponds with DELETE /api/v1/connector-providers/{provider_id}/event-webhook (the `DeleteConnectorEventWebhook` operationId).
+func (c *Client) DeleteConnectorEventWebhook(ctx context.Context, providerID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteConnectorEventWebhookRequest(c.Server, providerID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetConnectorEventWebhook Get Connector Event Webhook
 //
 // Corresponds with GET /api/v1/connector-providers/{provider_id}/event-webhook (the `GetConnectorEventWebhook` operationId).
@@ -27570,11 +30185,64 @@ func (c *Client) UpdateConnectorTrigger(ctx context.Context, triggerID string, b
 	return c.Client.Do(req)
 }
 
-// TransitionConnectorTrigger Transition Connector Trigger
+// EnableConnectorTrigger Enable Connector Trigger
 //
-// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/{command} (the `TransitionConnectorTrigger` operationId).
-func (c *Client) TransitionConnectorTrigger(ctx context.Context, triggerID string, command TransitionConnectorTriggerParamsCommand, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewTransitionConnectorTriggerRequest(c.Server, triggerID, command)
+// Enable the trigger to accept matching provider events.
+//
+// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/enable (the `EnableConnectorTrigger` operationId).
+func (c *Client) EnableConnectorTrigger(ctx context.Context, triggerID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEnableConnectorTriggerRequest(c.Server, triggerID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PauseConnectorTrigger Pause Connector Trigger
+//
+// Pause future event acceptance without withdrawing accepted events.
+//
+// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/pause (the `PauseConnectorTrigger` operationId).
+func (c *Client) PauseConnectorTrigger(ctx context.Context, triggerID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPauseConnectorTriggerRequest(c.Server, triggerID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReconcileConnectorTrigger Reconcile Connector Trigger
+//
+// Retry an eligible trigger reconciliation.
+//
+// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/reconcile (the `ReconcileConnectorTrigger` operationId).
+func (c *Client) ReconcileConnectorTrigger(ctx context.Context, triggerID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReconcileConnectorTriggerRequest(c.Server, triggerID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RetireConnectorTrigger Retire Connector Trigger
+//
+// Retire the trigger and remove its remote subscription.
+//
+// Corresponds with POST /api/v1/connector-triggers/{trigger_id}/retire (the `RetireConnectorTrigger` operationId).
+func (c *Client) RetireConnectorTrigger(ctx context.Context, triggerID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRetireConnectorTriggerRequest(c.Server, triggerID)
 	if err != nil {
 		return nil, err
 	}
@@ -28586,6 +31254,40 @@ func (c *Client) OpenDesktopViewer(ctx context.Context, environmentID string, bo
 	return c.Client.Do(req)
 }
 
+// AccessInstanceFilesWithBody Access Instance Files
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/environments/{environment_id}/files (the `AccessInstanceFiles` operationId).
+func (c *Client) AccessInstanceFilesWithBody(ctx context.Context, environmentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAccessInstanceFilesRequestWithBody(c.Server, environmentID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AccessInstanceFiles Access Instance Files
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/environments/{environment_id}/files (the `AccessInstanceFiles` operationId).
+func (c *Client) AccessInstanceFiles(ctx context.Context, environmentID string, body AccessInstanceFilesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAccessInstanceFilesRequest(c.Server, environmentID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetKubernetesEnvironmentDiagnostics Get Kubernetes Environment Diagnostics
 //
 // Corresponds with GET /api/v1/environments/{environment_id}/kubernetes/diagnostics (the `GetKubernetesEnvironmentDiagnostics` operationId).
@@ -28808,6 +31510,112 @@ func (c *Client) StartAnalysis(ctx context.Context, body StartAnalysisJSONReques
 	return c.Client.Do(req)
 }
 
+// GetFindingAnalysis Get Finding Analysis
+//
+// Read analysis scope, focus window, Run status and evidence counts.
+//
+// Corresponds with GET /api/v1/finding-analyses/{analysis_id} (the `GetFindingAnalysis` operationId).
+func (c *Client) GetFindingAnalysis(ctx context.Context, analysisID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetFindingAnalysisRequest(c.Server, analysisID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetFindingAutomation Get Finding Automation
+//
+// Read the workspace investigation policy and its configuration ETag.
+//
+// Corresponds with GET /api/v1/finding-automation (the `GetFindingAutomation` operationId).
+func (c *Client) GetFindingAutomation(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetFindingAutomationRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfigureFindingAutomationWithBody Configure Finding Automation
+//
+// Replace the policy under If-Match and delegate execution within the editor's current workspace authority.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/finding-automation (the `ConfigureFindingAutomation` operationId).
+func (c *Client) ConfigureFindingAutomationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfigureFindingAutomationRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfigureFindingAutomation Configure Finding Automation
+//
+// Replace the policy under If-Match and delegate execution within the editor's current workspace authority.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/finding-automation (the `ConfigureFindingAutomation` operationId).
+func (c *Client) ConfigureFindingAutomation(ctx context.Context, body ConfigureFindingAutomationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfigureFindingAutomationRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RunFindingAutomation Run Finding Automation
+//
+// Check the saved policy now. A quiet window does not create an analysis Run.
+//
+// Corresponds with POST /api/v1/finding-automation/run (the `RunFindingAutomation` operationId).
+func (c *Client) RunFindingAutomation(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunFindingAutomationRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetFindingAutomationStatus Get Finding Automation Status
+//
+// Read the next check, completed watermark and latest automated analysis without changing the policy ETag.
+//
+// Corresponds with GET /api/v1/finding-automation/status (the `GetFindingAutomationStatus` operationId).
+func (c *Client) GetFindingAutomationStatus(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetFindingAutomationStatusRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListFindings List Findings
 //
 // Corresponds with GET /api/v1/findings (the `ListFindings` operationId).
@@ -28912,6 +31720,23 @@ func (c *Client) UpdateFinding(ctx context.Context, findingID string, body Updat
 	return c.Client.Do(req)
 }
 
+// ListFindingRecurrences List Finding Recurrences
+//
+// List independently verified subsequent Runs for a Finding, newest first.
+//
+// Corresponds with GET /api/v1/findings/{finding_id}/recurrences (the `ListFindingRecurrences` operationId).
+func (c *Client) ListFindingRecurrences(ctx context.Context, findingID string, params *ListFindingRecurrencesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListFindingRecurrencesRequest(c.Server, findingID, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // AcceptWithBody Accept
 //
 // Public by token: creates or joins the invited account and starts a login session.
@@ -28940,6 +31765,74 @@ func (c *Client) AcceptWithBody(ctx context.Context, invitationID string, conten
 // Corresponds with POST /api/v1/invitations/{invitation_id}/accept (the `Accept` operationId).
 func (c *Client) Accept(ctx context.Context, invitationID string, body AcceptJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAcceptRequest(c.Server, invitationID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RedeemInviteLinkWithBody Redeem Invite Link
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/invite-links/{link_id}/redeem (the `RedeemInviteLink` operationId).
+func (c *Client) RedeemInviteLinkWithBody(ctx context.Context, linkID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRedeemInviteLinkRequestWithBody(c.Server, linkID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RedeemInviteLink Redeem Invite Link
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/invite-links/{link_id}/redeem (the `RedeemInviteLink` operationId).
+func (c *Client) RedeemInviteLink(ctx context.Context, linkID string, body RedeemInviteLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRedeemInviteLinkRequest(c.Server, linkID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RegisterWithInviteLinkWithBody Register With Invite Link
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/invite-links/{link_id}/register (the `RegisterWithInviteLink` operationId).
+func (c *Client) RegisterWithInviteLinkWithBody(ctx context.Context, linkID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRegisterWithInviteLinkRequestWithBody(c.Server, linkID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RegisterWithInviteLink Register With Invite Link
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/invite-links/{link_id}/register (the `RegisterWithInviteLink` operationId).
+func (c *Client) RegisterWithInviteLink(ctx context.Context, linkID string, body RegisterWithInviteLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRegisterWithInviteLinkRequest(c.Server, linkID, body)
 	if err != nil {
 		return nil, err
 	}
@@ -30341,7 +33234,7 @@ func (c *Client) QueryMetricsDataSource(ctx context.Context, sourceID string, bo
 //
 // Both filters match exactly and combine with AND; omitted filters leave that dimension unrestricted.
 // No match returns empty items with the catalog status. Refreshes always fetch the full catalog when due.
-// Copy the selected item's characteristics, pricing and ref into model config, pricing and catalog_ref when saving.
+// Select characteristics and catalog provenance here. Models follow their exact Harness pricing channel by default.
 //
 // Corresponds with GET /api/v1/model-catalog (the `GetModelCatalog` operationId).
 func (c *Client) GetModelCatalog(ctx context.Context, params *GetModelCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -30571,6 +33464,23 @@ func (c *Client) AuthorizeModel(ctx context.Context, providerID string, body Aut
 	return c.Client.Do(req)
 }
 
+// PreviewModelCatalogPricing Preview Model Catalog Pricing
+//
+// Preview the catalog price on the provider's exact channel for a proposed model.
+//
+// Corresponds with GET /api/v1/model-providers/{provider_id}/catalog-pricing (the `PreviewModelCatalogPricing` operationId).
+func (c *Client) PreviewModelCatalogPricing(ctx context.Context, providerID string, params *PreviewModelCatalogPricingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPreviewModelCatalogPricingRequest(c.Server, providerID, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // DiscoverModelProviderModels Discover Model Provider Models
 //
 // Corresponds with GET /api/v1/model-providers/{provider_id}/models (the `DiscoverModelProviderModels` operationId).
@@ -30741,6 +33651,23 @@ func (c *Client) DuplicateModel(ctx context.Context, key string, body DuplicateM
 	return c.Client.Do(req)
 }
 
+// GetModelPricing Get Model Pricing
+//
+// Read the current pricing policy and price entry for a configured model.
+//
+// Corresponds with GET /api/v1/models/{key}/pricing (the `GetModelPricing` operationId).
+func (c *Client) GetModelPricing(ctx context.Context, key string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetModelPricingRequest(c.Server, key)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListOrganizations List Organizations
 //
 // Corresponds with GET /api/v1/organizations (the `ListOrganizations` operationId).
@@ -30812,6 +33739,44 @@ func (c *Client) UpdateOrganization(ctx context.Context, organizationID string, 
 // Corresponds with GET /api/v1/organizations/{organization_id}/app-plugins (the `ListAppPlugins` operationId).
 func (c *Client) ListAppPlugins(ctx context.Context, organizationID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListAppPluginsRequest(c.Server, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAppPluginDefaultsWithBody Update App Plugin Defaults
+//
+// Update organization-level App plugin preferences (default Console theme); outside MCP.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/organizations/{organization_id}/app-plugins (the `UpdateAppPluginDefaults` operationId).
+func (c *Client) UpdateAppPluginDefaultsWithBody(ctx context.Context, organizationID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAppPluginDefaultsRequestWithBody(c.Server, organizationID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAppPluginDefaults Update App Plugin Defaults
+//
+// Update organization-level App plugin preferences (default Console theme); outside MCP.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/organizations/{organization_id}/app-plugins (the `UpdateAppPluginDefaults` operationId).
+func (c *Client) UpdateAppPluginDefaults(ctx context.Context, organizationID string, body UpdateAppPluginDefaultsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAppPluginDefaultsRequest(c.Server, organizationID, body)
 	if err != nil {
 		return nil, err
 	}
@@ -31099,6 +34064,70 @@ func (c *Client) RevokeOrganizationInvitation(ctx context.Context, organizationI
 	return c.Client.Do(req)
 }
 
+// ListOrganizationInviteLinks List Organization Invite Links
+//
+// Corresponds with GET /api/v1/organizations/{organization_id}/invite-links (the `ListOrganizationInviteLinks` operationId).
+func (c *Client) ListOrganizationInviteLinks(ctx context.Context, organizationID string, params *ListOrganizationInviteLinksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListOrganizationInviteLinksRequest(c.Server, organizationID, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateOrganizationInviteLinkWithBody Create Organization Invite Link
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/organizations/{organization_id}/invite-links (the `CreateOrganizationInviteLink` operationId).
+func (c *Client) CreateOrganizationInviteLinkWithBody(ctx context.Context, organizationID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateOrganizationInviteLinkRequestWithBody(c.Server, organizationID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateOrganizationInviteLink Create Organization Invite Link
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/organizations/{organization_id}/invite-links (the `CreateOrganizationInviteLink` operationId).
+func (c *Client) CreateOrganizationInviteLink(ctx context.Context, organizationID string, body CreateOrganizationInviteLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateOrganizationInviteLinkRequest(c.Server, organizationID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RevokeOrganizationInviteLink Revoke Organization Invite Link
+//
+// Corresponds with POST /api/v1/organizations/{organization_id}/invite-links/{link_id}/revoke (the `RevokeOrganizationInviteLink` operationId).
+func (c *Client) RevokeOrganizationInviteLink(ctx context.Context, organizationID string, linkID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRevokeOrganizationInviteLinkRequest(c.Server, organizationID, linkID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListMembers List Members
 //
 // Corresponds with GET /api/v1/organizations/{organization_id}/members (the `ListMembers` operationId).
@@ -31287,6 +34316,23 @@ func (c *Client) CreateRealtimeSession(ctx context.Context, body CreateRealtimeS
 // Corresponds with GET /api/v1/runs (the `ListRuns` operationId).
 func (c *Client) ListRuns(ctx context.Context, params *ListRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListRunsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SummarizeRuns Summarize Runs
+//
+// Summarize started, ended non-Finding Runs by Agent revision in a seal-time window.
+//
+// Corresponds with GET /api/v1/runs/summary (the `SummarizeRuns` operationId).
+func (c *Client) SummarizeRuns(ctx context.Context, params *SummarizeRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSummarizeRunsRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -31831,21 +34877,6 @@ func (c *Client) PreviewSchedule(ctx context.Context, body PreviewScheduleJSONRe
 	return c.Client.Do(req)
 }
 
-// ArchiveSchedule Archive Schedule
-//
-// Corresponds with DELETE /api/v1/schedules/{schedule_id} (the `ArchiveSchedule` operationId).
-func (c *Client) ArchiveSchedule(ctx context.Context, scheduleID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewArchiveScheduleRequest(c.Server, scheduleID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetSchedule Get Schedule
 //
 // Corresponds with GET /api/v1/schedules/{schedule_id} (the `GetSchedule` operationId).
@@ -31885,6 +34916,23 @@ func (c *Client) UpdateScheduleWithBody(ctx context.Context, scheduleID string, 
 // Corresponds with PATCH /api/v1/schedules/{schedule_id} (the `UpdateSchedule` operationId).
 func (c *Client) UpdateSchedule(ctx context.Context, scheduleID string, body UpdateScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateScheduleRequest(c.Server, scheduleID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ArchiveSchedule Archive Schedule
+//
+// Archive the schedule and return its retained configuration.
+//
+// Corresponds with POST /api/v1/schedules/{schedule_id}/archive (the `ArchiveSchedule` operationId).
+func (c *Client) ArchiveSchedule(ctx context.Context, scheduleID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArchiveScheduleRequest(c.Server, scheduleID)
 	if err != nil {
 		return nil, err
 	}
@@ -32707,7 +35755,26 @@ func (c *Client) ListDeliveries(ctx context.Context, subscriptionID string, para
 	return c.Client.Do(req)
 }
 
+// GetDelivery Get Delivery
+//
+// Read one delivery belonging to this subscription.
+//
+// Corresponds with GET /api/v1/subscriptions/{subscription_id}/deliveries/{delivery_id} (the `GetDelivery` operationId).
+func (c *Client) GetDelivery(ctx context.Context, subscriptionID string, deliveryID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDeliveryRequest(c.Server, subscriptionID, deliveryID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // Redeliver Redeliver
+//
+// Queue one dead delivery for retry with the same delivery ID.
 //
 // Corresponds with POST /api/v1/subscriptions/{subscription_id}/deliveries/{delivery_id}/redeliver (the `Redeliver` operationId).
 func (c *Client) Redeliver(ctx context.Context, subscriptionID string, deliveryID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -32839,11 +35906,13 @@ func (c *Client) ArchiveThread(ctx context.Context, threadID string, reqEditors 
 	return c.Client.Do(req)
 }
 
-// GetBinding Get Binding
+// GetBrowserBindings Get Browser Bindings
 //
-// Corresponds with GET /api/v1/threads/{thread_id}/browser (the `GetBinding` operationId).
-func (c *Client) GetBinding(ctx context.Context, threadID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetBindingRequest(c.Server, threadID)
+// List desired browser bindings in default-first order.
+//
+// Corresponds with GET /api/v1/threads/{thread_id}/browsers (the `GetBrowserBindings` operationId).
+func (c *Client) GetBrowserBindings(ctx context.Context, threadID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBrowserBindingsRequest(c.Server, threadID)
 	if err != nil {
 		return nil, err
 	}
@@ -32854,13 +35923,15 @@ func (c *Client) GetBinding(ctx context.Context, threadID string, reqEditors ...
 	return c.Client.Do(req)
 }
 
-// BindBrowserWithBody Bind Browser
+// ReplaceBrowserBindingsWithBody Replace Browser Bindings
+//
+// Replace all desired browser bindings, with the default first.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PUT /api/v1/threads/{thread_id}/browser (the `BindBrowser` operationId).
-func (c *Client) BindBrowserWithBody(ctx context.Context, threadID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBindBrowserRequestWithBody(c.Server, threadID, contentType, body)
+// Corresponds with PUT /api/v1/threads/{thread_id}/browsers (the `ReplaceBrowserBindings` operationId).
+func (c *Client) ReplaceBrowserBindingsWithBody(ctx context.Context, threadID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReplaceBrowserBindingsRequestWithBody(c.Server, threadID, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -32871,13 +35942,15 @@ func (c *Client) BindBrowserWithBody(ctx context.Context, threadID string, conte
 	return c.Client.Do(req)
 }
 
-// BindBrowser Bind Browser
+// ReplaceBrowserBindings Replace Browser Bindings
+//
+// Replace all desired browser bindings, with the default first.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PUT /api/v1/threads/{thread_id}/browser (the `BindBrowser` operationId).
-func (c *Client) BindBrowser(ctx context.Context, threadID string, body BindBrowserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBindBrowserRequest(c.Server, threadID, body)
+// Corresponds with PUT /api/v1/threads/{thread_id}/browsers (the `ReplaceBrowserBindings` operationId).
+func (c *Client) ReplaceBrowserBindings(ctx context.Context, threadID string, body ReplaceBrowserBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReplaceBrowserBindingsRequest(c.Server, threadID, body)
 	if err != nil {
 		return nil, err
 	}
@@ -32939,9 +36012,9 @@ func (c *Client) AddEnvironmentMount(ctx context.Context, threadID string, body 
 
 // RemoveEnvironmentMount Remove Environment Mount
 //
-// Corresponds with DELETE /api/v1/threads/{thread_id}/environments/{name} (the `RemoveEnvironmentMount` operationId).
-func (c *Client) RemoveEnvironmentMount(ctx context.Context, threadID string, name string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewRemoveEnvironmentMountRequest(c.Server, threadID, name)
+// Corresponds with DELETE /api/v1/threads/{thread_id}/environments/{mount_name} (the `RemoveEnvironmentMount` operationId).
+func (c *Client) RemoveEnvironmentMount(ctx context.Context, threadID string, mountName string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveEnvironmentMountRequest(c.Server, threadID, mountName)
 	if err != nil {
 		return nil, err
 	}
@@ -32956,9 +36029,9 @@ func (c *Client) RemoveEnvironmentMount(ctx context.Context, threadID string, na
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PATCH /api/v1/threads/{thread_id}/environments/{name} (the `UpdateEnvironmentMount` operationId).
-func (c *Client) UpdateEnvironmentMountWithBody(ctx context.Context, threadID string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateEnvironmentMountRequestWithBody(c.Server, threadID, name, contentType, body)
+// Corresponds with PATCH /api/v1/threads/{thread_id}/environments/{mount_name} (the `UpdateEnvironmentMount` operationId).
+func (c *Client) UpdateEnvironmentMountWithBody(ctx context.Context, threadID string, mountName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateEnvironmentMountRequestWithBody(c.Server, threadID, mountName, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -32973,9 +36046,43 @@ func (c *Client) UpdateEnvironmentMountWithBody(ctx context.Context, threadID st
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PATCH /api/v1/threads/{thread_id}/environments/{name} (the `UpdateEnvironmentMount` operationId).
-func (c *Client) UpdateEnvironmentMount(ctx context.Context, threadID string, name string, body UpdateEnvironmentMountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateEnvironmentMountRequest(c.Server, threadID, name, body)
+// Corresponds with PATCH /api/v1/threads/{thread_id}/environments/{mount_name} (the `UpdateEnvironmentMount` operationId).
+func (c *Client) UpdateEnvironmentMount(ctx context.Context, threadID string, mountName string, body UpdateEnvironmentMountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateEnvironmentMountRequest(c.Server, threadID, mountName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AccessMountedFilesWithBody Access Mounted Files
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/environments/{mount_name}/files (the `AccessMountedFiles` operationId).
+func (c *Client) AccessMountedFilesWithBody(ctx context.Context, threadID string, mountName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAccessMountedFilesRequestWithBody(c.Server, threadID, mountName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AccessMountedFiles Access Mounted Files
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/threads/{thread_id}/environments/{mount_name}/files (the `AccessMountedFiles` operationId).
+func (c *Client) AccessMountedFiles(ctx context.Context, threadID string, mountName string, body AccessMountedFilesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAccessMountedFilesRequest(c.Server, threadID, mountName, body)
 	if err != nil {
 		return nil, err
 	}
@@ -33595,8 +36702,7 @@ func (c *Client) GetTraceSpan(ctx context.Context, traceID string, spanID string
 
 // ReadSpanContent Read Span Content
 //
-// Read a fragment of one span's content. The backend is queried for that span alone; items is empty when the
-// trace has no such span. Continue fragments with version and next_offset.
+// Read a fragment of one span's content. Continue fragments with version and next_offset.
 //
 // Corresponds with GET /api/v1/traces/{trace_id}/spans/{span_id}/content (the `ReadSpanContent` operationId).
 func (c *Client) ReadSpanContent(ctx context.Context, traceID string, spanID string, params *ReadSpanContentParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -34506,6 +37612,70 @@ func (c *Client) RevokeWorkspaceInvitation(ctx context.Context, workspaceID stri
 	return c.Client.Do(req)
 }
 
+// ListWorkspaceInviteLinks List Workspace Invite Links
+//
+// Corresponds with GET /api/v1/workspaces/{workspace_id}/invite-links (the `ListWorkspaceInviteLinks` operationId).
+func (c *Client) ListWorkspaceInviteLinks(ctx context.Context, workspaceID string, params *ListWorkspaceInviteLinksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListWorkspaceInviteLinksRequest(c.Server, workspaceID, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateWorkspaceInviteLinkWithBody Create Workspace Invite Link
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/workspaces/{workspace_id}/invite-links (the `CreateWorkspaceInviteLink` operationId).
+func (c *Client) CreateWorkspaceInviteLinkWithBody(ctx context.Context, workspaceID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateWorkspaceInviteLinkRequestWithBody(c.Server, workspaceID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateWorkspaceInviteLink Create Workspace Invite Link
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/workspaces/{workspace_id}/invite-links (the `CreateWorkspaceInviteLink` operationId).
+func (c *Client) CreateWorkspaceInviteLink(ctx context.Context, workspaceID string, body CreateWorkspaceInviteLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateWorkspaceInviteLinkRequest(c.Server, workspaceID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RevokeWorkspaceInviteLink Revoke Workspace Invite Link
+//
+// Corresponds with POST /api/v1/workspaces/{workspace_id}/invite-links/{link_id}/revoke (the `RevokeWorkspaceInviteLink` operationId).
+func (c *Client) RevokeWorkspaceInviteLink(ctx context.Context, workspaceID string, linkID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRevokeWorkspaceInviteLinkRequest(c.Server, workspaceID, linkID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListWorkspaceKeys List Workspace Keys
 //
 // Corresponds with GET /api/v1/workspaces/{workspace_id}/keys (the `ListWorkspaceKeys` operationId).
@@ -34639,6 +37809,61 @@ func (c *Client) UpdateServiceAccountWithBody(ctx context.Context, workspaceID s
 // Corresponds with PATCH /api/v1/workspaces/{workspace_id}/service-accounts/{account_id} (the `UpdateServiceAccount` operationId).
 func (c *Client) UpdateServiceAccount(ctx context.Context, workspaceID string, accountID string, body UpdateServiceAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateServiceAccountRequest(c.Server, workspaceID, accountID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListServiceAccountConnections List Service Account Connections
+//
+// List the workspace connections and their direct access for this service account.
+//
+// Corresponds with GET /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections (the `ListServiceAccountConnections` operationId).
+func (c *Client) ListServiceAccountConnections(ctx context.Context, workspaceID string, accountID string, params *ListServiceAccountConnectionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListServiceAccountConnectionsRequest(c.Server, workspaceID, accountID, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetServiceAccountConnectionAccessWithBody Set Service Account Connection Access
+//
+// Allow or revoke direct calls to the tools exposed by one connection.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections/{connection_id} (the `SetServiceAccountConnectionAccess` operationId).
+func (c *Client) SetServiceAccountConnectionAccessWithBody(ctx context.Context, workspaceID string, accountID string, connectionID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetServiceAccountConnectionAccessRequestWithBody(c.Server, workspaceID, accountID, connectionID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetServiceAccountConnectionAccess Set Service Account Connection Access
+//
+// Allow or revoke direct calls to the tools exposed by one connection.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections/{connection_id} (the `SetServiceAccountConnectionAccess` operationId).
+func (c *Client) SetServiceAccountConnectionAccess(ctx context.Context, workspaceID string, accountID string, connectionID string, body SetServiceAccountConnectionAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetServiceAccountConnectionAccessRequest(c.Server, workspaceID, accountID, connectionID, body)
 	if err != nil {
 		return nil, err
 	}
@@ -35883,40 +39108,6 @@ func NewCreateAssetRequestWithBody(server string, contentType string, body io.Re
 	return req, nil
 }
 
-// NewRetireAssetRequest constructs an http.Request for the RetireAsset method
-func NewRetireAssetRequest(server string, assetID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "asset_id", assetID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/assets/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetAssetRequest constructs an http.Request for the GetAsset method
 func NewGetAssetRequest(server string, assetID string) (*http.Request, error) {
 	var err error
@@ -35978,6 +39169,40 @@ func NewReadAssetContentRequest(server string, assetID string) (*http.Request, e
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRetireAssetRequest constructs an http.Request for the RetireAsset method
+func NewRetireAssetRequest(server string, assetID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "asset_id", assetID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/assets/%s/retire", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -36709,6 +39934,53 @@ func NewGetBrowserRequest(server string, browserID string) (*http.Request, error
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewChangeBrowserGeometryRequest calls the generic ChangeBrowserGeometry builder with application/json body
+func NewChangeBrowserGeometryRequest(server string, browserID string, body ChangeBrowserGeometryJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewChangeBrowserGeometryRequestWithBody(server, browserID, "application/json", bodyReader)
+}
+
+// NewChangeBrowserGeometryRequestWithBody constructs an http.Request for the ChangeBrowserGeometry method, with any body, and a specified content type
+func NewChangeBrowserGeometryRequestWithBody(server string, browserID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "browser_id", browserID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/browsers/%s/geometry", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -37565,7 +40837,7 @@ func NewChangeClientEnvironmentStatusRequestWithBody(server string, environmentI
 }
 
 // NewListCloudflareDeploymentsRequest constructs an http.Request for the ListCloudflareDeployments method
-func NewListCloudflareDeploymentsRequest(server string) (*http.Request, error) {
+func NewListCloudflareDeploymentsRequest(server string, params *ListCloudflareDeploymentsParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -37581,6 +40853,45 @@ func NewListCloudflareDeploymentsRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -37870,6 +41181,18 @@ func NewListConnectionsRequest(server string, params *ListConnectionsParams) (*h
 		if params.Cursor != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ArchiveView != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "archive_view", *params.ArchiveView, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -38478,6 +41801,60 @@ func NewIndexConnectionToolsRequest(server string, connectionID string, params *
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewExecuteConnectionToolRequest calls the generic ExecuteConnectionTool builder with application/json body
+func NewExecuteConnectionToolRequest(server string, connectionID string, toolName string, body ExecuteConnectionToolJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewExecuteConnectionToolRequestWithBody(server, connectionID, toolName, "application/json", bodyReader)
+}
+
+// NewExecuteConnectionToolRequestWithBody constructs an http.Request for the ExecuteConnectionTool method, with any body, and a specified content type
+func NewExecuteConnectionToolRequestWithBody(server string, connectionID string, toolName string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connection_id", connectionID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "tool_name", toolName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connections/%s/tools/%s/execute", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -39352,6 +42729,40 @@ func NewGetConnectorEventTypeRequest(server string, providerID string, app strin
 	return req, nil
 }
 
+// NewDeleteConnectorEventWebhookRequest constructs an http.Request for the DeleteConnectorEventWebhook method
+func NewDeleteConnectorEventWebhookRequest(server string, providerID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "provider_id", providerID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-providers/%s/event-webhook", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetConnectorEventWebhookRequest constructs an http.Request for the GetConnectorEventWebhook method
 func NewGetConnectorEventWebhookRequest(server string, providerID string) (*http.Request, error) {
 	var err error
@@ -39680,8 +43091,8 @@ func NewUpdateConnectorTriggerRequestWithBody(server string, triggerID string, c
 	return req, nil
 }
 
-// NewTransitionConnectorTriggerRequest constructs an http.Request for the TransitionConnectorTrigger method
-func NewTransitionConnectorTriggerRequest(server string, triggerID string, command TransitionConnectorTriggerParamsCommand) (*http.Request, error) {
+// NewEnableConnectorTriggerRequest constructs an http.Request for the EnableConnectorTrigger method
+func NewEnableConnectorTriggerRequest(server string, triggerID string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -39691,9 +43102,36 @@ func NewTransitionConnectorTriggerRequest(server string, triggerID string, comma
 		return nil, err
 	}
 
-	var pathParam1 string
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "command", command, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers/%s/enable", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPauseConnectorTriggerRequest constructs an http.Request for the PauseConnectorTrigger method
+func NewPauseConnectorTriggerRequest(server string, triggerID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "trigger_id", triggerID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -39703,7 +43141,75 @@ func NewTransitionConnectorTriggerRequest(server string, triggerID string, comma
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/api/v1/connector-triggers/%s/%s", pathParam0, pathParam1)
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers/%s/pause", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewReconcileConnectorTriggerRequest constructs an http.Request for the ReconcileConnectorTrigger method
+func NewReconcileConnectorTriggerRequest(server string, triggerID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "trigger_id", triggerID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers/%s/reconcile", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRetireConnectorTriggerRequest constructs an http.Request for the RetireConnectorTrigger method
+func NewRetireConnectorTriggerRequest(server string, triggerID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "trigger_id", triggerID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/connector-triggers/%s/retire", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -41661,6 +45167,53 @@ func NewOpenDesktopViewerRequestWithBody(server string, environmentID string, co
 	return req, nil
 }
 
+// NewAccessInstanceFilesRequest calls the generic AccessInstanceFiles builder with application/json body
+func NewAccessInstanceFilesRequest(server string, environmentID string, body AccessInstanceFilesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAccessInstanceFilesRequestWithBody(server, environmentID, "application/json", bodyReader)
+}
+
+// NewAccessInstanceFilesRequestWithBody constructs an http.Request for the AccessInstanceFiles method, with any body, and a specified content type
+func NewAccessInstanceFilesRequestWithBody(server string, environmentID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "environment_id", environmentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/environments/%s/files", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetKubernetesEnvironmentDiagnosticsRequest constructs an http.Request for the GetKubernetesEnvironmentDiagnostics method
 func NewGetKubernetesEnvironmentDiagnosticsRequest(server string, environmentID string) (*http.Request, error) {
 	var err error
@@ -42143,6 +45696,161 @@ func NewStartAnalysisRequestWithBody(server string, contentType string, body io.
 	return req, nil
 }
 
+// NewGetFindingAnalysisRequest constructs an http.Request for the GetFindingAnalysis method
+func NewGetFindingAnalysisRequest(server string, analysisID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "analysis_id", analysisID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/finding-analyses/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetFindingAutomationRequest constructs an http.Request for the GetFindingAutomation method
+func NewGetFindingAutomationRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/finding-automation")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewConfigureFindingAutomationRequest calls the generic ConfigureFindingAutomation builder with application/json body
+func NewConfigureFindingAutomationRequest(server string, body ConfigureFindingAutomationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConfigureFindingAutomationRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewConfigureFindingAutomationRequestWithBody constructs an http.Request for the ConfigureFindingAutomation method, with any body, and a specified content type
+func NewConfigureFindingAutomationRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/finding-automation")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRunFindingAutomationRequest constructs an http.Request for the RunFindingAutomation method
+func NewRunFindingAutomationRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/finding-automation/run")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetFindingAutomationStatusRequest constructs an http.Request for the GetFindingAutomationStatus method
+func NewGetFindingAutomationStatusRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/finding-automation/status")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListFindingsRequest constructs an http.Request for the ListFindings method
 func NewListFindingsRequest(server string, params *ListFindingsParams) (*http.Request, error) {
 	var err error
@@ -42390,6 +46098,79 @@ func NewUpdateFindingRequestWithBody(server string, findingID string, contentTyp
 	return req, nil
 }
 
+// NewListFindingRecurrencesRequest constructs an http.Request for the ListFindingRecurrences method
+func NewListFindingRecurrencesRequest(server string, findingID string, params *ListFindingRecurrencesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "finding_id", findingID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/findings/%s/recurrences", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAcceptRequest calls the generic Accept builder with application/json body
 func NewAcceptRequest(server string, invitationID string, body AcceptJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -42418,6 +46199,100 @@ func NewAcceptRequestWithBody(server string, invitationID string, contentType st
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/invitations/%s/accept", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRedeemInviteLinkRequest calls the generic RedeemInviteLink builder with application/json body
+func NewRedeemInviteLinkRequest(server string, linkID string, body RedeemInviteLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRedeemInviteLinkRequestWithBody(server, linkID, "application/json", bodyReader)
+}
+
+// NewRedeemInviteLinkRequestWithBody constructs an http.Request for the RedeemInviteLink method, with any body, and a specified content type
+func NewRedeemInviteLinkRequestWithBody(server string, linkID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "link_id", linkID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/invite-links/%s/redeem", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRegisterWithInviteLinkRequest calls the generic RegisterWithInviteLink builder with application/json body
+func NewRegisterWithInviteLinkRequest(server string, linkID string, body RegisterWithInviteLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRegisterWithInviteLinkRequestWithBody(server, linkID, "application/json", bodyReader)
+}
+
+// NewRegisterWithInviteLinkRequestWithBody constructs an http.Request for the RegisterWithInviteLink method, with any body, and a specified content type
+func NewRegisterWithInviteLinkRequestWithBody(server string, linkID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "link_id", linkID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/invite-links/%s/register", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -46055,6 +49930,75 @@ func NewAuthorizeModelRequestWithBody(server string, providerID string, contentT
 	return req, nil
 }
 
+// NewPreviewModelCatalogPricingRequest constructs an http.Request for the PreviewModelCatalogPricing method
+func NewPreviewModelCatalogPricingRequest(server string, providerID string, params *PreviewModelCatalogPricingParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "provider_id", providerID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/model-providers/%s/catalog-pricing", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "model_name", params.ModelName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.ModelAPI != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "model_api", *params.ModelAPI, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewDiscoverModelProviderModelsRequest constructs an http.Request for the DiscoverModelProviderModels method
 func NewDiscoverModelProviderModelsRequest(server string, providerID string) (*http.Request, error) {
 	var err error
@@ -46166,6 +50110,18 @@ func NewListModelsRequest(server string, params *ListModelsParams) (*http.Reques
 		if params.Cursor != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.IncludePricingStatus != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include_pricing_status", *params.IncludePricingStatus, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -46357,6 +50313,40 @@ func NewDuplicateModelRequestWithBody(server string, key string, contentType str
 	return req, nil
 }
 
+// NewGetModelPricingRequest constructs an http.Request for the GetModelPricing method
+func NewGetModelPricingRequest(server string, key string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "key", key, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/models/%s/pricing", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListOrganizationsRequest constructs an http.Request for the ListOrganizations method
 func NewListOrganizationsRequest(server string, params *ListOrganizationsParams) (*http.Request, error) {
 	var err error
@@ -46534,6 +50524,53 @@ func NewListAppPluginsRequest(server string, organizationID string) (*http.Reque
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewUpdateAppPluginDefaultsRequest calls the generic UpdateAppPluginDefaults builder with application/json body
+func NewUpdateAppPluginDefaultsRequest(server string, organizationID string, body UpdateAppPluginDefaultsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAppPluginDefaultsRequestWithBody(server, organizationID, "application/json", bodyReader)
+}
+
+// NewUpdateAppPluginDefaultsRequestWithBody constructs an http.Request for the UpdateAppPluginDefaults method, with any body, and a specified content type
+func NewUpdateAppPluginDefaultsRequestWithBody(server string, organizationID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/app-plugins", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -47186,6 +51223,167 @@ func NewRevokeOrganizationInvitationRequest(server string, organizationID string
 	return req, nil
 }
 
+// NewListOrganizationInviteLinksRequest constructs an http.Request for the ListOrganizationInviteLinks method
+func NewListOrganizationInviteLinksRequest(server string, organizationID string, params *ListOrganizationInviteLinksParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/invite-links", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateOrganizationInviteLinkRequest calls the generic CreateOrganizationInviteLink builder with application/json body
+func NewCreateOrganizationInviteLinkRequest(server string, organizationID string, body CreateOrganizationInviteLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateOrganizationInviteLinkRequestWithBody(server, organizationID, "application/json", bodyReader)
+}
+
+// NewCreateOrganizationInviteLinkRequestWithBody constructs an http.Request for the CreateOrganizationInviteLink method, with any body, and a specified content type
+func NewCreateOrganizationInviteLinkRequestWithBody(server string, organizationID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/invite-links", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRevokeOrganizationInviteLinkRequest constructs an http.Request for the RevokeOrganizationInviteLink method
+func NewRevokeOrganizationInviteLinkRequest(server string, organizationID string, linkID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "link_id", linkID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/invite-links/%s/revoke", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListMembersRequest constructs an http.Request for the ListMembers method
 func NewListMembersRequest(server string, organizationID string, params *ListMembersParams) (*http.Request, error) {
 	var err error
@@ -47789,6 +51987,42 @@ func NewListRunsRequest(server string, params *ListRunsParams) (*http.Request, e
 
 		}
 
+		if params.SealedAfter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sealed_after", *params.SealedAfter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SealedBefore != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sealed_before", *params.SealedBefore, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AgentRevisionID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_revision_id", *params.AgentRevisionID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
@@ -47804,6 +52038,104 @@ func NewListRunsRequest(server string, params *ListRunsParams) (*http.Request, e
 		if params.Cursor != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSummarizeRunsRequest constructs an http.Request for the SummarizeRuns method
+func NewSummarizeRunsRequest(server string, params *SummarizeRunsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/summary")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sealed_after", params.SealedAfter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.SealedBefore != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sealed_before", *params.SealedBefore, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AgentID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_id", *params.AgentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AgentRevisionID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_revision_id", *params.AgentRevisionID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SessionIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "session_ids", *params.SessionIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -49401,40 +53733,6 @@ func NewPreviewScheduleRequestWithBody(server string, contentType string, body i
 	return req, nil
 }
 
-// NewArchiveScheduleRequest constructs an http.Request for the ArchiveSchedule method
-func NewArchiveScheduleRequest(server string, scheduleID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "schedule_id", scheduleID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/schedules/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetScheduleRequest constructs an http.Request for the GetSchedule method
 func NewGetScheduleRequest(server string, scheduleID string) (*http.Request, error) {
 	var err error
@@ -49512,6 +53810,40 @@ func NewUpdateScheduleRequestWithBody(server string, scheduleID string, contentT
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewArchiveScheduleRequest constructs an http.Request for the ArchiveSchedule method
+func NewArchiveScheduleRequest(server string, scheduleID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "schedule_id", scheduleID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/schedules/%s/archive", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -51512,6 +55844,47 @@ func NewListDeliveriesRequest(server string, subscriptionID string, params *List
 	return req, nil
 }
 
+// NewGetDeliveryRequest constructs an http.Request for the GetDelivery method
+func NewGetDeliveryRequest(server string, subscriptionID string, deliveryID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "subscription_id", subscriptionID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "delivery_id", deliveryID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/subscriptions/%s/deliveries/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRedeliverRequest constructs an http.Request for the Redeliver method
 func NewRedeliverRequest(server string, subscriptionID string, deliveryID string) (*http.Request, error) {
 	var err error
@@ -51882,8 +56255,8 @@ func NewArchiveThreadRequest(server string, threadID string) (*http.Request, err
 	return req, nil
 }
 
-// NewGetBindingRequest constructs an http.Request for the GetBinding method
-func NewGetBindingRequest(server string, threadID string) (*http.Request, error) {
+// NewGetBrowserBindingsRequest constructs an http.Request for the GetBrowserBindings method
+func NewGetBrowserBindingsRequest(server string, threadID string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -51898,7 +56271,7 @@ func NewGetBindingRequest(server string, threadID string) (*http.Request, error)
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/api/v1/threads/%s/browser", pathParam0)
+	operationPath := fmt.Sprintf("/api/v1/threads/%s/browsers", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -51916,19 +56289,19 @@ func NewGetBindingRequest(server string, threadID string) (*http.Request, error)
 	return req, nil
 }
 
-// NewBindBrowserRequest calls the generic BindBrowser builder with application/json body
-func NewBindBrowserRequest(server string, threadID string, body BindBrowserJSONRequestBody) (*http.Request, error) {
+// NewReplaceBrowserBindingsRequest calls the generic ReplaceBrowserBindings builder with application/json body
+func NewReplaceBrowserBindingsRequest(server string, threadID string, body ReplaceBrowserBindingsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewBindBrowserRequestWithBody(server, threadID, "application/json", bodyReader)
+	return NewReplaceBrowserBindingsRequestWithBody(server, threadID, "application/json", bodyReader)
 }
 
-// NewBindBrowserRequestWithBody constructs an http.Request for the BindBrowser method, with any body, and a specified content type
-func NewBindBrowserRequestWithBody(server string, threadID string, contentType string, body io.Reader) (*http.Request, error) {
+// NewReplaceBrowserBindingsRequestWithBody constructs an http.Request for the ReplaceBrowserBindings method, with any body, and a specified content type
+func NewReplaceBrowserBindingsRequestWithBody(server string, threadID string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -51943,7 +56316,7 @@ func NewBindBrowserRequestWithBody(server string, threadID string, contentType s
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/api/v1/threads/%s/browser", pathParam0)
+	operationPath := fmt.Sprintf("/api/v1/threads/%s/browsers", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -52045,7 +56418,7 @@ func NewAddEnvironmentMountRequestWithBody(server string, threadID string, conte
 }
 
 // NewRemoveEnvironmentMountRequest constructs an http.Request for the RemoveEnvironmentMount method
-func NewRemoveEnvironmentMountRequest(server string, threadID string, name string) (*http.Request, error) {
+func NewRemoveEnvironmentMountRequest(server string, threadID string, mountName string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -52057,7 +56430,7 @@ func NewRemoveEnvironmentMountRequest(server string, threadID string, name strin
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "mount_name", mountName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -52086,18 +56459,18 @@ func NewRemoveEnvironmentMountRequest(server string, threadID string, name strin
 }
 
 // NewUpdateEnvironmentMountRequest calls the generic UpdateEnvironmentMount builder with application/json body
-func NewUpdateEnvironmentMountRequest(server string, threadID string, name string, body UpdateEnvironmentMountJSONRequestBody) (*http.Request, error) {
+func NewUpdateEnvironmentMountRequest(server string, threadID string, mountName string, body UpdateEnvironmentMountJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewUpdateEnvironmentMountRequestWithBody(server, threadID, name, "application/json", bodyReader)
+	return NewUpdateEnvironmentMountRequestWithBody(server, threadID, mountName, "application/json", bodyReader)
 }
 
 // NewUpdateEnvironmentMountRequestWithBody constructs an http.Request for the UpdateEnvironmentMount method, with any body, and a specified content type
-func NewUpdateEnvironmentMountRequestWithBody(server string, threadID string, name string, contentType string, body io.Reader) (*http.Request, error) {
+func NewUpdateEnvironmentMountRequestWithBody(server string, threadID string, mountName string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -52109,7 +56482,7 @@ func NewUpdateEnvironmentMountRequestWithBody(server string, threadID string, na
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "mount_name", mountName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -52130,6 +56503,60 @@ func NewUpdateEnvironmentMountRequestWithBody(server string, threadID string, na
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAccessMountedFilesRequest calls the generic AccessMountedFiles builder with application/json body
+func NewAccessMountedFilesRequest(server string, threadID string, mountName string, body AccessMountedFilesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAccessMountedFilesRequestWithBody(server, threadID, mountName, "application/json", bodyReader)
+}
+
+// NewAccessMountedFilesRequestWithBody constructs an http.Request for the AccessMountedFiles method, with any body, and a specified content type
+func NewAccessMountedFilesRequestWithBody(server string, threadID string, mountName string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "thread_id", threadID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "mount_name", mountName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/threads/%s/environments/%s/files", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -56941,6 +61368,167 @@ func NewRevokeWorkspaceInvitationRequest(server string, workspaceID string, invi
 	return req, nil
 }
 
+// NewListWorkspaceInviteLinksRequest constructs an http.Request for the ListWorkspaceInviteLinks method
+func NewListWorkspaceInviteLinksRequest(server string, workspaceID string, params *ListWorkspaceInviteLinksParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "workspace_id", workspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/workspaces/%s/invite-links", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateWorkspaceInviteLinkRequest calls the generic CreateWorkspaceInviteLink builder with application/json body
+func NewCreateWorkspaceInviteLinkRequest(server string, workspaceID string, body CreateWorkspaceInviteLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateWorkspaceInviteLinkRequestWithBody(server, workspaceID, "application/json", bodyReader)
+}
+
+// NewCreateWorkspaceInviteLinkRequestWithBody constructs an http.Request for the CreateWorkspaceInviteLink method, with any body, and a specified content type
+func NewCreateWorkspaceInviteLinkRequestWithBody(server string, workspaceID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "workspace_id", workspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/workspaces/%s/invite-links", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRevokeWorkspaceInviteLinkRequest constructs an http.Request for the RevokeWorkspaceInviteLink method
+func NewRevokeWorkspaceInviteLinkRequest(server string, workspaceID string, linkID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "workspace_id", workspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "link_id", linkID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/workspaces/%s/invite-links/%s/revoke", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListWorkspaceKeysRequest constructs an http.Request for the ListWorkspaceKeys method
 func NewListWorkspaceKeysRequest(server string, workspaceID string, params *ListWorkspaceKeysParams) (*http.Request, error) {
 	var err error
@@ -57314,6 +61902,159 @@ func NewUpdateServiceAccountRequestWithBody(server string, workspaceID string, a
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListServiceAccountConnectionsRequest constructs an http.Request for the ListServiceAccountConnections method
+func NewListServiceAccountConnectionsRequest(server string, workspaceID string, accountID string, params *ListServiceAccountConnectionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "workspace_id", workspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/workspaces/%s/service-accounts/%s/connections", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadyOnly != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ready_only", *params.ReadyOnly, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetServiceAccountConnectionAccessRequest calls the generic SetServiceAccountConnectionAccess builder with application/json body
+func NewSetServiceAccountConnectionAccessRequest(server string, workspaceID string, accountID string, connectionID string, body SetServiceAccountConnectionAccessJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetServiceAccountConnectionAccessRequestWithBody(server, workspaceID, accountID, connectionID, "application/json", bodyReader)
+}
+
+// NewSetServiceAccountConnectionAccessRequestWithBody constructs an http.Request for the SetServiceAccountConnectionAccess method, with any body, and a specified content type
+func NewSetServiceAccountConnectionAccessRequestWithBody(server string, workspaceID string, accountID string, connectionID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "workspace_id", workspaceID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "connection_id", connectionID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/workspaces/%s/service-accounts/%s/connections/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
