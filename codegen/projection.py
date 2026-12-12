@@ -131,6 +131,10 @@ def load_operations(document: dict, overlay: dict) -> dict:
                     retry = "idempotent_keyed_post"
                 elif action.get("x-a13n-safe-repeat") is True:
                     retry = "safe_repeat_post"
+            if "x-a13n-retry" in action:
+                if action["x-a13n-retry"] != "none":
+                    raise ValueError(f"unsupported retry override for {key}")
+                retry = "none"
             if retry != entry["retry"]:
                 raise ValueError(f"wrong retry policy for {key}")
             rate_limit = action["responses"].get("429", {})

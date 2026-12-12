@@ -11,17 +11,19 @@ import (
 // Page is one cursor page. A non-nil NextCursor is authoritative even when
 // Items is empty. Other fields are populated only by endpoints that return them.
 type Page[T any] struct {
-	Items           []T             `json:"items"`
-	NextCursor      *string         `json:"next_cursor"`
-	PreviousCursor  *string         `json:"previous_cursor,omitempty"`
-	Total           *int            `json:"total,omitempty"`
-	TotalCount      *int            `json:"total_count,omitempty"`
-	Status          *string         `json:"status,omitempty"`
-	View            *ReadView       `json:"view,omitempty"`
-	OmittedSections []string        `json:"omitted_sections,omitempty"`
-	Unavailable     json.RawMessage `json:"unavailable,omitempty"`
-	Summary         json.RawMessage `json:"summary,omitempty"`
-	CollectedAt     *time.Time      `json:"collected_at,omitempty"`
+	Items              []T                           `json:"items"`
+	NextCursor         *string                       `json:"next_cursor"`
+	PreviousCursor     *string                       `json:"previous_cursor,omitempty"`
+	Total              *int                          `json:"total,omitempty"`
+	TotalCount         *int                          `json:"total_count,omitempty"`
+	Status             *string                       `json:"status,omitempty"`
+	View               *ReadView                     `json:"view,omitempty"`
+	OmittedSections    []string                      `json:"omitted_sections,omitempty"`
+	Unavailable        json.RawMessage               `json:"unavailable,omitempty"`
+	Summary            json.RawMessage               `json:"summary,omitempty"`
+	CollectedAt        *time.Time                    `json:"collected_at,omitempty"`
+	Available          *bool                         `json:"available,omitempty"`
+	PricingStatusByKey Opt[map[string]PricingStatus] `json:"pricing_status_by_key,omitzero"`
 }
 
 // ErrRepeatedCursor prevents a server response from looping All indefinitely.

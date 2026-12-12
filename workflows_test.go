@@ -277,7 +277,7 @@ func TestTwoStageUploadErrorExposesReusableLogicalKey(t *testing.T) {
 	}
 }
 
-func TestCompactOrdinalTracksRunSummary(t *testing.T) {
+func TestCompactOrdinalTracksRunCompact(t *testing.T) {
 	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("view") != "compact" {
 			t.Error("missing compact view")
@@ -286,7 +286,7 @@ func TestCompactOrdinalTracksRunSummary(t *testing.T) {
 	})
 	page, err := c.Runs.Handle("run").Items.Get(context.Background(), &a13n.RunItemsParams{View: ptr(a13n.ReadViewCompact)})
 	page = must(t, page, err)
-	if page.Run != nil || page.RunSummary == nil || page.RunSummary.Output.Text != "preview only" || page.Items[0].Text.Text != "short" {
+	if page.Run != nil || page.RunCompact == nil || page.RunCompact.Output.Text != "preview only" || page.Items[0].Text.Text != "short" {
 		t.Fatalf("wrong compact model: %+v", page)
 	}
 }

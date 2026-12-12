@@ -1,8 +1,8 @@
 # The HTTP API
 
-[Schedule management](13-schedules.md#management-api) adds HTTP configuration, preview, status and paginated trigger history. These routes intentionally have no MCP admission.
+[Schedule management](13-schedules.md#management-api) adds HTTP configuration, preview, status and paginated trigger history. Schedule routes are available over HTTP and the explicitly admitted MCP management surface.
 
-[Browsers](14-browsers.md#api-and-runtime) adds Browser lifecycle, desired Thread binding and human-control APIs. Metadata and lifecycle management have external MCP admission; takeover, renewal, handback and viewer access remain direct HTTP operations. Renewal requires explicit generation and episode as control-cycle identity preconditions, not `If-Match`; its row-locked monotonic extension does not overwrite a representation. Each accepted renewal is a new keepalive, not keyed replay. Takeover and handback retain their Browser `If-Match` requirements.
+[Browsers](14-browsers.md#api-and-runtime) adds Browser lifecycle, ordered Thread binding and Browser-wide human-control APIs. Binding, metadata and lifecycle management have external MCP admission; takeover, renewal, handback and viewer access remain direct HTTP operations. Renewal requires explicit generation and episode as control-cycle identity preconditions, not `If-Match`; its row-locked monotonic extension does not overwrite a representation. Each accepted renewal is a new keepalive, not keyed replay. Takeover and handback retain their Browser `If-Match` requirements.
 
 ## Design position
 
@@ -14,11 +14,11 @@ Resource routes are served by the `all` and `control` roles; the `worker` role s
 
 `/api/v1/mcp/` serves Streamable HTTP MCP on API-serving roles. It is an alternate transport for workspace resource management and read-only execution queries, not an execution engine or an arbitrary HTTP proxy. The original HTTP operations retain ownership of authentication, authorization, validation, audit, preconditions, pagination and trace redaction.
 
-The assembled application's OpenAPI admits operations individually through `x-a13n-mcp: true`. Admission covers JSON workspace resource operations, including resources that reference existing upload IDs, environment management, read-only Session, Thread, inbox, Run, Attempt, display-content and trace lookup, the scoped usage summary and Run breakdown (`GET /usage` and `GET /usage/runs`), per-record model request metrics (`GET /usage/records/{record_id}/metrics`), and workspace file inventory and storage totals (`GET /assets` and `GET /storage`). Schedule configuration, enable/pause/archive, time preview, trigger history and manual dispatch are admitted under the [Schedule delegation contract](13-schedules.md#management-api). Direct Agent execution/submission/resume/cancellation/waiting, live output/SSE, file transfers and binary content, organization/member/permission administration, and browser login/OAuth authorization flows and MCP App bridge operations remain outside this surface. Findings list/detail and Analysis history are admitted read-only JSON queries. Finding submission is admitted as the `execution` group's only write; internal business invocation records its authenticated Run as the finding's source. Finding review and analysis start/preset preparation remain direct HTTP operations. Distribution routes follow the same explicit admission and JSON constraints. Unmarked operations stay absent; invalid admitted operations and tool-name collisions fail assembly. Each operation ID is its route name, such as `list_agent_revisions`, and duplicate route names fail assembly. Tool names are deterministic for their operation IDs, independent of route traversal order. Arguments cannot redirect dispatch to a different operation.
+The assembled application's OpenAPI admits operations individually through `x-a13n-mcp: true`. Admission covers JSON workspace resource operations, including resources that reference existing upload IDs, environment management, read-only Session, Thread, inbox, Run, Attempt, display-content and trace lookup, the scoped usage summary and Run breakdown (`GET /usage` and `GET /usage/runs`), per-record model request metrics (`GET /usage/records/{record_id}/metrics`), and workspace file inventory and storage totals (`GET /assets` and `GET /storage`). Schedule configuration, enable/pause/archive, time preview, trigger history and manual dispatch are admitted under the [Schedule delegation contract](13-schedules.md#management-api). Direct Agent execution/submission/resume/cancellation/waiting, live output/SSE, file transfers and binary content, organization/member/permission administration, and browser login/OAuth authorization flows and MCP App bridge operations remain outside this surface. Findings, recurrence, analysis, automation configuration/status and Run summary reads are admitted JSON queries. Finding submission is also admitted. Internal invocation records its authenticated Run as the finding's source. Finding review, analysis start/preset preparation and automation mutations remain direct HTTP operations. Distribution routes follow the same explicit admission and JSON constraints. Unmarked operations stay absent; invalid admitted operations and tool-name collisions fail assembly. Each operation ID is its route name, such as `list_agent_revisions`, and duplicate route names fail assembly. Tool names are deterministic for their operation IDs, independent of route traversal order. Arguments cannot redirect dispatch to a different operation.
 
 Discovery and invocation require an external workspace Bearer credential supplied by the selected Distribution authenticator. Run credentials are refused on this external endpoint. Internal Agents use the separate [platform-tool surface](#internal-platform-tools). Browser cookies are not used. An explicit `X-Workspace-ID` must agree with confinement. Credentials and workspace selection are connection context, not tool arguments. Each generated call forwards the caller's credential to the original HTTP application, which authorizes again; neither identities nor cookies are shared across invocations. The transport supplies no additional approval authority.
 
-Route `x-a13n-platform: {group, effect}` metadata records the original operation classification, including read-only validation POSTs and externally effective connection tests. It does not expose an internal tool or admit Run credentials to HTTP. Internal tools have independently owned definitions. `search_documents` remains available externally and is excluded from internal selection.
+An admitted OSS route declares `x-a13n-mcp-effect: read | write`. The effect drives tool annotations, including read-only validation and preview POSTs and externally effective connection tests. For compatibility, a Distribution route admitted without an explicit effect uses `read` for GET and `write` otherwise. Internal tool admission and grouping come from their own catalog. `search_documents` remains available externally and is excluded from internal selection.
 
 Path, query and declared operation-header parameters retain their schemas. Path and query arguments keep their HTTP names; header arguments use the lowercase snake_case form of the header name, such as `if_match`, `idempotency_key` and `last_event_id`, and the HTTP spelling is not accepted. A header parameter whose schema declares `x-a13n-mcp-entity-tag` takes the declared argument name instead: the shared `If-Match` parameter declares `expected_version`, which takes the entity tag with or without its quotes and is sent quoted. Names that collide after this conversion fail assembly. An unknown argument is rejected with the unexpected and accepted argument names, never their values. The original JSON body is nested under `request_body`, preserving unions, requiredness, explicit nulls, omitted fields and empty objects. A body that admits only `{}` is optional, and omission sends `{}`. API tool results expose `{status, headers, body}` in ordinary and structured tool content. `headers` contains ETag, request ID and retry-after metadata when present, under lowercase names, never response cookies. `body` is the unchanged JSON response, or null for an empty response. Non-success HTTP responses are tool errors with the original Service error body and request ID. Protocol argument failures are MCP errors, not fabricated HTTP responses. Output schemas describe this envelope rather than advertising the bare API body.
 
@@ -54,10 +54,10 @@ Before Service 0.1, Service may make breaking changes and developers are respons
 
 ### Authentication
 
-Every route requires a credential except the health routes, the OpenAPI document (`/api/v1/openapi.json`), the API docs (`/api/v1/docs` and `/api/v1/docs/oauth2-redirect`) and the public account flows: authentication configuration, login, bootstrap while the Service is uninitialized ([03](03-tenancy.md#bootstrap)), password-reset request and confirmation, email-change confirmation, invitation acceptance and the connection OAuth callback. [03](03-tenancy.md#authentication) owns the credentials:
+Every route requires a credential except the health routes, the OpenAPI document (`/api/v1/openapi.json`), the API docs (`/api/v1/docs` and `/api/v1/docs/oauth2-redirect`) and the public account flows: authentication configuration, login, bootstrap while the Service is uninitialized ([03](03-tenancy.md#bootstrap)), password-reset request and confirmation, email-change confirmation, invitation acceptance, invite link registration and the connection OAuth callback. [03](03-tenancy.md#authentication) owns the credentials:
 
-- **Login session.** `POST /auth/login` sets the `__Host-a13n_session` cookie, or `a13n_session` when `server.public_url` is plain HTTP ([03](03-tenancy.md#authentication)). A cookie request with a method other than GET, HEAD or OPTIONS must send `X-CSRF-Token`, and a present `Origin` must be a public origin of `server.public_url`; either failure is 403 `forbidden`. Login and the other public account `POST`s check `Origin` the same way.
-- **API key.** `Authorization: Bearer a13n_…`. A key is confined to exactly one workspace and holds only its principal's current verbs there, and at most `read` on its organization; account operations, issuing API keys or invitations and browser authorizations need a login session (403 `forbidden`, [03](03-tenancy.md#authorization)). When an `Authorization` header is present the cookie is ignored.
+- **Login session.** `POST /auth/login` sets the `__Host-a13n_session` cookie, or `a13n_session` when `server.public_url` is plain HTTP ([03](03-tenancy.md#authentication)). A cookie request with a method other than GET, HEAD or OPTIONS follows the [Origin and CSRF checks](03-tenancy.md#authentication). Login and the other public account `POST`s check `Origin` the same way.
+- **API key.** `Authorization: Bearer a13n_…`. A key is confined to exactly one workspace and holds only its principal's current verbs there, and at most `read` on its organization; account operations and issuing API keys, invitations, invite links or browser authorizations require a login session (403 `forbidden`, [03](03-tenancy.md#authorization)). When an `Authorization` header is present the cookie is ignored.
 - **Run platform credential.** The Host privately supplies a short-lived bearer credential to its platform MCP client. Its selected operations, workspace, current authority and accepted authority ceiling apply to the internal business endpoint; direct HTTP and external management MCP refuse it; [03](03-tenancy.md#run-platform-credentials) owns issuance and invalidation. Models cannot supply or retrieve this credential.
 
 A missing or dead credential is 401 `unauthenticated`. Every authenticated response, a route's own response and an error after authentication included, carries `Cache-Control: no-store` (stored content keeps its own `private, no-store`, [representations](#representations)) and any renewed login cookie.
@@ -66,7 +66,9 @@ On API-serving roles, Service-authenticated paths validate an explicitly supplie
 
 [Connector signature callbacks](16-connector-events.md#durable-receipt) and third-party App webhooks instead authenticate their sender through their own protocol. They ignore Service credentials, including Run credentials; those credentials cannot replace a valid sender signature.
 
-While the distribution keeps the local authenticator, the OpenAPI document declares these credentials as the security schemes `apiKey` (bearer), `loginSession` (the cookie) and `csrf` (the `X-CSRF-Token` header). Every authenticated operation accepts `apiKey` or `loginSession`, the latter together with `csrf` on methods other than GET, HEAD and OPTIONS; the public operations declare no scheme.
+With the local authenticator, OpenAPI declares `apiKey` (bearer), `loginSession` (cookie) and `csrf` (`X-CSRF-Token`). Operations that accept both credentials declare them as alternatives, including the two Realtime HTTP operations. Login-session-only operations declare only the cookie alternative. Each cookie alternative includes CSRF on methods other than GET, HEAD and OPTIONS. Connection authorization accepts an API key for the client-credentials branch and requires a login session for browser OAuth. A user may revoke their own key with a confined API key; issuing keys requires a login session.
+
+Native device pairing claim and recognition declare the separate `deviceCredential` scheme: `X-A13n-Device-Credential: Bearer <token>` over HTTPS, with a configured loopback exception. Their credential remains independent of the distribution's authenticator. Public operations that require no credential declare no scheme.
 
 ### Paths and scope
 
@@ -96,7 +98,7 @@ Failures on these routes still use the JSON [error envelope](#errors). Stored te
 
 A collection answers `{"items": [...], "next_cursor": "…" | null}`; `null` means there is no next page. `limit` is 1 to 100 and defaults to 50. `cursor` is opaque and at most 2048 characters. A cursor is bound to its collection, to the scope that produced it and to every filter of the query that issued it, so it continues only that query; a malformed cursor, or one presented with another collection, scope or filter set, is 400 `invalid_cursor`. Each list's order and filters are in its owning chapter.
 
-Some reads are bounded catalogues and return all their items with `next_cursor: null`, taking no `limit` or `cursor`: provider types, a connection's tools, a connector app's actions and a thread's mounts. Toolsets and a run's attempts return `{"items": [...]}` only and the model catalog `{"items": [...], "status": ...}`; lineage defaults to 50 and also accepts an explicit `limit`. Trace pages keep the backend's native order, can hold fewer items than the limit, and keep the first page's resolved time window on every later page; their cursor is also bound to the window parameters as given ([07](07-facts-and-delivery.md#trace-query)).
+Bounded catalogs return `{"items": [...]}` with no `limit`, `cursor` or `next_cursor`: provider types, connection tools, connector app actions and event types, Thread environment and memory mounts, browser bindings, toolsets, built-in Skills and Run attempts. The model catalog also reports its `status`. Trace pages keep the backend's native order, can hold fewer items than the limit, and keep the first page's resolved time window on every later page; their cursor is also bound to the window parameters as given ([07](07-facts-and-delivery.md#trace-query)).
 
 ### Bounded read representations
 
@@ -112,9 +114,13 @@ Explicit `section` or content reads return `representation=fragment`, `source`, 
 
 Catalog indexes sort stable names and bind cursors to scope, query and a digest of the catalog snapshot. A catalog refresh invalidates an old cursor explicitly. Other collections retain their existing order and cursor semantics; filtered display windows use explicit ordinal continuations. Empty filtered windows can have a continuation. These reads never bypass ownership checks for referenced content.
 
+### Partial updates
+
+A PATCH field omitted from the request preserves its value. An explicit `null` clears a field only if its request schema allows null; otherwise the request fails with 400 `invalid_argument`. A cleared description is represented as empty text for resources whose description is a non-null string.
+
 ### Preconditions
 
-Every mutable resource has a `version` that a database trigger advances on each change; an update that changes nothing, or changes only bookkeeping columns its table declares unversioned, keeps it ([04](04-resources.md#rules-every-kind-follows)). A resource's strong ETag is the quoted `"{id}:{version}"` of its view, `"{key}:{version}"` for a model, so a client may form `If-Match` from any view, including a list row, without reading the item again; a response that represents one versioned resource also carries it in `ETag`. Rows without a version are immutable or have their own precondition: revisions, audit events, grants, members, login sessions, webhook deliveries and spans. Inbox entries and thread mounts are edited under the thread's ETag, which the mount routes also return in `ETag`.
+Every mutable resource has a `version` that a database trigger advances on each change; an update that changes nothing, or changes only bookkeeping columns its table declares unversioned, keeps it ([04](04-resources.md#rules-every-kind-follows)). A resource's strong ETag is the quoted `"{id}:{version}"` of its view, `"{key}:{version}"` for a model, so a client may form `If-Match` from any view, including a list row, without reading the item again; a response that represents one versioned resource also carries it in `ETag`. OpenAPI declares `ETag` on each success status that returns it, including documented replays and bodyless mount removal. Rows without a version are immutable or have their own precondition: revisions, audit events, grants, members, login sessions, webhook deliveries and spans. Inbox entries and thread mounts are edited under the thread's ETag, which the mount routes also return in `ETag`.
 
 Every conditional route declares the `If-Match` header (at most 512 characters). The operation extension `x-a13n-if-match` names the version owner in `owner` and reports whether the condition applies unconditionally in `required`. For example, the owner for Inbox changes is `thread` and the owner for file restore is `memory_file`, with `required: false` because the file may not exist. The HTTP header parameter itself stays optional in OpenAPI so omission reaches the version check: a missing header is 428 `precondition_required` (details `{header: "If-Match"}`) and a stale one is 412 `precondition_failed` (details `{current_etag}`). These state changes take no `If-Match`:
 
@@ -130,15 +136,17 @@ Every conditional route declares the `If-Match` header (at most 512 characters).
 
 These commands require `Idempotency-Key`: 1 to 512 visible ASCII characters (`^[!-~]+$`); a missing or malformed key is 400 `invalid_argument`. The evidence lives on what the command created:
 
-| Command                                                                                                | Evidence and key namespace                                                                                                   | Replay compares                      | Reuse for another request                |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- |
-| `POST …/threads`, `POST …/threads/{thread}/inbox`, `POST …/runs/{run}/fork`, `POST …/finding-analyses` | The entry (and analysis selection for analysis); unique `(workspace_id, principal_id, request_key)` shared by these commands | Request kind, target and body digest | 409 `conflict`, `idempotency_key_reused` |
-| `POST …/runs/{run}/resume`                                                                             | The successor run; unique `(workspace_id, resumed_by_id, request_key)`                                                       | Digest of the run ID and request     | 409 `conflict`, `idempotency_key_reused` |
-| `POST …/uploads`                                                                                       | The upload; unique `(workspace_id, created_by_id, request_key)`                                                              | The bytes, filename and content type | 409 `conflict`, `idempotency_key_reused` |
+| Command                                                                                                | Evidence and key namespace                                                                                                  | Replay compares                      | Reuse for another request                |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- |
+| `POST …/threads`, `POST …/threads/{thread}/inbox`, `POST …/runs/{run}/fork`, `POST …/finding-analyses` | The entry (and accepted scope for an analysis); unique `(workspace_id, principal_id, request_key)` shared by these commands | Request kind, target and body digest | 409 `conflict`, `idempotency_key_reused` |
+| `POST …/runs/{run}/resume`                                                                             | The successor run; unique `(workspace_id, resumed_by_id, request_key)`                                                      | Digest of the run ID and request     | 409 `conflict`, `idempotency_key_reused` |
+| `POST …/uploads`                                                                                       | The upload; unique `(workspace_id, created_by_id, request_key)`                                                             | The bytes, filename and content type | 409 `conflict`, `idempotency_key_reused` |
 
 Authentication and current scope permission precede the lookup, and the lookup precedes validation of mutable state. A first call answers 201 (uploads: 200); a replay answers 200 with the created objects in their current state, not a byte-for-byte copy of the first response. Concurrent callers are arbitrated by the unique index: the loser rolls back everything it tentatively created and replays the winner. Pending edits never change the stored digest, and keys and withdrawn entries stay with history, so a key is never reusable. Submissions return `Submitted {thread, entry, run | null}`; resume returns the successor run.
 
-Two internal commands replay the same way without a header: a child spawn is unique by its delegating tool call, and a child result by its sealed child run ([05](05-runs.md#child-runs)). Asset creation replays by its upload without a header ([04](04-resources.md#uploads-and-assets)). Other creations promise no replay; they rely on resource uniqueness (`already_exists`) and readback.
+Two internal commands replay the same way without a header: a child spawn is unique by its delegating tool call, and a child result by its sealed child run ([05](05-runs.md#child-runs)). Asset creation replays by its upload without a header ([04](04-resources.md#uploads-and-assets)). Finding submissions replay by workspace, producer and source key. Tool execution cancellation targets one durable stop intent; a repeated external tool response settles only once under the same response key. Other creations promise no replay; they rely on resource uniqueness (`already_exists`) and readback.
+
+SDK retry metadata distinguishes ordinary bounded reads from operations that need protocol-specific recovery. The connection OAuth callback consumes one-use state and has no automatic retry. Session and Thread SSE streams reconnect under their stream cursor contracts, not under generic read retry.
 
 ### Errors
 
@@ -157,15 +165,15 @@ Every failure, including a request no route answers, answers in one envelope; `/
 
 [02](02-layout.md#error-codes) lists the codes, their statuses and details. Clients branch on `code` and `details`, never on `message`.
 
-- Request validation fails with 400 `invalid_argument` and `details.fields`, at most 20 `{field, reason}` pairs that never echo input values. A body that cannot be parsed, such as a malformed multipart upload, is 400 `invalid_argument` with `field` `body` and `reason` `unparsable`.
-- A path no route answers, or a method a path does not accept, is 404 `not_found` with details `{"kind": "route", "id": "<METHOD> <path>"}`; 405 is never sent. Status 422 means `disabled`: the target, its principal or its workspace is disabled or archived where it is used. Changing an archived agent or skill is 409 `conflict` `archived`, and new input naming a retired asset is `invalid_argument`.
+- A field-level 400 `invalid_argument` carries `details.fields`, a list of `{field, reason}` issues. Reference errors retain structured details such as `kind` and `id`; the field reason uses a structured reason or the underlying error code. Request validation reports at most 20 issues without echoing input values. An unparseable body, such as malformed multipart input, uses the field `body` and reason `unparsable`.
+- A path no route answers, or a method a path does not accept, is 404 `not_found` with details `{"kind": "route", "id": "<METHOD> <path>"}`; 405 is never sent. Status 422 includes `disabled` when the target, its principal, or its workspace is disabled or archived where it is used, and [`invalid_skill_policy`](04-resources.md#skill-catalog-policy) for invalid skill policy or a selection over the deployment limit. Changing an archived agent or skill is 409 `conflict` `archived`, and new input naming a retired asset is `invalid_argument`.
 - The OpenAPI document declares the envelope once, as the `ErrorEnvelope` schema and a shared `Error` response carrying `X-Request-Id`, and every `/api/v1` operation lists that response as its default, and for 400 when it takes parameters or a body.
 - `rate_limited` details carry `retry_after_seconds`, which the `Retry-After` header repeats; 408 `request_timeout` and 413 `payload_too_large` close the connection; error responses carry `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
 - `request_id` repeats the response's `X-Request-Id` ([09](09-runtime.md#http-ingress-and-escaping-failures)).
 
 ### Statuses
 
-201 answers a creation, 200 a replay or any other success with a body, and 204 a success without one. A revision publication equal to the current default also answers 201 ([04](04-resources.md#revisioned-heads)), and preparing a managed Agent preset answers 200 whether it creates or updates the agent. 202 answers environment stop and delete, which only begin an operation ([06](06-environments.md#stop-start-and-delete)).
+201 answers a creation, 200 a replay or any other success with a body, and 204 a success without one. A revision publication equal to the current default answers 200 ([04](04-resources.md#revisioned-heads)). Preparing a managed Agent preset answers 200 whether it creates or updates the agent. 202 answers environment stop and delete, which only begin an operation ([06](06-environments.md#stop-start-and-delete)).
 
 ## Route index
 
@@ -173,17 +181,24 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 
 ### Findings
 
-| Method | Route                 | Result / authority                                                                                   |
-| ------ | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| POST   | `/finding-agent`      | Prepare the managed Finding Agent; `write`                                                           |
-| POST   | `/finding-analyses`   | Start bounded analysis; `run` + `write`, `Idempotency-Key`; 201 new, 200 replay                      |
-| GET    | `/finding-analyses`   | Newest-first analysis history and current Run statuses; `read`                                       |
-| POST   | `/findings`           | Submit a finding with stable body `source_key`; `write`; 201 including retry readback                |
-| GET    | `/findings`           | Newest-first collection, filtering by Agent, category, severity, assessment and closed state; `read` |
-| GET    | `/findings/{finding}` | Read one finding and its ETag; `read`                                                                |
-| PATCH  | `/findings/{finding}` | Review, close or reopen; `write`, `If-Match`                                                         |
+| Method | Route                                | Result / authority                                                                                                     |
+| ------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/finding-agent`                     | Prepare the managed Finding Agent; `write`                                                                             |
+| POST   | `/finding-analyses`                  | Start a scoped investigation; `run` + `write`, `Idempotency-Key`; 201 new, 200 replay                                  |
+| GET    | `/finding-analyses`                  | Newest-first history and current Run status; `read`                                                                    |
+| GET    | `/finding-analyses/{analysis_id}`    | Accepted scope, focus, current Run status and evidence counts; `read`                                                  |
+| POST   | `/findings`                          | Submit a finding with stable body `source_key`; `write`; 201 including retry readback                                  |
+| GET    | `/findings`                          | Newest-first collection, filtering by Agent, category, severity, assessment and closed state; `read`                   |
+| GET    | `/findings/{finding_id}`             | Read a finding and its ETag; `read`                                                                                    |
+| GET    | `/findings/{finding_id}/recurrences` | Newest-first recurrence evidence; `read`                                                                               |
+| PATCH  | `/findings/{finding_id}`             | Review, close or reopen; `write`, `If-Match`                                                                           |
+| GET    | `/finding-automation`                | Read policy and configuration ETag; `read`                                                                             |
+| PUT    | `/finding-automation`                | Replace workspace policy; `run` + `write`, `If-Match`                                                                  |
+| GET    | `/finding-automation/status`         | Check due time, watermark, latest analysis and dispatch outcome; `read`                                                |
+| POST   | `/finding-automation/run`            | Apply saved policy immediately; `run` + `write`, `Idempotency-Key`; replay preserves the outcome and analysis identity |
+| GET    | `/runs/summary`                      | Bounded PostgreSQL overview of started, ended non-Finding Runs by seal time; `read`                                    |
 
-[Findings and analysis](07-facts-and-delivery.md#findings-and-analysis) owns selection, submission retry and coverage semantics. Both lists use bounded keyset pages; finding cursors bind their filters. Analysis start may publish or select the required Finding Agent platform revision while preserving user preferences. Finding submission and review do not publish Agent revisions; business Agent configuration stays unchanged.
+[Findings and analysis](07-facts-and-delivery.md#findings-and-analysis) owns admission, evidence, closure and automation semantics. Lists use bounded keyset pages. The Run now receipt reports `admitted`, `no_new_runs`, `trace_unavailable` or `admission_failed`; disabled automation or an active analysis returns 409 `conflict`. A scheduled check with an unauthorized policy editor reports `authority_invalid` in automation status. `GET /runs` accepts `agent_revision_id`, inclusive `sealed_after` and exclusive `sealed_before`. Supplying a seal-time filter switches the paging order from creation time to seal time.
 
 ### Health
 
@@ -196,30 +211,32 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 
 ### Authentication and account
 
-| Path                                          | Methods     | Owner                                              |
-| --------------------------------------------- | ----------- | -------------------------------------------------- |
-| `/auth/configuration`                         | GET         | [03](03-tenancy.md#identity-mail) (public)         |
-| `/auth/oidc/{provider_id}/start`              | GET         | [03](03-tenancy.md#openid-connect-sign-in)         |
-| `/auth/oidc/{provider_id}/callback`           | GET         | [03](03-tenancy.md#openid-connect-sign-in)         |
-| `/auth/oidc/{provider_id}/backchannel-logout` | POST        | [03](03-tenancy.md#openid-connect-logout) (public) |
-| `/auth/login`                                 | POST        | [03](03-tenancy.md#authentication) (public)        |
-| `/auth/bootstrap`                             | POST        | [03](03-tenancy.md#bootstrap) (public)             |
-| `/auth/logout`                                | POST        | [03](03-tenancy.md#openid-connect-logout)          |
-| `/auth/session`                               | GET         | [03](03-tenancy.md#authentication)                 |
-| `/auth/password-reset`                        | POST        | [03](03-tenancy.md#account-management) (public)    |
-| `/auth/password-reset/confirm`                | POST        | [03](03-tenancy.md#account-management) (public)    |
-| `/auth/email-change/confirm`                  | POST        | [03](03-tenancy.md#account-management) (public)    |
-| `/invitations/{invitation}/accept`            | POST        | [03](03-tenancy.md#invitations) (public)           |
-| `/users/me`                                   | GET, PATCH  | [03](03-tenancy.md#account-management)             |
-| `/users/me/password`                          | POST        | [03](03-tenancy.md#account-management)             |
-| `/users/me/disable`                           | POST        | [03](03-tenancy.md#disabling)                      |
-| `/users/me/login-sessions`                    | GET         | [03](03-tenancy.md#account-management)             |
-| `/users/me/login-sessions/{session}`          | DELETE      | [03](03-tenancy.md#account-management)             |
-| `/users/me/keys`                              | GET, POST   | [03](03-tenancy.md#api-keys)                       |
-| `/users/me/keys/{key}`                        | DELETE      | [03](03-tenancy.md#api-keys)                       |
-| `/users/me/audit-events`                      | GET         | [03](03-tenancy.md#audit)                          |
-| `/users/me/avatar`                            | PUT, DELETE | [03](03-tenancy.md#images)                         |
-| `/users/{user}/avatar`                        | GET         | [03](03-tenancy.md#images)                         |
+| Path                                          | Methods     | Owner                                                      |
+| --------------------------------------------- | ----------- | ---------------------------------------------------------- |
+| `/auth/configuration`                         | GET         | [03](03-tenancy.md#identity-mail) (public)                 |
+| `/auth/oidc/{provider_id}/start`              | GET         | [03](03-tenancy.md#openid-connect-sign-in)                 |
+| `/auth/oidc/{provider_id}/callback`           | GET         | [03](03-tenancy.md#openid-connect-sign-in)                 |
+| `/auth/oidc/{provider_id}/backchannel-logout` | POST        | [03](03-tenancy.md#openid-connect-logout) (public)         |
+| `/auth/login`                                 | POST        | [03](03-tenancy.md#authentication) (public)                |
+| `/auth/bootstrap`                             | POST        | [03](03-tenancy.md#bootstrap) (public)                     |
+| `/auth/logout`                                | POST        | [03](03-tenancy.md#openid-connect-logout)                  |
+| `/auth/session`                               | GET         | [03](03-tenancy.md#authentication)                         |
+| `/auth/password-reset`                        | POST        | [03](03-tenancy.md#account-management) (public)            |
+| `/auth/password-reset/confirm`                | POST        | [03](03-tenancy.md#account-management) (public)            |
+| `/auth/email-change/confirm`                  | POST        | [03](03-tenancy.md#account-management) (public)            |
+| `/invitations/{invitation}/accept`            | POST        | [03](03-tenancy.md#invitations) (public)                   |
+| `/invite-links/{link_id}/register`            | POST        | [03](03-tenancy.md#shareable-invite-links) (public)        |
+| `/invite-links/{link_id}/redeem`              | POST        | [03](03-tenancy.md#shareable-invite-links) (login session) |
+| `/users/me`                                   | GET, PATCH  | [03](03-tenancy.md#account-management)                     |
+| `/users/me/password`                          | POST        | [03](03-tenancy.md#account-management)                     |
+| `/users/me/disable`                           | POST        | [03](03-tenancy.md#disabling)                              |
+| `/users/me/login-sessions`                    | GET         | [03](03-tenancy.md#account-management)                     |
+| `/users/me/login-sessions/{session}`          | DELETE      | [03](03-tenancy.md#account-management)                     |
+| `/users/me/keys`                              | GET, POST   | [03](03-tenancy.md#api-keys)                               |
+| `/users/me/keys/{key}`                        | DELETE      | [03](03-tenancy.md#api-keys)                               |
+| `/users/me/audit-events`                      | GET         | [03](03-tenancy.md#audit)                                  |
+| `/users/me/avatar`                            | PUT, DELETE | [03](03-tenancy.md#images)                                 |
+| `/users/{user}/avatar`                        | GET         | [03](03-tenancy.md#images)                                 |
 
 ### Organizations, workspaces and members
 
@@ -241,6 +258,8 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 | `/organizations/{org}/invitations`                     | GET, POST          | [03](03-tenancy.md#invitations)                            |
 | `/organizations/{org}/invitations/{invitation}/resend` | POST               | [03](03-tenancy.md#invitations)                            |
 | `/organizations/{org}/invitations/{invitation}/revoke` | POST               | [03](03-tenancy.md#invitations)                            |
+| `/organizations/{org}/invite-links`                    | GET, POST          | [03](03-tenancy.md#shareable-invite-links)                 |
+| `/organizations/{org}/invite-links/{link_id}/revoke`   | POST               | [03](03-tenancy.md#shareable-invite-links)                 |
 | `/organizations/{org}/audit-events`                    | GET                | [03](03-tenancy.md#audit)                                  |
 | `/workspaces`                                          | GET                | [03](03-tenancy.md#organizations-and-workspaces)           |
 | `/workspaces/{ws}`                                     | GET, PATCH         | [03](03-tenancy.md#organizations-and-workspaces)           |
@@ -251,6 +270,8 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 | `/workspaces/{ws}/invitations`                         | GET, POST          | [03](03-tenancy.md#invitations)                            |
 | `/workspaces/{ws}/invitations/{invitation}/resend`     | POST               | [03](03-tenancy.md#invitations)                            |
 | `/workspaces/{ws}/invitations/{invitation}/revoke`     | POST               | [03](03-tenancy.md#invitations)                            |
+| `/workspaces/{ws}/invite-links`                        | GET, POST          | [03](03-tenancy.md#shareable-invite-links)                 |
+| `/workspaces/{ws}/invite-links/{link_id}/revoke`       | POST               | [03](03-tenancy.md#shareable-invite-links)                 |
 | `/workspaces/{ws}/service-accounts`                    | GET, POST          | [03](03-tenancy.md#service-accounts)                       |
 | `/workspaces/{ws}/service-accounts/{account}`          | GET, PATCH, DELETE | [03](03-tenancy.md#service-accounts)                       |
 | `/workspaces/{ws}/service-accounts/{account}/keys`     | GET, POST          | [03](03-tenancy.md#api-keys)                               |
@@ -262,16 +283,22 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 
 `{kind}-providers` stands for each of `model-providers`, `environment-providers`, `web-providers`, `connector-providers`, `memory-providers` and `browser-providers`.
 
-| Path                                | Methods    | Owner                                                         |
-| ----------------------------------- | ---------- | ------------------------------------------------------------- |
-| `/provider-types/{kind}`            | GET        | [08](08-providers.md#provider-type-descriptions) (deployment) |
-| `/{kind}-providers`                 | GET, POST  | [04](04-resources.md#provider-resources)                      |
-| `/{kind}-providers/{provider}`      | GET, PATCH | [04](04-resources.md#provider-resources)                      |
-| `/{kind}-providers/{provider}/test` | POST       | [04](04-resources.md#provider-resources)                      |
-| `/model-catalog`                    | GET        | [08](08-providers.md#model-catalog) (deployment)              |
-| `/models`                           | GET, POST  | [04](04-resources.md#models)                                  |
-| `/models/{model}`                   | GET, PATCH | [04](04-resources.md#models)                                  |
-| `/media-understanding-defaults`     | GET, PUT   | [04](04-resources.md#models)                                  |
+| Path                                             | Methods    | Owner                                                         |
+| ------------------------------------------------ | ---------- | ------------------------------------------------------------- |
+| `/provider-types/{kind}`                         | GET        | [08](08-providers.md#provider-type-descriptions) (deployment) |
+| `/{kind}-providers`                              | GET, POST  | [04](04-resources.md#provider-resources)                      |
+| `/{kind}-providers/{provider}`                   | GET, PATCH | [04](04-resources.md#provider-resources)                      |
+| `/{kind}-providers/{provider}/test`              | POST       | [04](04-resources.md#provider-resources)                      |
+| `/model-catalog`                                 | GET        | [08](08-providers.md#model-catalog) (deployment)              |
+| `/models`                                        | GET, POST  | [04](04-resources.md#models)                                  |
+| `/models/{model}`                                | GET, PATCH | [04](04-resources.md#models)                                  |
+| `/models/{model}/pricing`                        | GET        | [04](04-resources.md#model-pricing-policy)                    |
+| `/model-providers/{provider_id}/catalog-pricing` | GET        | [08](08-providers.md#runtime-pricing-catalog)                 |
+| `/media-understanding-defaults`                  | GET, PUT   | [04](04-resources.md#models)                                  |
+
+`GET /models/{model}/pricing` requires Model `read` and works on disabled models. `GET /model-providers/{provider_id}/catalog-pricing` requires workspace and Provider `read`; it accepts the exact `model_name` and an optional `model_api` (the provider type's default when omitted). Preview uses provider type and configuration and does not open credentials. Both return `{status, effective_pricing, source}` without an ETag: `priced` carries the entry and `catalog` or `custom`; `missing` (no matching catalog rate) and `off` (pricing disabled) carry null for both. Preview reports `off` for types that default to `none`.
+
+`GET /models?include_pricing_status=true` adds `pricing_status_by_key` for the keys on the returned cursor page, preserving the Model items and pagination. Without opt-in the map is omitted. These queries are also available to the `models` MCP group under `read`.
 
 ### Browsers
 
@@ -283,7 +310,7 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 | `/browsers/attach`                                                                           | POST      | [14](14-browsers.md#external-cdp-attachment)   |
 | `/browsers/{browser}`                                                                        | GET       | [14](14-browsers.md#resource-and-binding)      |
 | `/browsers/{browser}/prepare`, `/browsers/{browser}/release`                                 | POST      | [14](14-browsers.md#preparation-and-retention) |
-| `/threads/{thread}/browser`                                                                  | GET, PUT  | [14](14-browsers.md#resource-and-binding)      |
+| `/threads/{thread}/browsers`                                                                 | GET, PUT  | [14](14-browsers.md#api-and-runtime)           |
 | `/browsers/{browser}/takeover`, `/browsers/{browser}/handback`, `/browsers/{browser}/viewer` | POST      | [14](14-browsers.md#human-control)             |
 
 ### Agents, skills and toolsets
@@ -339,13 +366,14 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 
 ### Uploads and assets
 
-| Path                      | Methods     | Owner                                    |
-| ------------------------- | ----------- | ---------------------------------------- |
-| `/uploads`                | POST        | [04](04-resources.md#uploads-and-assets) |
-| `/assets`                 | GET, POST   | [04](04-resources.md#uploads-and-assets) |
-| `/assets/{asset}`         | GET, DELETE | [04](04-resources.md#uploads-and-assets) |
-| `/assets/{asset}/content` | GET         | [04](04-resources.md#uploads-and-assets) |
-| `/storage`                | GET         | [04](04-resources.md#uploads-and-assets) |
+| Path                      | Methods   | Owner                                    |
+| ------------------------- | --------- | ---------------------------------------- |
+| `/uploads`                | POST      | [04](04-resources.md#uploads-and-assets) |
+| `/assets`                 | GET, POST | [04](04-resources.md#uploads-and-assets) |
+| `/assets/{asset}`         | GET       | [04](04-resources.md#uploads-and-assets) |
+| `/assets/{asset}/retire`  | POST      | [04](04-resources.md#uploads-and-assets) |
+| `/assets/{asset}/content` | GET       | [04](04-resources.md#uploads-and-assets) |
+| `/storage`                | GET       | [04](04-resources.md#uploads-and-assets) |
 
 ### Subscriptions
 
@@ -354,6 +382,7 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 | `/subscriptions`                                                | GET, POST          | [04](04-resources.md#subscriptions)               |
 | `/subscriptions/{subscription}`                                 | GET, PATCH, DELETE | [04](04-resources.md#subscriptions)               |
 | `/subscriptions/{subscription}/deliveries`                      | GET                | [07](07-facts-and-delivery.md#lifecycle-webhooks) |
+| `/subscriptions/{subscription}/deliveries/{delivery}`           | GET                | [07](07-facts-and-delivery.md#lifecycle-webhooks) |
 | `/subscriptions/{subscription}/deliveries/{delivery}/redeliver` | POST               | [07](07-facts-and-delivery.md#lifecycle-webhooks) |
 
 ### Sessions, threads and runs
@@ -415,15 +444,34 @@ Clients redeem the ticket at `/api/v1/workspaces/{workspace_id}/realtime`. WebSo
 | `/environment-templates`                                                                                       | GET, POST          | [04](04-resources.md#environment-templates)                                                               |
 | `/environment-templates/{template}`                                                                            | GET, PATCH         | [04](04-resources.md#environment-templates)                                                               |
 | `/client-environments`                                                                                         | POST               | [Client registration](06-environments.md#identity-and-credentials)                                        |
+| `/client-environments/pairings`                                                                                | POST               | [06](06-environments.md#client-environments)                                                              |
+| `/client-environments/pairings/{pairing}`                                                                      | GET                | [06](06-environments.md#client-environments)                                                              |
+| `/client-environments/pairings/{pairing}/approve`, `/client-environments/pairings/{pairing}/cancel`            | POST               | [06](06-environments.md#client-environments)                                                              |
+| `/client-environments/pairings/{pairing}/claim`, `/client-environments/pairings/{pairing}/recognize`           | POST               | [06](06-environments.md#client-environments)                                                              |
 | `/client-environments/{environment}`                                                                           | GET                | [Client registration](06-environments.md#identity-and-credentials)                                        |
 | `/client-environments/{environment}/status`                                                                    | PATCH              | [Client status](06-environments.md#identity-and-credentials)                                              |
 | `/client-environments/{environment}/rotate-credential`, `/client-environments/{environment}/revoke-credential` | POST               | [Dedicated credentials](06-environments.md#identity-and-credentials)                                      |
+| `/egress-credentials/{credential}/sync`                                                                        | POST               | [06](06-environments.md#session-credentials)                                                              |
 | `/environments`                                                                                                | GET, POST          | [06](06-environments.md#templates-and-instances), [external targets](06-environments.md#external-targets) |
 | `/environments/{environment}`                                                                                  | GET, PATCH, DELETE | [06](06-environments.md#stop-start-and-delete), [external targets](06-environments.md#external-targets)   |
 | `/environments/{environment}/stop`                                                                             | POST               | [06](06-environments.md#stop-start-and-delete)                                                            |
 | `/environments/{environment}/start`                                                                            | POST               | [06](06-environments.md#stop-start-and-delete)                                                            |
+| `/environments/{environment}/files`                                                                            | POST               | [Paired device files](06-environments.md#instance-file-access)                                            |
 | `/threads/{thread}/environments`                                                                               | GET, POST          | [06](06-environments.md#mounts)                                                                           |
-| `/threads/{thread}/environments/{name}`                                                                        | PATCH, DELETE      | [06](06-environments.md#mounts)                                                                           |
+| `/threads/{thread}/environments/{mount_name}`                                                                  | PATCH, DELETE      | [06](06-environments.md#mounts)                                                                           |
+| `/threads/{thread}/environments/{mount_name}/files`                                                            | POST               | [06](06-environments.md#client-environments)                                                              |
+
+### Schedules
+
+See [Schedule management](13-schedules.md#management-api) for preview, commands and trigger history. `POST /schedules/{schedule}/archive` returns the archived Schedule and its ETag.
+
+### Cloudflare deployments
+
+| Path                                                                                                                                                                                               | Methods   | Owner                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------- |
+| `/cloudflare-deployments`                                                                                                                                                                          | GET, POST | [08](08-providers.md#cloudflare-containers-deployments) |
+| `/cloudflare-deployments/{deployment}`                                                                                                                                                             | GET       | [08](08-providers.md#cloudflare-containers-deployments) |
+| `/cloudflare-deployments/{deployment}/retry`, `/cloudflare-deployments/{deployment}/upgrade`, `/cloudflare-deployments/{deployment}/cancel-upgrade`, `/cloudflare-deployments/{deployment}/retire` | POST      | [08](08-providers.md#cloudflare-containers-deployments) |
 
 ### Memories
 
@@ -499,4 +547,4 @@ Keyed POSTs document their replay responses, including 200 when the initial succ
 
 ## Connector event routes
 
-[Connector events](16-connector-events.md#http-surface) owns event directory, callback setup, subscriptions and history routes. Only the exact `POST /connector-webhooks/{provider_id}` uses provider signatures in place of Service credentials; other paths keep ordinary authentication.
+[Connector events](16-connector-events.md#http-surface) owns the event directory, callback binding, triggers and history. Webhook management uses `GET`, `POST` and `DELETE /connector-providers/{provider}/event-webhook`. Trigger lifecycle commands are separate `POST` routes ending in `/enable`, `/pause`, `/retire` and `/reconcile`. Only the exact `POST /connector-webhooks/{provider_id}` uses provider signatures in place of Service credentials; other paths keep ordinary authentication.

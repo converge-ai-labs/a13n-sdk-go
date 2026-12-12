@@ -15,6 +15,7 @@ func (m AppPlugins) ETag() string                { return fmt.Sprintf(`"%s:%d"`,
 func (m Asset) ETag() string                     { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (AuthorizationCallback) String() string     { return "AuthorizationCallback{[REDACTED]}" }
 func (v AuthorizationCallback) GoString() string { return v.String() }
+func (m AutomationConfig) ETag() string          { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (BearerCredential) String() string          { return "BearerCredential{[REDACTED]}" }
 func (v BearerCredential) GoString() string      { return v.String() }
 func (BootstrapInput) String() string            { return "BootstrapInput{[REDACTED]}" }
@@ -22,6 +23,8 @@ func (v BootstrapInput) GoString() string        { return v.String() }
 func (m Browser) ETag() string                   { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (BrowserAttach) String() string             { return "BrowserAttach{[REDACTED]}" }
 func (v BrowserAttach) GoString() string         { return v.String() }
+func (BrowserViewer) String() string             { return "BrowserViewer{[REDACTED]}" }
+func (v BrowserViewer) GoString() string         { return v.String() }
 func (m Connection) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (ConnectionCreate) String() string          { return "ConnectionCreate{[REDACTED]}" }
 func (v ConnectionCreate) GoString() string      { return v.String() }
@@ -43,6 +46,8 @@ func (DeploymentRetry) String() string           { return "DeploymentRetry{[REDA
 func (v DeploymentRetry) GoString() string       { return v.String() }
 func (DeploymentUpgrade) String() string         { return "DeploymentUpgrade{[REDACTED]}" }
 func (v DeploymentUpgrade) GoString() string     { return v.String() }
+func (DesktopViewer) String() string             { return "DesktopViewer{[REDACTED]}" }
+func (v DesktopViewer) GoString() string         { return v.String() }
 func (m Device) ETag() string                    { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (DeviceCredential) String() string          { return "DeviceCredential{[REDACTED]}" }
 func (v DeviceCredential) GoString() string      { return v.String() }
@@ -57,6 +62,11 @@ func (m Finding) ETag() string                   { return fmt.Sprintf(`"%s:%d"`,
 func (m Invitation) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (InvitationAccept) String() string          { return "InvitationAccept{[REDACTED]}" }
 func (v InvitationAccept) GoString() string      { return v.String() }
+func (m InviteLink) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
+func (InviteLinkRedeem) String() string          { return "InviteLinkRedeem{[REDACTED]}" }
+func (v InviteLinkRedeem) GoString() string      { return v.String() }
+func (InviteLinkRegister) String() string        { return "InviteLinkRegister{[REDACTED]}" }
+func (v InviteLinkRegister) GoString() string    { return v.String() }
 func (IssuedKey) String() string                 { return "IssuedKey{[REDACTED]}" }
 func (v IssuedKey) GoString() string             { return v.String() }
 func (m ListedAsset) ETag() string               { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
@@ -79,6 +89,8 @@ func (v PasswordChange) GoString() string        { return v.String() }
 func (PasswordResetConfirm) String() string      { return "PasswordResetConfirm{[REDACTED]}" }
 func (v PasswordResetConfirm) GoString() string  { return v.String() }
 func (m Profile) ETag() string                   { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
+func (ProfileUpdate) String() string             { return "ProfileUpdate{[REDACTED]}" }
+func (v ProfileUpdate) GoString() string         { return v.String() }
 func (m Provider) ETag() string                  { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (ProviderCreate) String() string            { return "ProviderCreate{[REDACTED]}" }
 func (v ProviderCreate) GoString() string        { return v.String() }
@@ -89,8 +101,8 @@ func (v RealtimeSessionTicket) GoString() string { return v.String() }
 func (Registered) String() string                { return "Registered{[REDACTED]}" }
 func (v Registered) GoString() string            { return v.String() }
 func (m RevokedConnection) ETag() string         { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
+func (m RunCompact) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m RunListItem) ETag() string               { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
-func (m RunSummary) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m RunView) ETag() string                   { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m Schedule) ETag() string                  { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m ServiceAccount) ETag() string            { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
@@ -110,15 +122,7 @@ func (m ThreadView) ETag() string                { return fmt.Sprintf(`"%s:%d"`,
 func (VercelOptionsRequest) String() string      { return "VercelOptionsRequest{[REDACTED]}" }
 func (v VercelOptionsRequest) GoString() string  { return v.String() }
 func (m Workspace) ETag() string                 { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
-func (A13NServiceRunsBrowsersSchemasViewer) String() string {
-	return "A13NServiceRunsBrowsersSchemasViewer{[REDACTED]}"
-}
-func (v A13NServiceRunsBrowsersSchemasViewer) GoString() string { return v.String() }
-func (A13NServiceRunsEnvironmentsDesktopSchemasViewer) String() string {
-	return "A13NServiceRunsEnvironmentsDesktopSchemasViewer{[REDACTED]}"
-}
-func (v A13NServiceRunsEnvironmentsDesktopSchemasViewer) GoString() string { return v.String() }
-func (p Part) AsInputPart() (Part, error)                                  { return p, nil }
+func (p Part) AsInputPart() (Part, error)        { return p, nil }
 func (a Asset) AsInputPart() (Part, error) {
 	var part Part
 	err := part.FromAssetPart(AssetPart{Type: "asset", AssetID: a.ID})

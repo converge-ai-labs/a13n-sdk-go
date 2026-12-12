@@ -185,7 +185,10 @@ func main() {
 	}
 	verifyAssetUpload(ctx, client, agent)
 	verifyMemories(ctx, client)
-	fmt.Println("Go SDK Service 0.9.0 journeys passed")
+	verifyScheduleArchive(ctx, client, run)
+	verifyConnectionArchive(ctx, client)
+	verifyReadContracts(ctx, client, run)
+	fmt.Println("Go SDK Service 1.0 pre-release journeys passed")
 }
 
 type fixtureRun struct {
@@ -269,6 +272,23 @@ func offlineService() *httptest.Server {
 		if len(p) < 3 || p[0] != "api" || p[1] != "v1" {
 			write(404, map[string]any{"error": map[string]string{"code": "not_found"}})
 			return
+		}
+		if r.Method == http.MethodGet {
+			switch {
+			case r.URL.Path == "/api/v1/runs/summary" && r.URL.Query().Get("sealed_after") != "" && r.URL.Query().Get("agent_id") == "agent" && r.URL.Query().Get("session_ids") == "ses":
+				write(200, map[string]any{"total": 2, "completed": 2, "groups": []any{}, "omitted_groups": 0})
+				return
+			case len(p) == 5 && p[2] == "threads" && p[4] == "browsers":
+				w.Header().Set("ETag", `"`+p[3]+`:1"`)
+				write(200, a13n.BrowserBindingsView{Items: []a13n.BrowserBinding{}})
+				return
+			case r.URL.Path == "/api/v1/models" && r.URL.Query().Get("include_pricing_status") == "true":
+				write(200, map[string]any{"items": []any{map[string]any{"key": "fixture-model"}}, "next_cursor": nil, "pricing_status_by_key": map[string]string{"fixture-model": "off"}})
+				return
+			case r.URL.Path == "/api/v1/models/fixture-model/pricing":
+				write(200, a13n.ModelPricing{Status: a13n.PricingStatusOff})
+				return
+			}
 		}
 		if r.Method == "POST" && p[2] == "threads" && (len(p) == 3 || len(p) == 5 && p[4] == "inbox") {
 			var body struct {
