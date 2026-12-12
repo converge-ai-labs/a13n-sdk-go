@@ -28,7 +28,7 @@ Generation replaces generator-owned output directly. Validation exercises the co
 
 ### Disposable Service acceptance
 
-`uv run --locked python scripts/accept-installed.py` builds and runs a consumer against an explicitly configured disposable Service built from the commit in `contract/source.json`. Use the Service repository's `dev.sdk_env` runner to export `A13N_SERVICE_URL`, `A13N_API_KEY`, `A13N_WORKSPACE`, `A13N_AGENT`, `A13N_CLIENT_TOOL_AGENT`, and `A13N_ASYNC_TOOL_AGENT`. `A13N_CA_BUNDLE` enables custom TLS trust; `A13N_LOGIN_CREDENTIALS_FILE` enables the optional human login journey. Set these through the disposable runner rather than writing credentials to this repository. Use `--offline` with local HTTP fixtures, `--race` to build the standalone consumer with the race detector, or `--save-zip` to retain the artifact.
+`uv run --locked python scripts/accept-installed.py` builds and runs a consumer against an explicitly configured disposable Service matching the contract in `contract/source.json`. The integration workflow pins the matching release image and runner. Use the Service repository's `dev.sdk_env` runner to export `A13N_SERVICE_URL`, `A13N_API_KEY`, `A13N_WORKSPACE`, `A13N_AGENT`, `A13N_CLIENT_TOOL_AGENT`, and `A13N_ASYNC_TOOL_AGENT`. `A13N_CA_BUNDLE` enables custom TLS trust; `A13N_LOGIN_CREDENTIALS_FILE` enables the optional human login journey. Set these through the disposable runner rather than writing credentials to this repository. Use `--offline` with local HTTP fixtures, `--race` to build the standalone consumer with the race detector, or `--save-zip` to retain the artifact.
 
 ## Releases
 

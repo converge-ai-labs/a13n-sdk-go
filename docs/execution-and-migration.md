@@ -1,4 +1,4 @@
-# Migrate to Go SDK 1.0
+# Migrate to Go SDK 0.19.0
 
 ## From 0.9
 

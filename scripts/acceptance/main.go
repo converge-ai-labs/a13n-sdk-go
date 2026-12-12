@@ -188,7 +188,7 @@ func main() {
 	verifyScheduleArchive(ctx, client, run)
 	verifyConnectionArchive(ctx, client)
 	verifyReadContracts(ctx, client, run)
-	fmt.Println("Go SDK Service 1.0 pre-release journeys passed")
+	fmt.Println("Go SDK Service 0.19.0 journeys passed")
 }
 
 type fixtureRun struct {

@@ -1,13 +1,13 @@
 # a13n Service Go SDK
 
-The Go SDK runs Agents, follows conversations, and manages resources on a13n Service. It requires Go 1.25+ and targets the Service 1.0 pre-release. The pinned contract contains **462 operations**: the SDK exposes **458 callable operations** on 24 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
+The Go SDK runs Agents, follows conversations, and manages resources on a13n Service. It requires Go 1.25+ and targets Service 0.19.0. The pinned contract contains **462 operations**: the SDK exposes **458 callable operations** on 24 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
 
 ## Quickstart
 
-For the 1.0 release candidate, use the versioned module tag once it is published. Set the Service origin, workspace API key, and an existing Agent ID:
+Install the 0.19.0 SDK from its versioned module tag once it is published. Set the Service origin, workspace API key, and an existing Agent ID:
 
 ```sh
-go get github.com/converge-ai-labs/a13n-sdk-go@v1.0.0-rc.1
+go get github.com/converge-ai-labs/a13n-sdk-go@v0.19.0
 export A13N_SERVICE_URL=https://service.example.com
 export A13N_API_KEY=your-workspace-api-key
 export A13N_AGENT=your-agent-id
