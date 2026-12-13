@@ -3,8 +3,9 @@ package a13n
 import "encoding/json"
 
 // RunItemWindow is a saved Run history window. NextBefore and NextAfter are
-// ordinals, not cursor tokens. Compact items have summary fields instead of
-// the detailed Content map.
+// ordinals, not cursor tokens. Filtered and compact windows carry RunCompact;
+// unfiltered detailed windows carry Run. Compact items have summary fields
+// instead of the detailed Content map.
 type RunItemWindow struct {
 	Run        *Run          `json:"-"`
 	RunCompact *RunCompact   `json:"-"`
@@ -26,14 +27,19 @@ func (w *RunItemWindow) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	result := RunItemWindow(shape.ordinalWindow)
-	if result.View == ReadViewCompact {
+	// Both ItemPage views carry a compact Run. RunItems (unfiltered
+	// detailed history) omits the top-level view altogether.
+	switch result.View {
+	case ReadViewCompact, ReadViewDetailed:
 		if err := json.Unmarshal(shape.Run, &result.RunCompact); err != nil {
 			return err
 		}
-	} else {
+	case "":
 		if err := json.Unmarshal(shape.Run, &result.Run); err != nil {
 			return err
 		}
+	default:
+		return ErrProtocol
 	}
 	if result.Run == nil && result.RunCompact == nil {
 		return ErrProtocol

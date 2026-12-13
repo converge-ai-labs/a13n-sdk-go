@@ -100,6 +100,9 @@ func (r AssetsResource) Upload(ctx context.Context, file UploadFile, opts ...Req
 	if cfg.ifMatch != "" {
 		return nil, errors.New("a13n: upload does not accept If-Match")
 	}
+	if cfg.deviceCredential != "" {
+		return nil, errors.New("a13n: upload does not accept a device credential")
+	}
 	upload, err := r.Uploads.Create(ctx, file, WithIdempotencyKey(cfg.idempotencyKey+":upload"), WithResponseInto(cfg.raw))
 	if err != nil {
 		var unknown *UnknownOutcomeError

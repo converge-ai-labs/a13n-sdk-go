@@ -94,6 +94,17 @@ def load_operations(document: dict, overlay: dict) -> dict:
             if (path, method.upper()) != (entry["path"], entry["method"]):
                 raise ValueError(f"wrong method or path for {key}")
             operations[key] = (entry, action)
+            security = action.get("security", document.get("security", []))
+            entry["device_credential"] = any("deviceCredential" in requirement for requirement in security)
+            if entry["device_credential"]:
+                scheme = document["components"]["securitySchemes"]["deviceCredential"]
+                if (
+                    security != [{"deviceCredential": []}]
+                    or entry["workspace_scoped"]
+                    or (scheme.get("type"), scheme.get("in"), scheme.get("name"))
+                    != ("apiKey", "header", "X-A13n-Device-Credential")
+                ):
+                    raise ValueError(f"invalid device credential policy for {key}")
             if entry["excluded"]:
                 continue
             node = tuple(entry["node"])
@@ -456,6 +467,7 @@ class Projection:
             f'operation{{name: "{op.key}", statuses: []int{{{statuses}}}, retry: {op.entry["retry"]}, '
             f"workspace: {str(op.entry['workspace_scoped']).lower()}, "
             f"ifMatch: match{op.entry['if_match'].title()}, "
+            + ("deviceCredential: true, " if op.entry["device_credential"] else "")
             + ("rateLimited: true, " if op.entry["rate_limited"] else "")
             + f"keyed: {str(op.entry['idempotency_key']).lower()}, nullable: {str(op.response == 'nullable').lower()}}}"
         )
@@ -482,6 +494,8 @@ class Projection:
         if op.response_type == "SubmissionReceipt" and not receipt:
             call, ret_type = "submissionEntry", "(*InboxEntry, error)"
         header = f"// {name} calls {op.entry['method']} {op.entry['path']}."
+        if op.entry["device_credential"]:
+            header += "\n// Supply the native device token with WithDeviceCredential."
         body_lines.append(f"req, err := wire.{op.constructor()}({', '.join(invoke)})")
         if op.response == "sse":
             body_lines.append('if req != nil { req.Header.Set("Accept", "text/event-stream") }')

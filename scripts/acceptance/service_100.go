@@ -17,22 +17,51 @@ func verifyScheduleArchive(ctx context.Context, client *a13n.Client, run *a13n.R
 	}
 	part := must(a13n.TextPart("Schedule must remain paused until archived").AsInputPart())
 	paused := a13n.ScheduleCreateStatePaused
-	created := must(client.Schedules.Create(ctx, a13n.ScheduleCreate{
-		Name:     fmt.Sprintf("go-sdk-archive-%d", time.Now().UnixNano()),
-		State:    &paused,
-		Schedule: rule,
-		Target:   &a13n.ScheduleTarget{SessionID: a13n.Some(run.SessionID)},
-		Invocation: a13n.ScheduleInvocation{
-			AgentID: required("A13N_AGENT"), Payload: a13n.MessagePayload{Content: []a13n.Part{part}},
-		},
-	}))
-	check(created.State == a13n.ScheduleStatePaused, "Schedule was not created paused")
-	var raw a13n.RawResponse
-	handle := client.Schedules.Handle(created.ID)
-	archived := must(handle.Archive(ctx, created.ETag(), a13n.WithResponseInto(&raw)))
-	check(archived.ID == created.ID && archived.State == a13n.ScheduleStateArchived && archived.ETag() != created.ETag() && raw.StatusCode == 200 && raw.Headers.Get("ETag") == archived.ETag(), "schedule archival did not return the archived Schedule and its new ETag")
-	check(must(handle.Get(ctx)).State == a13n.ScheduleStateArchived, "schedule archival did not persist")
-	fmt.Println("Schedule archival and ETag readback passed")
+	// Paused Schedules persist the typed Run options without allocating an
+	// environment or requiring a container provider in this acceptance fixture.
+	const templateID = "tpl_0123456789abcdef0123"
+	const environmentID = "env_0123456789abcdef0123"
+	fresh := must(a13n.NewFreshRunEnvironment(templateID))
+	existing := must(a13n.NewExistingRunEnvironment(environmentID))
+	none := must(a13n.NewNoPrimaryEnvironment())
+	for _, selection := range []struct {
+		mode string
+		env  a13n.RunEnvironment
+	}{
+		{"fresh", fresh}, {"existing", existing}, {"none", none},
+	} {
+		created := must(client.Schedules.Create(ctx, a13n.ScheduleCreate{
+			Name:     fmt.Sprintf("go-sdk-archive-%d", time.Now().UnixNano()),
+			State:    &paused,
+			Schedule: rule,
+			Target:   &a13n.ScheduleTarget{SessionID: a13n.Some(run.SessionID)},
+			Invocation: a13n.ScheduleInvocation{
+				AgentID: required("A13N_AGENT"), Payload: a13n.MessagePayload{Content: []a13n.Part{part}},
+				Options: &a13n.RunOptions{Environment: a13n.Some(selection.env)},
+			},
+		}))
+		check(created.State == a13n.ScheduleStatePaused, "Schedule was not created paused")
+		var raw a13n.RawResponse
+		handle := client.Schedules.Handle(created.ID)
+		archived := must(handle.Archive(ctx, created.ETag(), a13n.WithResponseInto(&raw)))
+		check(archived.ID == created.ID && archived.State == a13n.ScheduleStateArchived && archived.ETag() != created.ETag() && raw.StatusCode == 200 && raw.ETag() == archived.ETag(), "schedule archival did not return the archived Schedule and its new ETag")
+		readback := must(handle.Get(ctx, a13n.WithResponseInto(&raw)))
+		check(readback.State == a13n.ScheduleStateArchived && raw.ETag() == readback.ETag(), "schedule archival did not persist")
+		check(readback.Invocation.Options != nil, "readback omitted Run options")
+		environment, ok := readback.Invocation.Options.Environment.Get()
+		check(ok && must(environment.Discriminator()) == selection.mode, "readback changed Run environment mode")
+		switch branch := must(environment.ValueByDiscriminator()).(type) {
+		case a13n.FreshRunEnvironment:
+			check(branch.TemplateID == templateID, "fresh environment lost template ID")
+		case a13n.ExistingRunEnvironment:
+			check(branch.EnvironmentID == environmentID, "existing environment lost environment ID")
+		case a13n.NoPrimaryEnvironment:
+			check(selection.mode == "none", "wrong concrete Run environment")
+		default:
+			panic("unknown concrete Run environment")
+		}
+	}
+	fmt.Println("Run environment variants, Schedule archival, and ETag readback passed")
 }
 
 // The Service validates the URL without connecting to it. This journey only
@@ -50,11 +79,11 @@ func verifyConnectionArchive(ctx context.Context, client *a13n.Client) {
 	created := must(client.Connections.Create(ctx, a13n.ConnectionCreate{
 		Type: "mcp", Name: fmt.Sprintf("go-sdk-archive-%d", time.Now().UnixNano()), Auth: &auth, Config: config,
 	}, capture))
-	check(created.ID != "" && !created.Archived && raw.Headers.Get("ETag") == created.ETag(), "expected a new unarchived Connection and ETag")
+	check(created.ID != "" && !created.Archived && raw.ETag() == created.ETag(), "expected a new unarchived Connection and ETag")
 
 	archive := true
 	updated := must(client.Connections.Handle(created.ID).Update(ctx, created.ETag(), a13n.ConnectionUpdate{Archived: &archive}, capture))
-	check(updated.ID == created.ID && updated.Archived && updated.ETag() != created.ETag() && raw.Headers.Get("ETag") == updated.ETag(), "Connection archival did not advance the ETag")
+	check(updated.ID == created.ID && updated.Archived && updated.ETag() != created.ETag() && raw.ETag() == updated.ETag(), "Connection archival did not advance the ETag")
 
 	archiveView := a13n.ListConnectionsParamsArchiveViewArchived
 	found := false
@@ -85,7 +114,7 @@ func verifyReadContracts(ctx context.Context, client *a13n.Client, run *a13n.Run
 
 	var raw a13n.RawResponse
 	bindings := must(client.Threads.Handle(run.ThreadID).Browsers.Get(ctx, a13n.WithResponseInto(&raw)))
-	check(bindings.Items != nil && raw.Headers.Get("ETag") != "", "Thread browser bindings omitted items or Thread ETag")
+	check(bindings.Items != nil && raw.ETag() != "", "Thread browser bindings omitted items or Thread ETag")
 
 	includePricing := true
 	models := must(client.Models.List(ctx, &a13n.ListModelsParams{IncludePricingStatus: &includePricing}))

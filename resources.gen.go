@@ -3784,15 +3784,17 @@ func (r EnvironmentsClientsPairingsHandle) Cancel(ctx context.Context, opts ...R
 }
 
 // Claim calls POST /api/v1/client-environments/pairings/{pairing_id}/claim.
+// Supply the native device token with WithDeviceCredential.
 func (r EnvironmentsClientsPairingsHandle) Claim(ctx context.Context, body DeviceClaim, opts ...RequestOption) (*ClaimResult, error) {
 	req, err := wire.NewClaimClientPairingRequest(r.client.baseURL, r.pairing_id, body)
-	return doJSON[ClaimResult](ctx, r.client, operation{name: "claim_client_pairing", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[ClaimResult](ctx, r.client, operation{name: "claim_client_pairing", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, deviceCredential: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Recognize calls POST /api/v1/client-environments/pairings/{pairing_id}/recognize.
+// Supply the native device token with WithDeviceCredential.
 func (r EnvironmentsClientsPairingsHandle) Recognize(ctx context.Context, body Recognition, opts ...RequestOption) (*Pairing, error) {
 	req, err := wire.NewRecognizeClientPairingRequest(r.client.baseURL, r.pairing_id, body)
-	return doJSON[Pairing](ctx, r.client, operation{name: "recognize_client_pairing", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[Pairing](ctx, r.client, operation{name: "recognize_client_pairing", statuses: []int{200}, retry: none, workspace: false, ifMatch: matchNone, deviceCredential: true, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Get calls GET /api/v1/client-environments/{environment_id}.
@@ -5286,7 +5288,7 @@ func (r MetricsDataSourcesHandle) Query(ctx context.Context, body QueryMetricsDa
 // List calls GET /api/v1/model-catalog.
 func (r ModelsCatalogResource) List(ctx context.Context, params *GetModelCatalogParams, opts ...RequestOption) (*Page[GetModelCatalogItem], error) {
 	req, err := wire.NewGetModelCatalogRequest(r.client.baseURL, params)
-	return doJSON[Page[GetModelCatalogItem]](ctx, r.client, operation{name: "get_model_catalog", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[Page[GetModelCatalogItem]](ctx, r.client, operation{name: "get_model_catalog", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // All iterates pages from List until the next cursor is null.
@@ -5692,7 +5694,7 @@ func (r AgentsPluginsResource) List(ctx context.Context, opts ...RequestOption) 
 // List calls GET /api/v1/provider-types/{kind}.
 func (r ProvidersTypesHandle) List(ctx context.Context, opts ...RequestOption) (*ProviderTypePage, error) {
 	req, err := wire.NewListProviderTypesRequest(r.client.baseURL, r.kind)
-	return doJSON[ProviderTypePage](ctx, r.client, operation{name: "list_provider_types", statuses: []int{200}, retry: safe_read, workspace: false, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+	return doJSON[ProviderTypePage](ctx, r.client, operation{name: "list_provider_types", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // Availability calls GET /api/v1/realtime.
