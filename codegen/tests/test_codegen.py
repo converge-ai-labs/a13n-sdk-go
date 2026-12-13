@@ -76,6 +76,11 @@ def test_dispatch_policy_comes_from_openapi() -> None:
     for operation in ("start_environment", "upgrade_cloudflare_deployment", "cancel_cloudflare_deployment_upgrade"):
         assert operations[operation][0]["if_match"] == "required"
     assert operations["restore_memory_revision"][0]["if_match"] == "conditional"
+    assert all(operations[name][0]["workspace_scoped"] for name in ("list_provider_types", "get_model_catalog"))
+    assert {key for key, (entry, _) in operations.items() if entry["device_credential"]} == {
+        "claim_client_pairing",
+        "recognize_client_pairing",
+    }
 
     _, cancel = operations["cancel_run"]
     del cancel["x-a13n-safe-repeat"]

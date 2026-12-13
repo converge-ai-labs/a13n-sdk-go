@@ -57,7 +57,7 @@ def main() -> None:
         environment = {
             **os.environ,
             "GOWORK": "off",
-            "GOPROXY": f"{proxy.as_uri()},https://proxy.golang.org",
+            "GOPROXY": f"{proxy.as_uri()},{os.environ.get('GOPROXY', 'https://proxy.golang.org')}",
             "GONOPROXY": "none",
             "GONOSUMDB": MODULE,
             "GOMODCACHE": str(temp / "modules"),

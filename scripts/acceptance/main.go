@@ -55,7 +55,11 @@ func main() {
 	if *offline {
 		fixture := offlineService()
 		defer fixture.Close()
-		for k, v := range map[string]string{"A13N_SERVICE_URL": fixture.URL, "A13N_API_KEY": "fixture-key", "A13N_AGENT": "agent", "A13N_CLIENT_TOOL_AGENT": "tool-agent", "A13N_ASYNC_TOOL_AGENT": "async-agent", "A13N_CA_BUNDLE": "", "A13N_LOGIN_CREDENTIALS_FILE": ""} {
+		loginFile := must(os.CreateTemp(".", "fixture-login-*.json"))
+		defer os.Remove(loginFile.Name())
+		check(json.NewEncoder(loginFile).Encode(map[string]string{"email": "fixture@example.invalid", "password": "placeholder", "workspace_id": fixtureWorkspace}) == nil, "write offline login fixture")
+		check(loginFile.Close() == nil, "close offline login fixture")
+		for k, v := range map[string]string{"A13N_SERVICE_URL": fixture.URL, "A13N_API_KEY": "fixture-key", "A13N_AGENT": "agent", "A13N_CLIENT_TOOL_AGENT": "tool-agent", "A13N_ASYNC_TOOL_AGENT": "async-agent", "A13N_CA_BUNDLE": "", "A13N_WORKSPACE": fixtureWorkspace, "A13N_LOGIN_CREDENTIALS_FILE": loginFile.Name()} {
 			if err := os.Setenv(k, v); err != nil {
 				panic(err)
 			}
@@ -180,15 +184,18 @@ func main() {
 		scoped := must(login.WithOptions(a13n.WithWorkspace(creds.Workspace)))
 		must(scoped.Agents.Handle(required("A13N_AGENT")).Get(ctx))
 		must(login.Auth.Session.Get(ctx))
+		verifyWorkspaceCatalogs(ctx, client, login, scoped)
+		verifyAppProviders(ctx, scoped, creds.Workspace, *offline)
 		must(login.Auth.Logout(ctx))
 		fmt.Println("cookie authentication and workspace scope passed")
 	}
 	verifyAssetUpload(ctx, client, agent)
 	verifyMemories(ctx, client)
 	verifyScheduleArchive(ctx, client, run)
+	verifyTraceFilters(ctx, client)
 	verifyConnectionArchive(ctx, client)
 	verifyReadContracts(ctx, client, run)
-	fmt.Println("Go SDK Service 0.19.0 journeys passed")
+	fmt.Println("Go SDK pinned Service journeys passed")
 }
 
 type fixtureRun struct {
@@ -258,6 +265,9 @@ func offlineService() *httptest.Server {
 		view := func(id string, run *fixtureRun) map[string]any {
 			return map[string]any{"id": id, "thread_id": run.thread, "session_id": "ses", "status": run.status, "output": run.output, "pending": run.pending, "version": 1}
 		}
+		if serveWorkspaceFixture(w, r, write) {
+			return
+		}
 		if len(p) == 1 && (p[0] == "healthz" || p[0] == "readyz") {
 			write(200, map[string]string{"status": "ok"})
 			return
@@ -266,7 +276,7 @@ func offlineService() *httptest.Server {
 			write(401, map[string]any{"error": map[string]string{"code": "unauthenticated"}})
 			return
 		}
-		if fixture.serve(w, r, write) {
+		if serveTraceFixture(r, write) || fixture.serve(w, r, write) {
 			return
 		}
 		if len(p) < 3 || p[0] != "api" || p[1] != "v1" {

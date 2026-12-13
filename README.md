@@ -1,6 +1,6 @@
 # a13n Service Go SDK
 
-The Go SDK runs Agents, follows conversations, and manages resources on a13n Service. It requires Go 1.25+ and targets Service 0.19.0. The pinned contract contains **462 operations**: the SDK exposes **458 callable operations** on 24 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
+The Go SDK runs Agents, follows conversations, and manages resources on a13n Service. It requires Go 1.25+ and targets the [pinned Service revision](contract/source.json). The contract contains **462 operations**: the SDK exposes **458 callable operations** on 24 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
 
 ## Quickstart
 
@@ -49,7 +49,7 @@ A sealed Run is data: check `run.Status` for `completed`, `waiting`, `failed`, o
 | Follow the state of an entire Session    | `client.Sessions.Handle(id).Stream(ctx)`                                                          |
 | Send or receive realtime PCM             | `client.Realtime.CreateSession(ctx, body)` then `Connect(ctx, ticket)`                            |
 | List resources                           | `client.Agents.List(ctx, params)` for one page; `client.Agents.All(ctx, params)` for iteration    |
-| Inspect HTTP evidence                    | Pass `a13n.WithResponseInto(&raw)`                                                                |
+| Inspect HTTP evidence                    | Pass `a13n.WithResponseInto(&raw)` and use `raw.ETag()` for a returned entity tag                 |
 
 For live display, apply `ApplyItemPatch` to items from the Session snapshot and subsequent deltas. Use `Handle(id)` to bind an ID without I/O. Every operation and wait accepts a caller context. The root package contains resource types, request models, and helpers; the `webhooks` package verifies Standard Webhooks signatures independently.
 

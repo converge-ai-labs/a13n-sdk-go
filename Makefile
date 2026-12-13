@@ -19,13 +19,13 @@ generate:
 
 format:
 	git ls-files -z --cached --others --exclude-standard -- '*.md' ':!:contract/semantics/**' | xargs -0 uv run --locked mdformat --number
-	gofmt -w *.go internal/opt/*.go internal/wire/*.go internal/wire/sessionstream/*.go scripts/acceptance/*.go webhooks/*.go
+	gofmt -w *.go internal/jsonunion/*.go internal/opt/*.go internal/wire/*.go internal/wire/sessionstream/*.go scripts/acceptance/*.go webhooks/*.go
 	uv run --locked ruff check --fix .
 	uv run --locked ruff format .
 
 lint:
 	git ls-files -z --cached --others --exclude-standard -- '*.md' ':!:contract/semantics/**' | xargs -0 uv run --locked mdformat --check --number
-	@test -z "$$(gofmt -l *.go internal/opt/*.go internal/wire/*.go internal/wire/sessionstream/*.go scripts/acceptance/*.go webhooks/*.go)" || { gofmt -l *.go internal/opt/*.go internal/wire/*.go internal/wire/sessionstream/*.go scripts/acceptance/*.go webhooks/*.go; exit 1; }
+	@test -z "$$(gofmt -l *.go internal/jsonunion/*.go internal/opt/*.go internal/wire/*.go internal/wire/sessionstream/*.go scripts/acceptance/*.go webhooks/*.go)" || { gofmt -l *.go internal/jsonunion/*.go internal/opt/*.go internal/wire/*.go internal/wire/sessionstream/*.go scripts/acceptance/*.go webhooks/*.go; exit 1; }
 	go vet ./...
 	uv run --locked ruff check --no-fix .
 	uv run --locked ruff format --check .

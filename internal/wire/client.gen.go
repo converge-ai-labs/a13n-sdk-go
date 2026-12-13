@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/converge-ai-labs/a13n-sdk-go/internal/jsonunion"
 	"io"
 	"net/http"
 	"net/url"
@@ -374,6 +375,27 @@ const (
 func (e BrowseAction) Valid() bool {
 	switch e {
 	case List:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BrowserProviderAvailability.
+const (
+	BrowserProviderAvailabilityAppDisabled BrowserProviderAvailability = "app_disabled"
+	BrowserProviderAvailabilityAvailable   BrowserProviderAvailability = "available"
+	BrowserProviderAvailabilityUnavailable BrowserProviderAvailability = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the BrowserProviderAvailability enum.
+func (e BrowserProviderAvailability) Valid() bool {
+	switch e {
+	case BrowserProviderAvailabilityAppDisabled:
+		return true
+	case BrowserProviderAvailabilityAvailable:
+		return true
+	case BrowserProviderAvailabilityUnavailable:
 		return true
 	default:
 		return false
@@ -2420,6 +2442,27 @@ func (e EnvironmentViewKind) Valid() bool {
 	}
 }
 
+// Defines values for EnvironmentViewProviderAvailability.
+const (
+	EnvironmentViewProviderAvailabilityAppDisabled EnvironmentViewProviderAvailability = "app_disabled"
+	EnvironmentViewProviderAvailabilityAvailable   EnvironmentViewProviderAvailability = "available"
+	EnvironmentViewProviderAvailabilityUnavailable EnvironmentViewProviderAvailability = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the EnvironmentViewProviderAvailability enum.
+func (e EnvironmentViewProviderAvailability) Valid() bool {
+	switch e {
+	case EnvironmentViewProviderAvailabilityAppDisabled:
+		return true
+	case EnvironmentViewProviderAvailabilityAvailable:
+		return true
+	case EnvironmentViewProviderAvailabilityUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ErrorCode.
 const (
 	ErrorCodeAlreadyExists        ErrorCode = "already_exists"
@@ -4121,6 +4164,57 @@ const (
 func (e PromQLQueryKind) Valid() bool {
 	switch e {
 	case Promql:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProviderAvailability.
+const (
+	ProviderAvailabilityAppDisabled ProviderAvailability = "app_disabled"
+	ProviderAvailabilityAvailable   ProviderAvailability = "available"
+	ProviderAvailabilityUnavailable ProviderAvailability = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the ProviderAvailability enum.
+func (e ProviderAvailability) Valid() bool {
+	switch e {
+	case ProviderAvailabilityAppDisabled:
+		return true
+	case ProviderAvailabilityAvailable:
+		return true
+	case ProviderAvailabilityUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProviderKind.
+const (
+	ProviderKindBrowser     ProviderKind = "browser"
+	ProviderKindConnector   ProviderKind = "connector"
+	ProviderKindEnvironment ProviderKind = "environment"
+	ProviderKindMemory      ProviderKind = "memory"
+	ProviderKindModel       ProviderKind = "model"
+	ProviderKindWeb         ProviderKind = "web"
+)
+
+// Valid indicates whether the value is a known member of the ProviderKind enum.
+func (e ProviderKind) Valid() bool {
+	switch e {
+	case ProviderKindBrowser:
+		return true
+	case ProviderKindConnector:
+		return true
+	case ProviderKindEnvironment:
+		return true
+	case ProviderKindMemory:
+		return true
+	case ProviderKindModel:
+		return true
+	case ProviderKindWeb:
 		return true
 	default:
 		return false
@@ -7297,13 +7391,19 @@ type AnalysisCreate struct {
 	AgentID opt.Opt[string] `json:"agent_id,omitzero"`
 
 	// Attribute Exact key:value selectors on trace roots, combined with AND.
-	Attribute     *[]string          `json:"attribute,omitempty"`
-	Instructions  *string            `json:"instructions,omitempty"`
-	Presets       *[]Preset          `json:"presets,omitempty"`
-	SessionIds    *[]string          `json:"session_ids,omitempty"`
-	StartedAfter  opt.Opt[time.Time] `json:"started_after,omitzero"`
-	StartedBefore opt.Opt[time.Time] `json:"started_before,omitzero"`
-	TraceID       opt.Opt[string]    `json:"trace_id,omitzero"`
+	Attribute    *[]string `json:"attribute,omitempty"`
+	Instructions *string   `json:"instructions,omitempty"`
+	Presets      *[]Preset `json:"presets,omitempty"`
+	SessionIds   *[]string `json:"session_ids,omitempty"`
+
+	// SkillAccessed Exact recorded accessed Skill name for trace discovery; an observed read, not proof of execution.
+	SkillAccessed opt.Opt[string] `json:"skill_accessed,omitzero"`
+
+	// SkillAvailable Exact recorded available Skill name for trace discovery, combined with other root selectors using AND.
+	SkillAvailable opt.Opt[string]    `json:"skill_available,omitzero"`
+	StartedAfter   opt.Opt[time.Time] `json:"started_after,omitzero"`
+	StartedBefore  opt.Opt[time.Time] `json:"started_before,omitzero"`
+	TraceID        opt.Opt[string]    `json:"trace_id,omitzero"`
 }
 
 // AnalysisPage defines model for AnalysisPage.
@@ -7317,11 +7417,17 @@ type AnalysisScope struct {
 	AgentID opt.Opt[string] `json:"agent_id,omitzero"`
 
 	// Attribute Exact key:value selectors on trace roots, combined with AND.
-	Attribute     *[]string          `json:"attribute,omitempty"`
-	SessionIds    *[]string          `json:"session_ids,omitempty"`
-	StartedAfter  opt.Opt[time.Time] `json:"started_after,omitzero"`
-	StartedBefore opt.Opt[time.Time] `json:"started_before,omitzero"`
-	TraceID       opt.Opt[string]    `json:"trace_id,omitzero"`
+	Attribute  *[]string `json:"attribute,omitempty"`
+	SessionIds *[]string `json:"session_ids,omitempty"`
+
+	// SkillAccessed Exact recorded accessed Skill name for trace discovery; an observed read, not proof of execution.
+	SkillAccessed opt.Opt[string] `json:"skill_accessed,omitzero"`
+
+	// SkillAvailable Exact recorded available Skill name for trace discovery, combined with other root selectors using AND.
+	SkillAvailable opt.Opt[string]    `json:"skill_available,omitzero"`
+	StartedAfter   opt.Opt[time.Time] `json:"started_after,omitzero"`
+	StartedBefore  opt.Opt[time.Time] `json:"started_before,omitzero"`
+	TraceID        opt.Opt[string]    `json:"trace_id,omitzero"`
 }
 
 // AnalysisTrigger defines model for AnalysisTrigger.
@@ -7416,13 +7522,14 @@ type AppUpdate struct {
 
 // AppView defines model for AppView.
 type AppView struct {
-	AppID        string                `json:"app_id"`
-	Distribution string                `json:"distribution"`
-	Enabled      bool                  `json:"enabled"`
-	FactoryKeys  []string              `json:"factory_keys"`
-	Frontend     opt.Opt[FrontendView] `json:"frontend"`
-	Name         string                `json:"name"`
-	Version      string                `json:"version"`
+	AppID         string                `json:"app_id"`
+	Distribution  string                `json:"distribution"`
+	Enabled       bool                  `json:"enabled"`
+	FactoryKeys   []string              `json:"factory_keys"`
+	Frontend      opt.Opt[FrontendView] `json:"frontend"`
+	Name          string                `json:"name"`
+	ProviderTypes []ProviderTypeRef     `json:"provider_types"`
+	Version       string                `json:"version"`
 }
 
 // ApplicationStatus defines model for ApplicationStatus.
@@ -7707,30 +7814,36 @@ type BrowseAction string
 
 // Browser defines model for Browser.
 type Browser struct {
-	AppID                  opt.Opt[string]      `json:"app_id,omitzero"`
-	Control                ControlStatus        `json:"control"`
-	ControlExpiresAt       opt.Opt[time.Time]   `json:"control_expires_at"`
-	CreatedAt              time.Time            `json:"created_at"`
-	DeleteAfterSeconds     opt.Opt[int]         `json:"delete_after_seconds"`
-	DesktopResizeAvailable *bool                `json:"desktop_resize_available,omitempty"`
-	DisplaySize            opt.Opt[BrowserSize] `json:"display_size,omitzero"`
-	Episode                int                  `json:"episode"`
-	ExpiresAt              opt.Opt[time.Time]   `json:"expires_at"`
-	Failure                opt.Opt[string]      `json:"failure"`
-	Generation             int                  `json:"generation"`
-	GeometryRevision       *int                 `json:"geometry_revision,omitempty"`
-	ID                     string               `json:"id"`
-	IdleSeconds            opt.Opt[int]         `json:"idle_seconds"`
-	Name                   string               `json:"name"`
-	OrganizationID         string               `json:"organization_id"`
-	ProviderID             opt.Opt[string]      `json:"provider_id"`
-	Source                 BrowserSource        `json:"source"`
-	Status                 BrowserStatus        `json:"status"`
-	StopAfterSeconds       opt.Opt[int]         `json:"stop_after_seconds"`
-	UpdatedAt              time.Time            `json:"updated_at"`
-	Version                int                  `json:"version"`
-	WorkspaceID            string               `json:"workspace_id"`
+	AppID                  opt.Opt[string]              `json:"app_id,omitzero"`
+	Control                ControlStatus                `json:"control"`
+	ControlExpiresAt       opt.Opt[time.Time]           `json:"control_expires_at"`
+	CreatedAt              time.Time                    `json:"created_at"`
+	DeleteAfterSeconds     opt.Opt[int]                 `json:"delete_after_seconds"`
+	DesktopResizeAvailable *bool                        `json:"desktop_resize_available,omitempty"`
+	DisplaySize            opt.Opt[BrowserSize]         `json:"display_size,omitzero"`
+	Episode                int                          `json:"episode"`
+	ExpiresAt              opt.Opt[time.Time]           `json:"expires_at"`
+	Failure                opt.Opt[string]              `json:"failure"`
+	Generation             int                          `json:"generation"`
+	GeometryRevision       *int                         `json:"geometry_revision,omitempty"`
+	ID                     string                       `json:"id"`
+	IdleSeconds            opt.Opt[int]                 `json:"idle_seconds"`
+	Name                   string                       `json:"name"`
+	OrganizationID         string                       `json:"organization_id"`
+	ProviderAvailability   *BrowserProviderAvailability `json:"provider_availability,omitempty"`
+	ProviderID             opt.Opt[string]              `json:"provider_id"`
+	Source                 BrowserSource                `json:"source"`
+	Status                 BrowserStatus                `json:"status"`
+	StopAfterSeconds       opt.Opt[int]                 `json:"stop_after_seconds"`
+	SupportsStop           *bool                        `json:"supports_stop,omitempty"`
+	SupportsViewer         *bool                        `json:"supports_viewer,omitempty"`
+	UpdatedAt              time.Time                    `json:"updated_at"`
+	Version                int                          `json:"version"`
+	WorkspaceID            string                       `json:"workspace_id"`
 }
+
+// BrowserProviderAvailability defines model for Browser.ProviderAvailability.
+type BrowserProviderAvailability string
 
 // BrowserSource defines model for Browser.Source.
 type BrowserSource string
@@ -9261,37 +9374,40 @@ type EnvironmentVariables map[string]string
 
 // EnvironmentView defines model for EnvironmentView.
 type EnvironmentView struct {
-	AppID               opt.Opt[string]                      `json:"app_id,omitzero"`
-	ClientConnection    opt.Opt[ClientConnectionObservation] `json:"client_connection,omitzero"`
-	CreatedAt           time.Time                            `json:"created_at"`
-	CreatedByID         string                               `json:"created_by_id"`
-	DebugHoldUntil      opt.Opt[time.Time]                   `json:"debug_hold_until,omitzero"`
-	DesktopPreview      *EnvironmentViewDesktopPreview       `json:"desktop_preview,omitempty"`
-	DeviceID            opt.Opt[string]                      `json:"device_id"`
-	Endpoint            opt.Opt[string]                      `json:"endpoint"`
-	Failure             opt.Opt[EnvironmentFailure]          `json:"failure"`
-	ID                  string                               `json:"id"`
-	IdlePolicy          opt.Opt[IdlePolicy]                  `json:"idle_policy,omitzero"`
-	Kind                EnvironmentViewKind                  `json:"kind"`
-	LastUsedAt          opt.Opt[time.Time]                   `json:"last_used_at"`
-	MetricsApplication  opt.Opt[MetricsApplication]          `json:"metrics_application,omitzero"`
-	MetricsDataSourceID opt.Opt[string]                      `json:"metrics_data_source_id,omitzero"`
-	MetricsLabels       *map[string]interface{}              `json:"metrics_labels,omitempty"`
-	Name                string                               `json:"name"`
-	OperationID         opt.Opt[string]                      `json:"operation_id"`
-	OperationStartedAt  opt.Opt[time.Time]                   `json:"operation_started_at"`
-	OrganizationID      string                               `json:"organization_id"`
-	OwnerPrincipalID    opt.Opt[string]                      `json:"owner_principal_id"`
-	PreparationDeadline opt.Opt[time.Time]                   `json:"preparation_deadline,omitzero"`
-	PreparationFailedAt opt.Opt[time.Time]                   `json:"preparation_failed_at,omitzero"`
-	ProviderID          opt.Opt[string]                      `json:"provider_id"`
-	Reclamation         opt.Opt[Reclamation]                 `json:"reclamation,omitzero"`
-	RetirementState     opt.Opt[EnvironmentState]            `json:"retirement_state,omitzero"`
-	Status              string                               `json:"status"`
-	TemplateID          opt.Opt[string]                      `json:"template_id"`
-	UpdatedAt           time.Time                            `json:"updated_at"`
-	Version             int                                  `json:"version"`
-	WorkspaceID         string                               `json:"workspace_id"`
+	AppID                opt.Opt[string]                      `json:"app_id,omitzero"`
+	ClientConnection     opt.Opt[ClientConnectionObservation] `json:"client_connection,omitzero"`
+	CreatedAt            time.Time                            `json:"created_at"`
+	CreatedByID          string                               `json:"created_by_id"`
+	DebugHoldUntil       opt.Opt[time.Time]                   `json:"debug_hold_until,omitzero"`
+	DesktopPreview       *EnvironmentViewDesktopPreview       `json:"desktop_preview,omitempty"`
+	DeviceID             opt.Opt[string]                      `json:"device_id"`
+	Endpoint             opt.Opt[string]                      `json:"endpoint"`
+	Failure              opt.Opt[EnvironmentFailure]          `json:"failure"`
+	ID                   string                               `json:"id"`
+	IdlePolicy           opt.Opt[IdlePolicy]                  `json:"idle_policy,omitzero"`
+	Kind                 EnvironmentViewKind                  `json:"kind"`
+	LastUsedAt           opt.Opt[time.Time]                   `json:"last_used_at"`
+	MetricsApplication   opt.Opt[MetricsApplication]          `json:"metrics_application,omitzero"`
+	MetricsDataSourceID  opt.Opt[string]                      `json:"metrics_data_source_id,omitzero"`
+	MetricsLabels        *map[string]interface{}              `json:"metrics_labels,omitempty"`
+	Name                 string                               `json:"name"`
+	OperationID          opt.Opt[string]                      `json:"operation_id"`
+	OperationStartedAt   opt.Opt[time.Time]                   `json:"operation_started_at"`
+	OrganizationID       string                               `json:"organization_id"`
+	OwnerPrincipalID     opt.Opt[string]                      `json:"owner_principal_id"`
+	PreparationDeadline  opt.Opt[time.Time]                   `json:"preparation_deadline,omitzero"`
+	PreparationFailedAt  opt.Opt[time.Time]                   `json:"preparation_failed_at,omitzero"`
+	ProviderAvailability *EnvironmentViewProviderAvailability `json:"provider_availability,omitempty"`
+	ProviderID           opt.Opt[string]                      `json:"provider_id"`
+	Reclamation          opt.Opt[Reclamation]                 `json:"reclamation,omitzero"`
+	RetirementState      opt.Opt[EnvironmentState]            `json:"retirement_state,omitzero"`
+	Status               string                               `json:"status"`
+	SupportsDestroy      *bool                                `json:"supports_destroy,omitempty"`
+	SupportsStop         *bool                                `json:"supports_stop,omitempty"`
+	TemplateID           opt.Opt[string]                      `json:"template_id"`
+	UpdatedAt            time.Time                            `json:"updated_at"`
+	Version              int                                  `json:"version"`
+	WorkspaceID          string                               `json:"workspace_id"`
 }
 
 // EnvironmentViewDesktopPreview defines model for EnvironmentView.DesktopPreview.
@@ -9299,6 +9415,9 @@ type EnvironmentViewDesktopPreview string
 
 // EnvironmentViewKind defines model for EnvironmentView.Kind.
 type EnvironmentViewKind string
+
+// EnvironmentViewProviderAvailability defines model for EnvironmentView.ProviderAvailability.
+type EnvironmentViewProviderAvailability string
 
 // ErrorBody defines model for ErrorBody.
 type ErrorBody struct {
@@ -11695,27 +11814,32 @@ type PromQLQueryKind string
 
 // Provider defines model for Provider.
 type Provider struct {
-	Config               map[string]JSONValue `json:"config"`
-	CreatedAt            time.Time            `json:"created_at"`
-	CreatedByID          opt.Opt[string]      `json:"created_by_id"`
-	CredentialConfigured bool                 `json:"credential_configured"`
-	Enabled              bool                 `json:"enabled"`
-	HeaderNames          []string             `json:"header_names"`
-	ID                   string               `json:"id"`
-	ManagedDeployment    *bool                `json:"managed_deployment,omitempty"`
-	Name                 string               `json:"name"`
-	OrganizationID       string               `json:"organization_id"`
-	Type                 string               `json:"type"`
-	UpdatedAt            time.Time            `json:"updated_at"`
-	UpdatedByID          opt.Opt[string]      `json:"updated_by_id"`
-	Version              int                  `json:"version"`
-	WorkspaceID          string               `json:"workspace_id"`
+	Availability         *ProviderAvailability `json:"availability,omitempty"`
+	Config               map[string]JSONValue  `json:"config"`
+	CreatedAt            time.Time             `json:"created_at"`
+	CreatedByID          opt.Opt[string]       `json:"created_by_id"`
+	CredentialConfigured bool                  `json:"credential_configured"`
+	Enabled              bool                  `json:"enabled"`
+	HeaderNames          []string              `json:"header_names"`
+	ID                   string                `json:"id"`
+	ManagedDeployment    *bool                 `json:"managed_deployment,omitempty"`
+	Name                 string                `json:"name"`
+	OrganizationID       string                `json:"organization_id"`
+	OwnerAppID           opt.Opt[string]       `json:"owner_app_id,omitzero"`
+	Type                 string                `json:"type"`
+	UpdatedAt            time.Time             `json:"updated_at"`
+	UpdatedByID          opt.Opt[string]       `json:"updated_by_id"`
+	Version              int                   `json:"version"`
+	WorkspaceID          string                `json:"workspace_id"`
 }
 
 // ProviderAuthorizationRequest defines model for ProviderAuthorizationRequest.
 type ProviderAuthorizationRequest struct {
 	NewRegistration *bool `json:"new_registration,omitempty"`
 }
+
+// ProviderAvailability defines model for ProviderAvailability.
+type ProviderAvailability string
 
 // ProviderCreate defines model for ProviderCreate.
 type ProviderCreate struct {
@@ -11726,6 +11850,9 @@ type ProviderCreate struct {
 	Name         string                        `json:"name"`
 	Type         string                        `json:"type"`
 }
+
+// ProviderKind defines model for ProviderKind.
+type ProviderKind string
 
 // ProviderModel An upstream choice; wire names retain the original account-discovery contract.
 type ProviderModel struct {
@@ -11772,6 +11899,7 @@ type ProviderType struct {
 	ModelApis                opt.Opt[[]string]                        `json:"model_apis,omitzero"`
 	OauthScheme              opt.Opt[string]                          `json:"oauth_scheme,omitzero"`
 	Operations               opt.Opt[[]WebOperation]                  `json:"operations,omitzero"`
+	OwnerAppID               opt.Opt[string]                          `json:"owner_app_id,omitzero"`
 	RealtimeModelApis        opt.Opt[[]string]                        `json:"realtime_model_apis,omitzero"`
 	SettingsSchemas          opt.Opt[map[string]map[string]JSONValue] `json:"settings_schemas,omitzero"`
 	SetupLabel               opt.Opt[string]                          `json:"setup_label"`
@@ -11788,6 +11916,12 @@ type ProviderType struct {
 // ProviderTypePage defines model for ProviderTypePage.
 type ProviderTypePage struct {
 	Items []ProviderType `json:"items"`
+}
+
+// ProviderTypeRef Public identity of a Provider definition, without its schemas or callbacks.
+type ProviderTypeRef struct {
+	Kind ProviderKind `json:"kind"`
+	Type string       `json:"type"`
 }
 
 // ProviderUpdate defines model for ProviderUpdate.
@@ -15262,6 +15396,12 @@ type ListTracesParams struct {
 	// AgentID Match the owning Service Run's recorded Agent ID. Traces without Agent correlation are excluded; omit this filter to retain historical lookup behavior.
 	AgentID *string `form:"agent_id,omitempty" json:"agent_id,omitempty"`
 
+	// SkillAvailable Exact recorded available Skill name on the root span; not a managed Skill ID. Only retained names match.
+	SkillAvailable *string `form:"skill_available,omitempty" json:"skill_available,omitempty"`
+
+	// SkillAccessed Exact recorded accessed Skill name on the root span; an observed read, not proof of execution. Only retained names match.
+	SkillAccessed *string `form:"skill_accessed,omitempty" json:"skill_accessed,omitempty"`
+
 	// Attribute key:value, an exact root span attribute
 	Attribute     *[]string  `form:"attribute,omitempty" json:"attribute,omitempty"`
 	StartedAfter  *time.Time `form:"started_after,omitempty" json:"started_after,omitempty"`
@@ -15292,7 +15432,13 @@ type SearchTracesParams struct {
 	RunID     *string `form:"run_id,omitempty" json:"run_id,omitempty"`
 
 	// AgentID Match the owning Service Run's recorded Agent ID. Traces without Agent correlation are excluded; omit this filter to retain historical lookup behavior.
-	AgentID       *string                      `form:"agent_id,omitempty" json:"agent_id,omitempty"`
+	AgentID *string `form:"agent_id,omitempty" json:"agent_id,omitempty"`
+
+	// SkillAvailable Exact recorded available Skill name on the root span; not a managed Skill ID. Only retained names match.
+	SkillAvailable *string `form:"skill_available,omitempty" json:"skill_available,omitempty"`
+
+	// SkillAccessed Exact recorded accessed Skill name on the root span; an observed read, not proof of execution. Only retained names match.
+	SkillAccessed *string                      `form:"skill_accessed,omitempty" json:"skill_accessed,omitempty"`
 	Attribute     *[]string                    `form:"attribute,omitempty" json:"attribute,omitempty"`
 	StartedAfter  time.Time                    `form:"started_after" json:"started_after"`
 	StartedBefore time.Time                    `form:"started_before" json:"started_before"`
@@ -16028,7 +16174,7 @@ func (t *AccessInstanceFilesBody) MergeBrowse(v Browse) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16054,7 +16200,7 @@ func (t *AccessInstanceFilesBody) MergeLocate(v Locate) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16080,7 +16226,7 @@ func (t *AccessInstanceFilesBody) MergeRead(v Read) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16106,7 +16252,7 @@ func (t *AccessInstanceFilesBody) MergeWrite(v Write) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16142,7 +16288,7 @@ func (t *AccessInstanceFilesResult) MergeDirectory(v Directory) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16168,7 +16314,7 @@ func (t *AccessInstanceFilesResult) MergeDocument(v Document) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16194,7 +16340,7 @@ func (t *AccessInstanceFilesResult) MergeFileLocation(v FileLocation) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16230,7 +16376,7 @@ func (t *AccessMountedFilesBody) MergeBrowse(v Browse) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16256,7 +16402,7 @@ func (t *AccessMountedFilesBody) MergeLocate(v Locate) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16282,7 +16428,7 @@ func (t *AccessMountedFilesBody) MergeRead(v Read) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16308,7 +16454,7 @@ func (t *AccessMountedFilesBody) MergeWrite(v Write) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16344,7 +16490,7 @@ func (t *AccessMountedFilesResult) MergeDirectory(v Directory) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16370,7 +16516,7 @@ func (t *AccessMountedFilesResult) MergeDocument(v Document) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16396,7 +16542,7 @@ func (t *AccessMountedFilesResult) MergeFileLocation(v FileLocation) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16432,7 +16578,7 @@ func (t *AgentConfig_LazyEnvironment) MergeAgentConfigLazyEnvironment0(v AgentCo
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16458,7 +16604,7 @@ func (t *AgentConfig_LazyEnvironment) MergeAgentConfigLazyEnvironment1(v AgentCo
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16494,7 +16640,7 @@ func (t *AgentConfig_ToolSearch) MergeToolSearch(v ToolSearch) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16520,7 +16666,7 @@ func (t *AgentConfig_ToolSearch) MergeNativeToolSearch(v NativeToolSearch) error
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16556,7 +16702,7 @@ func (t *AgentOverride_LazyEnvironment) MergeAgentOverrideLazyEnvironment0(v Age
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16582,7 +16728,7 @@ func (t *AgentOverride_LazyEnvironment) MergeAgentOverrideLazyEnvironment1(v Age
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16618,7 +16764,7 @@ func (t *AgentOverride_ToolSearch) MergeToolSearch(v ToolSearch) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16644,7 +16790,7 @@ func (t *AgentOverride_ToolSearch) MergeNativeToolSearch(v NativeToolSearch) err
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16672,7 +16818,7 @@ func (t *ApprovalDecision) FromApprove(v Approve) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"action":"approve"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"action":"approve"}`))
 	t.union = b
 	return err
 }
@@ -16683,12 +16829,12 @@ func (t *ApprovalDecision) MergeApprove(v Approve) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"action":"approve"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"action":"approve"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16706,7 +16852,7 @@ func (t *ApprovalDecision) FromDeny(v Deny) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"action":"deny"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"action":"deny"}`))
 	t.union = b
 	return err
 }
@@ -16717,12 +16863,12 @@ func (t *ApprovalDecision) MergeDeny(v Deny) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"action":"deny"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"action":"deny"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16781,7 +16927,7 @@ func (t *AuthenticationCase_Equals) MergeAuthenticationCaseEquals0(v Authenticat
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16807,7 +16953,7 @@ func (t *AuthenticationCase_Equals) MergeAuthenticationCaseEquals1(v Authenticat
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16833,7 +16979,7 @@ func (t *AuthenticationCase_Equals) MergeAuthenticationCaseEquals2(v Authenticat
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16869,7 +17015,7 @@ func (t *BrowserBindingInput) MergeBrowserBindingInput0(v BrowserBindingInput0) 
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16895,7 +17041,7 @@ func (t *BrowserBindingInput) MergeBrowserBinding(v BrowserBinding) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16923,7 +17069,7 @@ func (t *CallResult) FromReturned(v Returned) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"status":"returned"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"status":"returned"}`))
 	t.union = b
 	return err
 }
@@ -16934,12 +17080,12 @@ func (t *CallResult) MergeReturned(v Returned) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"status":"returned"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"status":"returned"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -16957,7 +17103,7 @@ func (t *CallResult) FromFailed(v Failed) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"status":"failed"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"status":"failed"}`))
 	t.union = b
 	return err
 }
@@ -16968,12 +17114,12 @@ func (t *CallResult) MergeFailed(v Failed) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"status":"failed"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"status":"failed"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17032,7 +17178,7 @@ func (t *CollectorStatus_State) MergeState(v State) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17058,7 +17204,7 @@ func (t *CollectorStatus_State) MergeCollectorStatusState1(v CollectorStatusStat
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17094,7 +17240,7 @@ func (t *ConnectionConfig) MergeMCPConfig(v MCPConfig) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17120,7 +17266,7 @@ func (t *ConnectionConfig) MergeConnectorConfig(v ConnectorConfig) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17148,7 +17294,7 @@ func (t *CPULimit) FromUnlimitedCPULimit(v UnlimitedCPULimit) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"unlimited"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"unlimited"}`))
 	t.union = b
 	return err
 }
@@ -17159,12 +17305,12 @@ func (t *CPULimit) MergeUnlimitedCPULimit(v UnlimitedCPULimit) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"unlimited"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"unlimited"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17182,7 +17328,7 @@ func (t *CPULimit) FromLimitedCPULimit(v LimitedCPULimit) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"limited"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"limited"}`))
 	t.union = b
 	return err
 }
@@ -17193,12 +17339,12 @@ func (t *CPULimit) MergeLimitedCPULimit(v LimitedCPULimit) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"limited"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"limited"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17257,7 +17403,7 @@ func (t *CreateEnvironmentBody) MergeManagedEnvironmentCreate(v ManagedEnvironme
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17283,7 +17429,7 @@ func (t *CreateEnvironmentBody) MergeInlineEnvironmentCreate(v InlineEnvironment
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17309,7 +17455,7 @@ func (t *CreateEnvironmentBody) MergeExternalTargetCreate(v ExternalTargetCreate
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17345,7 +17491,7 @@ func (t *DefineConnectionToolsResult) MergeDefinitions(v Definitions) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17371,7 +17517,7 @@ func (t *DefineConnectionToolsResult) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17407,7 +17553,7 @@ func (t *DefineConnectorActionsResult) MergeDefinitions(v Definitions) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17433,7 +17579,7 @@ func (t *DefineConnectorActionsResult) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17469,7 +17615,7 @@ func (t *DefineToolsetsResult) MergeDefinitions(v Definitions) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17495,7 +17641,7 @@ func (t *DefineToolsetsResult) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17531,7 +17677,7 @@ func (t *DynamicSubagents_DefaultThinking) MergeDynamicSubagentsDefaultThinking0
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17557,7 +17703,7 @@ func (t *DynamicSubagents_DefaultThinking) MergeDynamicSubagentsDefaultThinking1
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17585,7 +17731,7 @@ func (t *EgressDestinations) FromPublicDestinations(v PublicDestinations) error 
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"public"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"public"}`))
 	t.union = b
 	return err
 }
@@ -17596,12 +17742,12 @@ func (t *EgressDestinations) MergePublicDestinations(v PublicDestinations) error
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"public"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"public"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17619,7 +17765,7 @@ func (t *EgressDestinations) FromAllowlistDestinations(v AllowlistDestinations) 
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"allowlist"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"allowlist"}`))
 	t.union = b
 	return err
 }
@@ -17630,12 +17776,12 @@ func (t *EgressDestinations) MergeAllowlistDestinations(v AllowlistDestinations)
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"allowlist"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"allowlist"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17694,7 +17840,7 @@ func (t *EnteredCredential) MergeBearerCredential(v BearerCredential) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17720,7 +17866,7 @@ func (t *EnteredCredential) MergeHeadersCredential(v HeadersCredential) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17756,7 +17902,7 @@ func (t *EnvironmentQuery_Metric) MergeEnvironmentQueryMetric0(v EnvironmentQuer
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17782,7 +17928,7 @@ func (t *EnvironmentQuery_Metric) MergeEnvironmentQueryMetric1(v EnvironmentQuer
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17818,7 +17964,7 @@ func (t *GeometryChange_Size) MergeDisplaySize(v DisplaySize) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17844,7 +17990,7 @@ func (t *GeometryChange_Size) MergeViewportSize(v ViewportSize) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17880,7 +18026,7 @@ func (t *GetAgentRevisionResult) MergeAgentRevision(v AgentRevision) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17906,7 +18052,7 @@ func (t *GetAgentRevisionResult) MergeRevisionSummary(v RevisionSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17932,7 +18078,7 @@ func (t *GetAgentRevisionResult) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17968,7 +18114,7 @@ func (t *GetModelCatalogItem) MergeCatalogModel(v CatalogModel) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -17994,7 +18140,7 @@ func (t *GetModelCatalogItem) MergeModelSummary(v ModelSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18030,7 +18176,7 @@ func (t *GetRunAgentResult) MergeRunAgent(v RunAgent) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18056,7 +18202,7 @@ func (t *GetRunAgentResult) MergeRunAgentSummary(v RunAgentSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18082,7 +18228,7 @@ func (t *GetRunAgentResult) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18118,7 +18264,7 @@ func (t *GetRunContentResult) MergeRunContent(v RunContent) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18144,7 +18290,7 @@ func (t *GetRunContentResult) MergeContentSummary(v ContentSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18170,7 +18316,7 @@ func (t *GetRunContentResult) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18206,7 +18352,7 @@ func (t *GetTraceResult) MergeSpan(v Span) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18232,7 +18378,7 @@ func (t *GetTraceResult) MergeSpanSummary(v SpanSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18258,7 +18404,7 @@ func (t *GetTraceResult) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18294,7 +18440,7 @@ func (t *IceServer_Urls) MergeIceServerUrls0(v IceServerUrls0) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18320,7 +18466,7 @@ func (t *IceServer_Urls) MergeIceServerUrls1(v IceServerUrls1) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18356,7 +18502,7 @@ func (t *ItemPage_Items_Item) MergeItemSummary(v ItemSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18382,7 +18528,7 @@ func (t *ItemPage_Items_Item) MergeItem(v Item) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18418,7 +18564,7 @@ func (t *ListAgentRevisionsItem) MergeAgentRevision(v AgentRevision) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18444,7 +18590,7 @@ func (t *ListAgentRevisionsItem) MergeRevisionSummary(v RevisionSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18480,7 +18626,7 @@ func (t *ListAttemptSpansItem) MergeSpan(v Span) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18506,7 +18652,7 @@ func (t *ListAttemptSpansItem) MergeSpanSummary(v SpanSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18532,7 +18678,7 @@ func (t *ListAttemptSpansItem) MergeSpanOverview(v SpanOverview) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18568,7 +18714,7 @@ func (t *ListInboxItem) MergeEntryView(v EntryView) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18594,7 +18740,7 @@ func (t *ListInboxItem) MergeEntrySummary(v EntrySummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18630,7 +18776,7 @@ func (t *ListSessionsItem) MergeSessionView(v SessionView) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18656,7 +18802,7 @@ func (t *ListSessionsItem) MergeSessionSummary(v SessionSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18692,7 +18838,7 @@ func (t *ListThreadsItem) MergeThreadView(v ThreadView) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18718,7 +18864,7 @@ func (t *ListThreadsItem) MergeThreadSummary(v ThreadSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18754,7 +18900,7 @@ func (t *ListTraceSpansItem) MergeSpan(v Span) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18780,7 +18926,7 @@ func (t *ListTraceSpansItem) MergeSpanSummary(v SpanSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18806,7 +18952,7 @@ func (t *ListTraceSpansItem) MergeSpanOverview(v SpanOverview) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18842,7 +18988,7 @@ func (t *ListTracesItem) MergeSpan(v Span) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18868,7 +19014,7 @@ func (t *ListTracesItem) MergeSpanSummary(v SpanSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18894,7 +19040,7 @@ func (t *ListTracesItem) MergeSpanOverview(v SpanOverview) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18922,7 +19068,7 @@ func (t *MemoryLimit) FromUnlimitedMemoryLimit(v UnlimitedMemoryLimit) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"unlimited"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"unlimited"}`))
 	t.union = b
 	return err
 }
@@ -18933,12 +19079,12 @@ func (t *MemoryLimit) MergeUnlimitedMemoryLimit(v UnlimitedMemoryLimit) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"unlimited"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"unlimited"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -18956,7 +19102,7 @@ func (t *MemoryLimit) FromLimitedMemoryLimit(v LimitedMemoryLimit) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"limited"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"limited"}`))
 	t.union = b
 	return err
 }
@@ -18967,12 +19113,12 @@ func (t *MemoryLimit) MergeLimitedMemoryLimit(v LimitedMemoryLimit) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"limited"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"limited"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19031,7 +19177,7 @@ func (t *ModelCatalogPage_Items_Item) MergeModelSummary(v ModelSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19057,7 +19203,7 @@ func (t *ModelCatalogPage_Items_Item) MergeCatalogModel(v CatalogModel) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19085,7 +19231,7 @@ func (t *OrganizationPolicy_Trigger) FromAnyChangeTrigger(v AnyChangeTrigger) er
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"any_change"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"any_change"}`))
 	t.union = b
 	return err
 }
@@ -19096,12 +19242,12 @@ func (t *OrganizationPolicy_Trigger) MergeAnyChangeTrigger(v AnyChangeTrigger) e
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"any_change"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"any_change"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19119,7 +19265,7 @@ func (t *OrganizationPolicy_Trigger) FromChangeCountTrigger(v ChangeCountTrigger
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"change_count"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"change_count"}`))
 	t.union = b
 	return err
 }
@@ -19130,12 +19276,12 @@ func (t *OrganizationPolicy_Trigger) MergeChangeCountTrigger(v ChangeCountTrigge
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"change_count"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"change_count"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19186,7 +19332,7 @@ func (t *OrganizationTarget) FromFileMemoryTarget(v FileMemoryTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"memory"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"memory"}`))
 	t.union = b
 	return err
 }
@@ -19197,12 +19343,12 @@ func (t *OrganizationTarget) MergeFileMemoryTarget(v FileMemoryTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"memory"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"memory"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19220,7 +19366,7 @@ func (t *OrganizationTarget) FromSpaceTarget(v SpaceTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"space"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"space"}`))
 	t.union = b
 	return err
 }
@@ -19231,12 +19377,12 @@ func (t *OrganizationTarget) MergeSpaceTarget(v SpaceTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"space"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"space"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19295,7 +19441,7 @@ func (t *OutputAlternative) MergeOutputReference(v OutputReference) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19321,7 +19467,7 @@ func (t *OutputAlternative) MergeOutputDefinition(v OutputDefinition) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19349,7 +19495,7 @@ func (t *OutputDefinition) FromStructuredOutputAlternative(v StructuredOutputAlt
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"structured"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"structured"}`))
 	t.union = b
 	return err
 }
@@ -19360,12 +19506,12 @@ func (t *OutputDefinition) MergeStructuredOutputAlternative(v StructuredOutputAl
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"structured"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"structured"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19383,7 +19529,7 @@ func (t *OutputDefinition) FromClientOutputAlternative(v ClientOutputAlternative
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"client_tool"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"client_tool"}`))
 	t.union = b
 	return err
 }
@@ -19394,12 +19540,12 @@ func (t *OutputDefinition) MergeClientOutputAlternative(v ClientOutputAlternativ
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"client_tool"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"client_tool"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19450,7 +19596,7 @@ func (t *PanelQuery) FromTypedQuery(v TypedQuery) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"metric"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"metric"}`))
 	t.union = b
 	return err
 }
@@ -19461,12 +19607,12 @@ func (t *PanelQuery) MergeTypedQuery(v TypedQuery) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"metric"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"metric"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19484,7 +19630,7 @@ func (t *PanelQuery) FromPromQLQuery(v PromQLQuery) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"promql"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"promql"}`))
 	t.union = b
 	return err
 }
@@ -19495,12 +19641,12 @@ func (t *PanelQuery) MergePromQLQuery(v PromQLQuery) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"promql"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"promql"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19551,7 +19697,7 @@ func (t *Part) FromTextPart(v TextPart) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"text"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"text"}`))
 	t.union = b
 	return err
 }
@@ -19562,12 +19708,12 @@ func (t *Part) MergeTextPart(v TextPart) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"text"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"text"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19585,7 +19731,7 @@ func (t *Part) FromAssetPart(v AssetPart) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"asset"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"asset"}`))
 	t.union = b
 	return err
 }
@@ -19596,12 +19742,12 @@ func (t *Part) MergeAssetPart(v AssetPart) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"asset"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"asset"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19619,7 +19765,7 @@ func (t *Part) FromURLPart(v URLPart) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"url"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"url"}`))
 	t.union = b
 	return err
 }
@@ -19630,12 +19776,12 @@ func (t *Part) MergeURLPart(v URLPart) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"url"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"url"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19653,7 +19799,7 @@ func (t *Part) FromJSONPart(v JSONPart) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"json"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"json"}`))
 	t.union = b
 	return err
 }
@@ -19664,12 +19810,12 @@ func (t *Part) MergeJSONPart(v JSONPart) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"json"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"type":"json"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19732,7 +19878,7 @@ func (t *QueryDeviceMetricsResult) MergeQueryResult(v QueryResult) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19758,7 +19904,7 @@ func (t *QueryDeviceMetricsResult) MergeLocalResult(v LocalResult) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19794,7 +19940,7 @@ func (t *QueryEnvironmentMetricsResult) MergeQueryResult(v QueryResult) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19820,7 +19966,7 @@ func (t *QueryEnvironmentMetricsResult) MergeLocalResult(v LocalResult) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19848,7 +19994,7 @@ func (t *QueryMetricsDataSourceBody) FromInstantQuery(v InstantQuery) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"instant"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"instant"}`))
 	t.union = b
 	return err
 }
@@ -19859,12 +20005,12 @@ func (t *QueryMetricsDataSourceBody) MergeInstantQuery(v InstantQuery) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"instant"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"instant"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19882,7 +20028,7 @@ func (t *QueryMetricsDataSourceBody) FromRangeQuery(v RangeQuery) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"range"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"range"}`))
 	t.union = b
 	return err
 }
@@ -19893,12 +20039,12 @@ func (t *QueryMetricsDataSourceBody) MergeRangeQuery(v RangeQuery) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"range"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"range"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19957,7 +20103,7 @@ func (t *RecipeOverrides_Volumes) MergeRecipeOverridesVolumes0(v RecipeOverrides
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -19983,7 +20129,7 @@ func (t *RecipeOverrides_Volumes) MergeRecipeOverridesVolumes1(v RecipeOverrides
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20009,7 +20155,7 @@ func (t *RecipeOverrides_Volumes) MergeRecipeOverridesVolumes2(v RecipeOverrides
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20037,7 +20183,7 @@ func (t *RespondToToolExecutionBody) FromSuccessfulResponse(v SuccessfulResponse
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"status":"succeeded"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"status":"succeeded"}`))
 	t.union = b
 	return err
 }
@@ -20048,12 +20194,12 @@ func (t *RespondToToolExecutionBody) MergeSuccessfulResponse(v SuccessfulRespons
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"status":"succeeded"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"status":"succeeded"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20071,7 +20217,7 @@ func (t *RespondToToolExecutionBody) FromFailedResponse(v FailedResponse) error 
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"status":"failed"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"status":"failed"}`))
 	t.union = b
 	return err
 }
@@ -20082,12 +20228,12 @@ func (t *RespondToToolExecutionBody) MergeFailedResponse(v FailedResponse) error
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"status":"failed"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"status":"failed"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20138,7 +20284,7 @@ func (t *RunEnvironment) FromFreshRunEnvironment(v FreshRunEnvironment) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"FreshRunEnvironment"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"fresh"}`))
 	t.union = b
 	return err
 }
@@ -20149,12 +20295,12 @@ func (t *RunEnvironment) MergeFreshRunEnvironment(v FreshRunEnvironment) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"FreshRunEnvironment"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"fresh"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20172,7 +20318,7 @@ func (t *RunEnvironment) FromExistingRunEnvironment(v ExistingRunEnvironment) er
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"ExistingRunEnvironment"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"existing"}`))
 	t.union = b
 	return err
 }
@@ -20183,12 +20329,12 @@ func (t *RunEnvironment) MergeExistingRunEnvironment(v ExistingRunEnvironment) e
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"ExistingRunEnvironment"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"existing"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20206,7 +20352,7 @@ func (t *RunEnvironment) FromNoPrimaryEnvironment(v NoPrimaryEnvironment) error 
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"none"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"none"}`))
 	t.union = b
 	return err
 }
@@ -20217,12 +20363,12 @@ func (t *RunEnvironment) MergeNoPrimaryEnvironment(v NoPrimaryEnvironment) error
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"none"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"none"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20241,9 +20387,9 @@ func (t RunEnvironment) ValueByDiscriminator() (interface{}, error) {
 		return nil, err
 	}
 	switch discriminator {
-	case "ExistingRunEnvironment":
+	case "existing":
 		return t.AsExistingRunEnvironment()
-	case "FreshRunEnvironment":
+	case "fresh":
 		return t.AsFreshRunEnvironment()
 	case "none":
 		return t.AsNoPrimaryEnvironment()
@@ -20283,7 +20429,7 @@ func (t *RunView_MemoryMounts_Item) MergeMemoryMount(v MemoryMount) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20309,7 +20455,7 @@ func (t *RunView_MemoryMounts_Item) MergeRunMemoryMount(v RunMemoryMount) error 
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20345,7 +20491,7 @@ func (t *RunView_Pending) MergePending(v Pending) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20371,7 +20517,7 @@ func (t *RunView_Pending) MergeHistoricalDesktopPending(v HistoricalDesktopPendi
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20399,7 +20545,7 @@ func (t *SandboxPolicy) FromDisabledSandbox(v DisabledSandbox) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"disabled"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"disabled"}`))
 	t.union = b
 	return err
 }
@@ -20410,12 +20556,12 @@ func (t *SandboxPolicy) MergeDisabledSandbox(v DisabledSandbox) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"disabled"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"disabled"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20433,7 +20579,7 @@ func (t *SandboxPolicy) FromRestrictedSandbox(v RestrictedSandbox) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"restricted"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"restricted"}`))
 	t.union = b
 	return err
 }
@@ -20444,12 +20590,12 @@ func (t *SandboxPolicy) MergeRestrictedSandbox(v RestrictedSandbox) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"restricted"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"restricted"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20467,7 +20613,7 @@ func (t *SandboxPolicy) FromFilesystemSandbox(v FilesystemSandbox) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"filesystem"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"filesystem"}`))
 	t.union = b
 	return err
 }
@@ -20478,12 +20624,12 @@ func (t *SandboxPolicy) MergeFilesystemSandbox(v FilesystemSandbox) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"filesystem"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"filesystem"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20536,7 +20682,7 @@ func (t *SavedTarget) FromStoreOnly(v StoreOnly) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"store_only"}`))
 	t.union = b
 	return err
 }
@@ -20547,12 +20693,12 @@ func (t *SavedTarget) MergeStoreOnly(v StoreOnly) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"store_only"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20570,7 +20716,7 @@ func (t *SavedTarget) FromSavedNewThreadTarget(v SavedNewThreadTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"new_thread"}`))
 	t.union = b
 	return err
 }
@@ -20581,12 +20727,12 @@ func (t *SavedTarget) MergeSavedNewThreadTarget(v SavedNewThreadTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"new_thread"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20604,7 +20750,7 @@ func (t *SavedTarget) FromExistingThreadTarget(v ExistingThreadTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"thread"}`))
 	t.union = b
 	return err
 }
@@ -20615,12 +20761,12 @@ func (t *SavedTarget) MergeExistingThreadTarget(v ExistingThreadTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"thread"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20681,7 +20827,7 @@ func (t *ScheduleRule) MergeCronSchedule(v CronSchedule) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20707,7 +20853,7 @@ func (t *ScheduleRule) MergeOnceSchedule(v OnceSchedule) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20735,7 +20881,7 @@ func (t *SessionIsolation) FromNativeIsolation(v NativeIsolation) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"native"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"native"}`))
 	t.union = b
 	return err
 }
@@ -20746,12 +20892,12 @@ func (t *SessionIsolation) MergeNativeIsolation(v NativeIsolation) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"native"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"native"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20769,7 +20915,7 @@ func (t *SessionIsolation) FromVMIsolation(v VMIsolation) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"vm"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"vm"}`))
 	t.union = b
 	return err
 }
@@ -20780,12 +20926,12 @@ func (t *SessionIsolation) MergeVMIsolation(v VMIsolation) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"vm"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"vm"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20836,7 +20982,7 @@ func (t *SkillCreate_Source) FromUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	t.union = b
 	return err
 }
@@ -20847,12 +20993,12 @@ func (t *SkillCreate_Source) MergeUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20870,7 +21016,7 @@ func (t *SkillCreate_Source) FromGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	t.union = b
 	return err
 }
@@ -20881,12 +21027,12 @@ func (t *SkillCreate_Source) MergeGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20937,7 +21083,7 @@ func (t *SkillManifest_Source) FromUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	t.union = b
 	return err
 }
@@ -20948,12 +21094,12 @@ func (t *SkillManifest_Source) MergeUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -20971,7 +21117,7 @@ func (t *SkillManifest_Source) FromGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	t.union = b
 	return err
 }
@@ -20982,12 +21128,12 @@ func (t *SkillManifest_Source) MergeGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21038,7 +21184,7 @@ func (t *SkillRevisionCreate_Source) FromUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	t.union = b
 	return err
 }
@@ -21049,12 +21195,12 @@ func (t *SkillRevisionCreate_Source) MergeUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21072,7 +21218,7 @@ func (t *SkillRevisionCreate_Source) FromGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	t.union = b
 	return err
 }
@@ -21083,12 +21229,12 @@ func (t *SkillRevisionCreate_Source) MergeGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21139,7 +21285,7 @@ func (t *SkillRevisionSummary_Source) FromUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	t.union = b
 	return err
 }
@@ -21150,12 +21296,12 @@ func (t *SkillRevisionSummary_Source) MergeUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21173,7 +21319,7 @@ func (t *SkillRevisionSummary_Source) FromGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	t.union = b
 	return err
 }
@@ -21184,12 +21330,12 @@ func (t *SkillRevisionSummary_Source) MergeGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21240,7 +21386,7 @@ func (t *SkillSync) FromSharedSkillSync(v SharedSkillSync) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"shared"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"shared"}`))
 	t.union = b
 	return err
 }
@@ -21251,12 +21397,12 @@ func (t *SkillSync) MergeSharedSkillSync(v SharedSkillSync) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"shared"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"shared"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21274,7 +21420,7 @@ func (t *SkillSync) FromIsolatedSkillSync(v IsolatedSkillSync) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"isolated"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"isolated"}`))
 	t.union = b
 	return err
 }
@@ -21285,12 +21431,12 @@ func (t *SkillSync) MergeIsolatedSkillSync(v IsolatedSkillSync) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"isolated"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"isolated"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21341,7 +21487,7 @@ func (t *SkillTrigger) FromShellCommandTrigger(v ShellCommandTrigger) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"shell_command"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"shell_command"}`))
 	t.union = b
 	return err
 }
@@ -21352,12 +21498,12 @@ func (t *SkillTrigger) MergeShellCommandTrigger(v ShellCommandTrigger) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"shell_command"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"shell_command"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21375,7 +21521,7 @@ func (t *SkillTrigger) FromFilePathTrigger(v FilePathTrigger) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"file_path"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"file_path"}`))
 	t.union = b
 	return err
 }
@@ -21386,12 +21532,12 @@ func (t *SkillTrigger) MergeFilePathTrigger(v FilePathTrigger) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"file_path"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"file_path"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21409,7 +21555,7 @@ func (t *SkillTrigger) FromToolTrigger(v ToolTrigger) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"tool"}`))
 	t.union = b
 	return err
 }
@@ -21420,12 +21566,12 @@ func (t *SkillTrigger) MergeToolTrigger(v ToolTrigger) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"tool"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21443,7 +21589,7 @@ func (t *SkillTrigger) FromToolGroupTrigger(v ToolGroupTrigger) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool_group"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"tool_group"}`))
 	t.union = b
 	return err
 }
@@ -21454,12 +21600,12 @@ func (t *SkillTrigger) MergeToolGroupTrigger(v ToolGroupTrigger) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"tool_group"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"tool_group"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21514,7 +21660,7 @@ func (t *SkillValidate_Source) FromUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	t.union = b
 	return err
 }
@@ -21525,12 +21671,12 @@ func (t *SkillValidate_Source) MergeUploadSource(v UploadSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"upload"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"upload"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21548,7 +21694,7 @@ func (t *SkillValidate_Source) FromGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	t.union = b
 	return err
 }
@@ -21559,12 +21705,12 @@ func (t *SkillValidate_Source) MergeGitHubSource(v GitHubSource) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"kind":"github"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"kind":"github"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21623,7 +21769,7 @@ func (t *SpanReadPage_Items_Item) MergeSpanSummary(v SpanSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21649,7 +21795,7 @@ func (t *SpanReadPage_Items_Item) MergeSpanOverview(v SpanOverview) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21675,7 +21821,7 @@ func (t *SpanReadPage_Items_Item) MergeSpan(v Span) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21703,7 +21849,7 @@ func (t *Target) FromStoreOnly(v StoreOnly) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"store_only"}`))
 	t.union = b
 	return err
 }
@@ -21714,12 +21860,12 @@ func (t *Target) MergeStoreOnly(v StoreOnly) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"store_only"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"store_only"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21737,7 +21883,7 @@ func (t *Target) FromEventThreadTarget(v EventThreadTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"new_thread"}`))
 	t.union = b
 	return err
 }
@@ -21748,12 +21894,12 @@ func (t *Target) MergeEventThreadTarget(v EventThreadTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"new_thread"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"new_thread"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21771,7 +21917,7 @@ func (t *Target) FromExistingThreadTarget(v ExistingThreadTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"thread"}`))
 	t.union = b
 	return err
 }
@@ -21782,12 +21928,12 @@ func (t *Target) MergeExistingThreadTarget(v ExistingThreadTarget) error {
 	if err != nil {
 		return err
 	}
-	b, err = runtime.JSONMerge(b, []byte(`{"mode":"thread"}`))
+	b, err = jsonunion.Merge(b, []byte(`{"mode":"thread"}`))
 	if err != nil {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21848,7 +21994,7 @@ func (t *ThemeView_Description) MergeThemeViewDescription0(v ThemeViewDescriptio
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21874,7 +22020,7 @@ func (t *ThemeView_Description) MergeThemeViewDescription1(v ThemeViewDescriptio
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21910,7 +22056,7 @@ func (t *ThemeView_Label) MergeThemeViewLabel0(v ThemeViewLabel0) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21936,7 +22082,7 @@ func (t *ThemeView_Label) MergeThemeViewLabel1(v ThemeViewLabel1) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21972,7 +22118,7 @@ func (t *ToolPermissionSetting) MergeToolPermissionMode(v ToolPermissionMode) er
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -21998,7 +22144,7 @@ func (t *ToolPermissionSetting) MergeToolPermissionSetting1(v ToolPermissionSett
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22034,7 +22180,7 @@ func (t *ToolsetKey) MergeBuiltinToolsetKey(v BuiltinToolsetKey) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22060,7 +22206,7 @@ func (t *ToolsetKey) MergePlatformGroup(v PlatformGroup) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22096,7 +22242,7 @@ func (t *TypedQuery_Metric) MergeTypedQueryMetric0(v TypedQueryMetric0) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22122,7 +22268,7 @@ func (t *TypedQuery_Metric) MergeTypedQueryMetric1(v TypedQueryMetric1) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22158,7 +22304,7 @@ func (t *ListAgentRevisions200JSONResponseBody) MergeAgentRevisionPage(v AgentRe
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22184,7 +22330,7 @@ func (t *ListAgentRevisions200JSONResponseBody) MergeRevisionSummaryPage(v Revis
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22220,7 +22366,7 @@ func (t *GetAgentRevision200JSONResponseBody) MergeAgentRevision(v AgentRevision
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22246,7 +22392,7 @@ func (t *GetAgentRevision200JSONResponseBody) MergeRevisionSummary(v RevisionSum
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22272,7 +22418,7 @@ func (t *GetAgentRevision200JSONResponseBody) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22308,7 +22454,7 @@ func (t *DefineConnectionTools200JSONResponseBody) MergeDefinitions(v Definition
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22334,7 +22480,7 @@ func (t *DefineConnectionTools200JSONResponseBody) MergeTextRead(v TextRead) err
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22370,7 +22516,7 @@ func (t *DefineConnectorActions200JSONResponseBody) MergeDefinitions(v Definitio
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22396,7 +22542,7 @@ func (t *DefineConnectorActions200JSONResponseBody) MergeTextRead(v TextRead) er
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22432,7 +22578,7 @@ func (t *QueryDeviceMetrics200JSONResponseBody) MergeQueryResult(v QueryResult) 
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22458,7 +22604,7 @@ func (t *QueryDeviceMetrics200JSONResponseBody) MergeLocalResult(v LocalResult) 
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22494,7 +22640,7 @@ func (t *AccessInstanceFiles200JSONResponseBody) MergeDirectory(v Directory) err
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22520,7 +22666,7 @@ func (t *AccessInstanceFiles200JSONResponseBody) MergeDocument(v Document) error
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22546,7 +22692,7 @@ func (t *AccessInstanceFiles200JSONResponseBody) MergeFileLocation(v FileLocatio
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22582,7 +22728,7 @@ func (t *QueryEnvironmentMetrics200JSONResponseBody) MergeQueryResult(v QueryRes
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22608,7 +22754,7 @@ func (t *QueryEnvironmentMetrics200JSONResponseBody) MergeLocalResult(v LocalRes
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22644,7 +22790,7 @@ func (t *GetModelCatalog200JSONResponseBody) MergeModelCatalog(v ModelCatalog) e
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22670,7 +22816,7 @@ func (t *GetModelCatalog200JSONResponseBody) MergeModelCatalogPage(v ModelCatalo
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22696,7 +22842,7 @@ func (t *GetModelCatalog200JSONResponseBody) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22732,7 +22878,7 @@ func (t *GetRun200JSONResponseBody) MergeRunView(v RunView) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22758,7 +22904,7 @@ func (t *GetRun200JSONResponseBody) MergeRunCompact(v RunCompact) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22784,7 +22930,7 @@ func (t *GetRun200JSONResponseBody) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22820,7 +22966,7 @@ func (t *GetRunAgent200JSONResponseBody) MergeRunAgent(v RunAgent) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22846,7 +22992,7 @@ func (t *GetRunAgent200JSONResponseBody) MergeRunAgentSummary(v RunAgentSummary)
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22872,7 +23018,7 @@ func (t *GetRunAgent200JSONResponseBody) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22908,7 +23054,7 @@ func (t *ListAttemptSpans200JSONResponseBody) MergeSpanPage(v SpanPage) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22934,7 +23080,7 @@ func (t *ListAttemptSpans200JSONResponseBody) MergeSpanReadPage(v SpanReadPage) 
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22970,7 +23116,7 @@ func (t *GetRunContent200JSONResponseBody) MergeRunContent(v RunContent) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -22996,7 +23142,7 @@ func (t *GetRunContent200JSONResponseBody) MergeContentSummary(v ContentSummary)
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23022,7 +23168,7 @@ func (t *GetRunContent200JSONResponseBody) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23058,7 +23204,7 @@ func (t *ListRunItems200JSONResponseBody) MergeRunItems(v RunItems) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23084,7 +23230,7 @@ func (t *ListRunItems200JSONResponseBody) MergeItemPage(v ItemPage) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23120,7 +23266,7 @@ func (t *ListSessions200JSONResponseBody) MergeSessionPage(v SessionPage) error 
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23146,7 +23292,7 @@ func (t *ListSessions200JSONResponseBody) MergeSessionSummaryPage(v SessionSumma
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23182,7 +23328,7 @@ func (t *ListThreads200JSONResponseBody) MergeThreadPage(v ThreadPage) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23208,7 +23354,7 @@ func (t *ListThreads200JSONResponseBody) MergeThreadSummaryPage(v ThreadSummaryP
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23244,7 +23390,7 @@ func (t *AccessMountedFiles200JSONResponseBody) MergeDirectory(v Directory) erro
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23270,7 +23416,7 @@ func (t *AccessMountedFiles200JSONResponseBody) MergeDocument(v Document) error 
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23296,7 +23442,7 @@ func (t *AccessMountedFiles200JSONResponseBody) MergeFileLocation(v FileLocation
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23332,7 +23478,7 @@ func (t *ListInbox200JSONResponseBody) MergeEntryPage(v EntryPage) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23358,7 +23504,7 @@ func (t *ListInbox200JSONResponseBody) MergeEntrySummaryPage(v EntrySummaryPage)
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23394,7 +23540,7 @@ func (t *GetInboxEntry200JSONResponseBody) MergeEntryView(v EntryView) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23420,7 +23566,7 @@ func (t *GetInboxEntry200JSONResponseBody) MergeEntrySummary(v EntrySummary) err
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23446,7 +23592,7 @@ func (t *GetInboxEntry200JSONResponseBody) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23482,7 +23628,7 @@ func (t *DefineToolsets200JSONResponseBody) MergeDefinitions(v Definitions) erro
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23508,7 +23654,7 @@ func (t *DefineToolsets200JSONResponseBody) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23544,7 +23690,7 @@ func (t *ListTraces200JSONResponseBody) MergeSpanPage(v SpanPage) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23570,7 +23716,7 @@ func (t *ListTraces200JSONResponseBody) MergeSpanReadPage(v SpanReadPage) error 
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23606,7 +23752,7 @@ func (t *GetTrace200JSONResponseBody) MergeSpan(v Span) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23632,7 +23778,7 @@ func (t *GetTrace200JSONResponseBody) MergeSpanSummary(v SpanSummary) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23658,7 +23804,7 @@ func (t *GetTrace200JSONResponseBody) MergeTextRead(v TextRead) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23694,7 +23840,7 @@ func (t *ListTraceSpans200JSONResponseBody) MergeSpanPage(v SpanPage) error {
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -23720,7 +23866,7 @@ func (t *ListTraceSpans200JSONResponseBody) MergeSpanReadPage(v SpanReadPage) er
 		return err
 	}
 
-	merged, err := runtime.JSONMerge(t.union, b)
+	merged, err := jsonunion.Merge(t.union, b)
 	t.union = merged
 	return err
 }
@@ -58189,6 +58335,30 @@ func NewListTracesRequest(server string, params *ListTracesParams) (*http.Reques
 
 		}
 
+		if params.SkillAvailable != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "skill_available", *params.SkillAvailable, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SkillAccessed != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "skill_accessed", *params.SkillAccessed, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Attribute != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "attribute", *params.Attribute, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
@@ -58378,6 +58548,30 @@ func NewSearchTracesRequest(server string, params *SearchTracesParams) (*http.Re
 		if params.AgentID != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_id", *params.AgentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SkillAvailable != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "skill_available", *params.SkillAvailable, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SkillAccessed != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "skill_accessed", *params.SkillAccessed, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {

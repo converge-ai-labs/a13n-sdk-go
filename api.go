@@ -34,14 +34,15 @@ const (
 )
 
 type operation struct {
-	name        string
-	statuses    []int
-	retry       retryPolicy
-	workspace   bool
-	ifMatch     matchPolicy
-	keyed       bool
-	nullable    bool
-	rateLimited bool
+	deviceCredential bool
+	name             string
+	statuses         []int
+	retry            retryPolicy
+	workspace        bool
+	ifMatch          matchPolicy
+	keyed            bool
+	nullable         bool
+	rateLimited      bool
 }
 
 // RawResponse records HTTP evidence for the most recent response to the call.
@@ -57,11 +58,15 @@ type RawResponse struct {
 func (RawResponse) String() string     { return "a13n.RawResponse" }
 func (r RawResponse) GoString() string { return r.String() }
 
+// ETag returns the response's entity tag, or an empty string if absent.
+func (r RawResponse) ETag() string { return r.Headers.Get("ETag") }
+
 type requestConfig struct {
-	idempotencyKey string
-	ifMatch        string
-	raw            *RawResponse
-	disableRetry   bool
+	deviceCredential string
+	idempotencyKey   string
+	ifMatch          string
+	raw              *RawResponse
+	disableRetry     bool
 }
 
 // RequestOption configures one request independently of the client scope.
@@ -82,6 +87,13 @@ func WithIdempotencyKey(key string) RequestOption {
 // Other CAS operations accept their required ETag as a method argument.
 func WithIfMatch(etag string) RequestOption { return func(r *requestConfig) { r.ifMatch = etag } }
 
+// WithDeviceCredential supplies the bare native device token for pairing claim
+// or recognition. The request carries only device authentication. Use HTTPS
+// outside of Service's explicit loopback development mode.
+func WithDeviceCredential(token string) RequestOption {
+	return func(r *requestConfig) { r.deviceCredential = token }
+}
+
 func noRetry() RequestOption { return func(r *requestConfig) { r.disableRetry = true } }
 
 func newKey() string {
@@ -97,6 +109,12 @@ func configuration(op operation, match string, opts []RequestOption) (requestCon
 	}
 	if cfg.raw != nil {
 		*cfg.raw = RawResponse{}
+	}
+	if op.deviceCredential && cfg.deviceCredential == "" {
+		return cfg, errors.New("a13n: operation requires a device credential")
+	}
+	if !op.deviceCredential && cfg.deviceCredential != "" {
+		return cfg, errors.New("a13n: operation does not accept a device credential")
 	}
 	if op.ifMatch == matchRequired {
 		if match == "" {
@@ -236,6 +254,12 @@ func dispatch(ctx context.Context, c *Client, op operation, request *http.Reques
 	if err == nil && buildErr != nil {
 		err = errors.New("a13n: could not encode request for " + op.name)
 	}
+	if err == nil && op.deviceCredential && request.URL.Scheme != "https" {
+		host := request.URL.Hostname()
+		if !strings.EqualFold(host, "localhost") && !net.ParseIP(host).IsLoopback() {
+			err = errors.New("a13n: device credentials require HTTPS or loopback HTTP")
+		}
+	}
 	if request != nil && err != nil && request.Body != nil {
 		request.Body.Close()
 	}
@@ -251,16 +275,26 @@ func dispatch(ctx context.Context, c *Client, op operation, request *http.Reques
 	if request.Header.Get("Accept") == "" {
 		request.Header.Set("Accept", "application/json")
 	}
-	if c.key != "" {
-		request.Header.Set("Authorization", "Bearer "+c.key)
-	}
-	if op.workspace && c.workspace != "" {
-		request.Header.Set("X-Workspace-ID", c.workspace)
-	}
 	write := request.Method != http.MethodGet && request.Method != http.MethodHead
-	if write && c.session != nil && op.name != "password_login" {
-		if token := c.session.currentToken(); token != "" {
-			request.Header.Set("X-CSRF-Token", token)
+	httpClient := c.http
+	if op.deviceCredential {
+		request.Header.Set("X-A13n-Device-Credential", "Bearer "+cfg.deviceCredential)
+		// net/http adds Cookie after request construction. Use the same transport
+		// without its jar so pairing cannot carry a browser login session.
+		isolated := *httpClient
+		isolated.Jar = nil
+		httpClient = &isolated
+	} else {
+		if c.key != "" {
+			request.Header.Set("Authorization", "Bearer "+c.key)
+		}
+		if op.workspace && c.workspace != "" {
+			request.Header.Set("X-Workspace-ID", c.workspace)
+		}
+		if write && c.session != nil && op.name != "password_login" {
+			if token := c.session.currentToken(); token != "" {
+				request.Header.Set("X-CSRF-Token", token)
+			}
 		}
 	}
 	if cfg.ifMatch != "" {
@@ -295,7 +329,7 @@ func dispatch(ctx context.Context, c *Client, op operation, request *http.Reques
 				req.ContentLength = -1
 			}
 		}
-		response, sendErr := c.http.Do(req)
+		response, sendErr := httpClient.Do(req)
 		status := 0
 		if response != nil {
 			status = response.StatusCode

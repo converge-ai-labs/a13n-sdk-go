@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from projection import load_operations, project
+from schemas import normalize_directions, validate_discriminators
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "codegen"
@@ -46,8 +47,6 @@ def normalize_schema(value: object) -> None:
         return
     if value.get("format") == "email":
         value["x-go-type"] = "string"
-    if "$ref" in value and value["$ref"].endswith(("-Input", "-Output")):
-        value["$ref"] = value["$ref"].rsplit("-", 1)[0]
     choices = value.get("anyOf", [])
     numbers = [x for x in choices if x.get("type") == "number"]
     decimals = [x for x in choices if x.get("type") == "string" and x.get("pattern", "").startswith("^(?!^[-+.]")]
@@ -65,18 +64,11 @@ def normalize_schema(value: object) -> None:
 
 def normalize_http(document: dict) -> None:
     schemas = document["components"]["schemas"]
-    for name in tuple(schemas):
-        if not name.endswith("-Input"):
-            continue
-        bare = name.removesuffix("-Input")
-        assert bare not in schemas and f"{bare}-Output" in schemas, name
-        input_schema = schemas.pop(name)
-        output_schema = schemas.pop(f"{bare}-Output")
-        for field, definition in output_schema.get("properties", {}).items():
-            input_schema["properties"].setdefault(field, definition)
-        schemas[bare] = input_schema
+    validate_discriminators(document, schemas, "#/components/schemas/")
+    normalize_directions(document)
     normalize_schema(document)
     name_skill_sync(schemas)
+    validate_discriminators(document, schemas, "#/components/schemas/")
     schemas["JsonValue"]["x-go-type"] = "json.RawMessage"
     schemas["MessageHistory"]["items"]["x-go-type"] = "json.RawMessage"
     # Entry is a filesystem listing row; EntryKind names the inbox event enum.
@@ -110,6 +102,11 @@ def bindings(document: dict, output: Path, config: str) -> None:
     source.unlink()
     generated = output.read_text().replace('"github.com/oapi-codegen/nullable"', f'"{MODULE}/internal/opt"')
     generated = generated.replace("nullable.Nullable[", "opt.Opt[")
+    if "runtime.JSONMerge(" in generated:
+        generated = generated.replace("runtime.JSONMerge(", "jsonunion.Merge(")
+        generated = generated.replace("import (", f'import (\n"{MODULE}/internal/jsonunion"', 1)
+        if "runtime." not in generated:
+            generated = generated.replace('\n\t"github.com/oapi-codegen/runtime"', "")
     generated = re.sub(r"(?m)^([^\n]*\bopt\.Opt\[[^\n]+`json:\"[^\"]+),omitempty(\")", r"\1,omitzero\2", generated)
     output.write_text(generated)
     run("gofmt", "-w", str(output))
@@ -118,6 +115,7 @@ def bindings(document: dict, output: Path, config: str) -> None:
 def generate_session(schema: dict, http_schemas: dict, output: Path) -> None:
     schema = copy.deepcopy(schema)
     graph = schema["$defs"]
+    validate_discriminators(schema, graph, "#/$defs/")
     graph["JsonValue"]["x-go-type"] = "json.RawMessage"
     graph["Delta"]["properties"]["event"]["x-go-type"] = "map[string]json.RawMessage"
     # REST readback and stream snapshots/patches share one display item model.
@@ -138,6 +136,7 @@ def generate_session(schema: dict, http_schemas: dict, output: Path) -> None:
         "components": {"schemas": graph},
     }
     document = json.loads(json.dumps(document).replace("#/$defs/", "#/components/schemas/"))
+    validate_discriminators(document, document["components"]["schemas"], "#/components/schemas/")
     output.mkdir()
     bindings(document, output / "models.gen.go", "session.yaml")
 
@@ -154,6 +153,9 @@ def main() -> None:
     overlay = json.loads((ROOT / "contract/sdk-overlay.json").read_text())
     operations = load_operations(document, overlay)
     normalize_http(document)
+    for protocol in ("thread", "realtime"):
+        schema = json.loads((ROOT / f"contract/{protocol}-stream.schema.json").read_text())
+        validate_discriminators(schema, schema["$defs"], "#/$defs/")
     with tempfile.TemporaryDirectory(prefix="sdk-codegen-", dir=ROOT) as temp:
         work = Path(temp)
         wire = work / "wire"

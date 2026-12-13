@@ -103,7 +103,16 @@ func (f *writeFixture) serve(w http.ResponseWriter, r *http.Request, write func(
 			invalid()
 			break
 		}
-		f.schedule = a13n.Schedule{ID: "schedule", Name: body.Name, State: a13n.ScheduleStatePaused, Version: 1}
+		if body.Invocation.Options == nil {
+			invalid()
+			break
+		}
+		environment, ok := body.Invocation.Options.Environment.Get()
+		if _, err := environment.ValueByDiscriminator(); !ok || err != nil {
+			invalid()
+			break
+		}
+		f.schedule = a13n.Schedule{ID: "schedule", Name: body.Name, State: a13n.ScheduleStatePaused, Version: 1, Invocation: body.Invocation}
 		tagged(201, f.schedule)
 	case path == "/schedules/schedule/archive" && r.Method == "POST":
 		if cas(f.schedule.ETag()) {
