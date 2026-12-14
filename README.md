@@ -1,6 +1,6 @@
 # a13n Service Go SDK
 
-The Go SDK runs Agents, follows conversations, and manages resources on a13n Service. It requires Go 1.25+ and targets the [pinned Service revision](contract/source.json). The contract contains **462 operations**: the SDK exposes **458 callable operations** on 24 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
+The Go SDK runs Agents, follows conversations, and manages resources on a13n Service. It requires Go 1.25+. Integration tests run against Service 0.20.0, and the [contract snapshot](contract/source.json) records the source of the SDK bindings. The contract contains **462 operations**: the SDK exposes **458 callable operations** on 24 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
 
 ## Quickstart
 
