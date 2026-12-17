@@ -126,7 +126,7 @@ func serveWorkspaceFixture(w http.ResponseWriter, r *http.Request, write func(in
 			if strings.Contains(r.URL.Path, "provider-types") {
 				write(200, map[string]any{"items": []any{map[string]string{"type": "fixture-provider"}}})
 			} else {
-				write(200, map[string]any{"items": []any{}, "next_cursor": nil})
+				serveModelCatalogFixture(r, write)
 			}
 		default:
 			fail(401, "unauthenticated")

@@ -194,6 +194,8 @@ func main() {
 	verifyScheduleArchive(ctx, client, run)
 	verifyTraceFilters(ctx, client)
 	verifyConnectionArchive(ctx, client)
+	verifyBudgets(ctx, client)
+	verifyModelCatalog(ctx, client, *offline)
 	verifyReadContracts(ctx, client, run)
 	fmt.Println("Go SDK pinned Service journeys passed")
 }

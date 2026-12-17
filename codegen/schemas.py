@@ -24,14 +24,17 @@ def validate_discriminators(document: dict, schemas: dict, prefix: str) -> None:
         discriminator = schema["discriminator"]
         mapping = discriminator.get("mapping", {})
         refs = [branch.get("$ref") for branch in schema.get("oneOf", [])]
-        if not mapping or len(refs) != len(mapping) or set(refs) != set(mapping.values()):
+        if not mapping or len(set(refs)) != len(refs) or set(refs) != set(mapping.values()):
             raise ValueError(f"{path}: discriminator mapping must cover exactly the oneOf branches")
         field = discriminator["propertyName"]
-        for key, ref in mapping.items():
+        for ref in sorted(set(mapping.values())):
             if not ref.startswith(prefix) or (target := schemas.get(ref.removeprefix(prefix))) is None:
                 raise ValueError(f"{path}: missing discriminator target {ref}")
-            if target.get("properties", {}).get(field, {}).get("const") != key:
-                raise ValueError(f"{path}: discriminator {field}={key!r} disagrees with {ref}")
+            prop = target.get("properties", {}).get(field, {})
+            declared = set(prop.get("enum", [prop.get("const")]))
+            mapped = {key for key, target_ref in mapping.items() if target_ref == ref}
+            if declared != mapped:
+                raise ValueError(f"{path}: discriminator {field}={sorted(mapped)!r} disagrees with {ref}")
 
 
 def rewrite_refs(document: dict, renames: dict[str, str]) -> None:

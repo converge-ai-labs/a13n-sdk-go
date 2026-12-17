@@ -62,3 +62,15 @@ def test_directional_drift_is_rejected_in_identical_and_allowlisted_pairs() -> N
     graph["DynamicSubagents-Input"]["properties"]["allowed_models"]["maxItems"] += 1
     with pytest.raises(ValueError, match="DynamicSubagents: unexpected Input/Output schema drift"):
         schemas.normalize_directions(document)
+
+
+def test_discriminators_require_all_tags_for_shared_variant() -> None:
+    schema = json.loads((ROOT / "contract/realtime-stream.schema.json").read_text())
+    graph = schema["$defs"]
+    items = graph["DesktopOverlaySnapshot"]["properties"]["items"]["items"]
+    mapping = items["discriminator"]["mapping"]
+    assert mapping["box"] == mapping["ellipse"] == "#/$defs/OverlayShape"
+    schemas.validate_discriminators(schema, graph, "#/$defs/")
+    del mapping["ellipse"]
+    with pytest.raises(ValueError, match="disagrees with"):
+        schemas.validate_discriminators(schema, graph, "#/$defs/")

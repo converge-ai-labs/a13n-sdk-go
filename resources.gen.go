@@ -16,6 +16,7 @@ type Client struct {
 	Assets        AssetsResource
 	Auth          AuthResource
 	Browsers      BrowsersResource
+	Budgets       BudgetsResource
 	Connections   ConnectionsResource
 	Connectors    ConnectorsResource
 	Environments  EnvironmentsResource
@@ -43,6 +44,7 @@ func (c *Client) bindResources() {
 	c.Assets = bindAssetsResource(c)
 	c.Auth = bindAuthResource(c)
 	c.Browsers = bindBrowsersResource(c)
+	c.Budgets = bindBudgetsResource(c)
 	c.Connections = bindConnectionsResource(c)
 	c.Connectors = bindConnectorsResource(c)
 	c.Environments = bindEnvironmentsResource(c)
@@ -352,6 +354,26 @@ type BrowsersHandle struct {
 func bindBrowsersHandle(c *Client, browser_id string) BrowsersHandle {
 	return BrowsersHandle{client: c,
 		browser_id: browser_id,
+	}
+}
+
+type BudgetsResource struct {
+	client *Client
+}
+
+func bindBudgetsResource(c *Client) BudgetsResource {
+	return BudgetsResource{client: c}
+}
+func (r BudgetsResource) Handle(id string) BudgetsHandle { return bindBudgetsHandle(r.client, id) }
+
+type BudgetsHandle struct {
+	client    *Client
+	budget_id string
+}
+
+func bindBudgetsHandle(c *Client, budget_id string) BudgetsHandle {
+	return BudgetsHandle{client: c,
+		budget_id: budget_id,
 	}
 }
 
@@ -3727,6 +3749,55 @@ func (r BrowsersHandle) Takeover(ctx context.Context, ifMatch string, body Takeo
 func (r BrowsersHandle) Viewer(ctx context.Context, opts ...RequestOption) (*BrowserViewer, error) {
 	req, err := wire.NewBrowserViewerRequest(r.client.baseURL, r.browser_id)
 	return doJSON[BrowserViewer](ctx, r.client, operation{name: "browser_viewer", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// List calls GET /api/v1/budgets.
+func (r BudgetsResource) List(ctx context.Context, params *ListBudgetsParams, opts ...RequestOption) (*Page[Budget], error) {
+	req, err := wire.NewListBudgetsRequest(r.client.baseURL, params)
+	return doJSON[Page[Budget]](ctx, r.client, operation{name: "list_budgets", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// All iterates pages from List until the next cursor is null.
+func (r BudgetsResource) All(ctx context.Context, params *ListBudgetsParams, opts ...RequestOption) iter.Seq2[Budget, error] {
+	var p ListBudgetsParams
+	if params != nil {
+		p = *params
+	}
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[Budget], error) {
+		next := p
+		next.Cursor = cursor
+		return r.List(ctx, &next, opts...)
+	})
+}
+
+// Create calls POST /api/v1/budgets.
+func (r BudgetsResource) Create(ctx context.Context, body BudgetCreate, opts ...RequestOption) (*Budget, error) {
+	req, err := wire.NewCreateBudgetRequest(r.client.baseURL, body)
+	return doJSON[Budget](ctx, r.client, operation{name: "create_budget", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Delete calls DELETE /api/v1/budgets/{budget_id}.
+func (r BudgetsHandle) Delete(ctx context.Context, ifMatch string, opts ...RequestOption) error {
+	req, err := wire.NewDeleteBudgetRequest(r.client.baseURL, r.budget_id)
+	return doEmpty(ctx, r.client, operation{name: "delete_budget", statuses: []int{204}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Get calls GET /api/v1/budgets/{budget_id}.
+func (r BudgetsHandle) Get(ctx context.Context, opts ...RequestOption) (*Budget, error) {
+	req, err := wire.NewGetBudgetRequest(r.client.baseURL, r.budget_id)
+	return doJSON[Budget](ctx, r.client, operation{name: "get_budget", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Update calls PATCH /api/v1/budgets/{budget_id}.
+func (r BudgetsHandle) Update(ctx context.Context, ifMatch string, body BudgetUpdate, opts ...RequestOption) (*Budget, error) {
+	req, err := wire.NewUpdateBudgetRequest(r.client.baseURL, r.budget_id, body)
+	return doJSON[Budget](ctx, r.client, operation{name: "update_budget", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Reset calls POST /api/v1/budgets/{budget_id}/reset.
+func (r BudgetsHandle) Reset(ctx context.Context, ifMatch string, opts ...RequestOption) (*Budget, error) {
+	req, err := wire.NewResetBudgetRequest(r.client.baseURL, r.budget_id)
+	return doJSON[Budget](ctx, r.client, operation{name: "reset_budget", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
 // List calls GET /api/v1/builtin-skills.

@@ -69,7 +69,7 @@ func relativeRawPath(path string) string {
 func (s *RealtimeSocket) Close() error { return s.conn.CloseNow() }
 
 // RealtimeFrame represents an audio frame or a JSON event. Raw keeps fields
-// from newer Service versions. The tagged JSON variants share a flat schema.
+// from newer Service versions. DesktopOverlay is set for desktop_overlay events.
 type RealtimeFrame struct {
 	Type                 RealtimeEventType `json:"type"`
 	PCM16LE              []byte            `json:"-"`
@@ -79,24 +79,25 @@ type RealtimeFrame struct {
 	AudioOutputHz        int               `json:"audio_output_hz"`
 	// AudioHz is the PCM-ready alias for AudioOutputHz. Transport is set
 	// by the WebRTC-ready variant and is empty for the PCM-ready variant.
-	AudioHz   int             `json:"audio_hz"`
-	Transport string          `json:"transport"`
-	ThreadID  string          `json:"thread_id"`
-	SessionID string          `json:"session_id"`
-	RunID     string          `json:"run_id"`
-	Status    RunStatus       `json:"status"`
-	Reason    string          `json:"reason"`
-	Offset    int64           `json:"offset"`
-	Code      string          `json:"code"`
-	Message   string          `json:"message"`
-	MessageID string          `json:"message_id"`
-	Role      string          `json:"role"`
-	Text      string          `json:"text"`
-	Final     bool            `json:"final"`
-	CallID    string          `json:"call_id"`
-	Name      string          `json:"name"`
-	Arguments json.RawMessage `json:"arguments"`
-	Raw       json.RawMessage `json:"-"`
+	AudioHz        int                  `json:"audio_hz"`
+	Transport      string               `json:"transport"`
+	ThreadID       string               `json:"thread_id"`
+	SessionID      string               `json:"session_id"`
+	RunID          string               `json:"run_id"`
+	Status         RunStatus            `json:"status"`
+	Reason         string               `json:"reason"`
+	Offset         int64                `json:"offset"`
+	Code           string               `json:"code"`
+	Message        string               `json:"message"`
+	MessageID      string               `json:"message_id"`
+	Role           string               `json:"role"`
+	Text           string               `json:"text"`
+	Final          bool                 `json:"final"`
+	CallID         string               `json:"call_id"`
+	Name           string               `json:"name"`
+	Arguments      json.RawMessage      `json:"arguments"`
+	Raw            json.RawMessage      `json:"-"`
+	DesktopOverlay *DesktopOverlayFrame `json:"-"`
 }
 
 type RealtimeEventType string
@@ -108,6 +109,7 @@ const (
 	RealtimeTranscript       RealtimeEventType = "transcript"
 	RealtimePlaybackPosition RealtimeEventType = "playback_position"
 	RealtimeInterrupted      RealtimeEventType = "interrupted"
+	RealtimeDesktopOverlay   RealtimeEventType = "desktop_overlay"
 	RealtimeEnding           RealtimeEventType = "ending"
 	RealtimeSealed           RealtimeEventType = "sealed"
 	RealtimeError            RealtimeEventType = "error"
@@ -133,6 +135,15 @@ func (s *RealtimeSocket) Receive(ctx context.Context) (RealtimeFrame, error) {
 	frame := RealtimeFrame{Raw: raw}
 	if decodeJSON(raw, &frame) != nil || frame.Type == "" {
 		return RealtimeFrame{}, ErrProtocol
+	}
+	if frame.Type == RealtimeDesktopOverlay {
+		var payload struct {
+			Snapshot *DesktopOverlaySnapshot `json:"snapshot"`
+		}
+		if decodeJSON(raw, &payload) != nil || payload.Snapshot == nil {
+			return RealtimeFrame{}, ErrProtocol
+		}
+		frame.DesktopOverlay = &DesktopOverlayFrame{Type: DesktopOverlayFrameTypeDesktopOverlay, Snapshot: *payload.Snapshot}
 	}
 	if frame.Type == RealtimeSealed && frame.RunID != s.run.ID() {
 		return RealtimeFrame{}, ErrProtocol

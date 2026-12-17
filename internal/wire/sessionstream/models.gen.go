@@ -6,9 +6,9 @@ package sessionstream
 import (
 	"encoding/json"
 	"errors"
-	"github.com/converge-ai-labs/a13n-sdk-go/internal/jsonunion"
 	"time"
 
+	jsonunion "github.com/converge-ai-labs/a13n-sdk-go/internal/jsonunion"
 	"github.com/converge-ai-labs/a13n-sdk-go/internal/opt"
 	wire "github.com/converge-ai-labs/a13n-sdk-go/internal/wire"
 )
@@ -2086,10 +2086,12 @@ type Configuration struct {
 
 // ConnectionSelection An agent's selected tools and permissions.
 type ConnectionSelection struct {
-	ConnectionID string                            `json:"connection_id"`
-	Permission   *ToolPermissionSetting            `json:"permission,omitempty"`
-	Permissions  *map[string]ToolPermissionSetting `json:"permissions,omitempty"`
-	Tools        opt.Opt[[]string]                 `json:"tools,omitzero"`
+	ConnectionID       string                            `json:"connection_id"`
+	Permission         *ToolPermissionSetting            `json:"permission,omitempty"`
+	Permissions        *map[string]ToolPermissionSetting `json:"permissions,omitempty"`
+	ToolPrefix         opt.Opt[ToolPrefix]               `json:"tool_prefix,omitzero"`
+	ToolPrefixExplicit opt.Opt[bool]                     `json:"tool_prefix_explicit,omitzero"`
+	Tools              opt.Opt[[]string]                 `json:"tools,omitzero"`
 }
 
 // ContentRef defines model for ContentRef.
@@ -3021,6 +3023,9 @@ type ToolPermissionSetting struct {
 // ToolPermissionSetting1 defines model for ToolPermissionSetting.1.
 type ToolPermissionSetting1 string
 
+// ToolPrefix defines model for ToolPrefix.
+type ToolPrefix = jsonunion.StringOrBool
+
 // ToolReviewRule A matching rule overrides the supplied fields of the global policy.
 type ToolReviewRule struct {
 	OnFlagged     opt.Opt[ToolReviewRuleOnFlagged] `json:"on_flagged,omitzero"`
@@ -3059,11 +3064,12 @@ type ToolSearchConfigMode string
 
 // ToolSearchGroup defines model for ToolSearchGroup.
 type ToolSearchGroup struct {
-	Capabilities *[]BuiltinToolsetKey `json:"capabilities,omitempty"`
-	Connections  *[]string            `json:"connections,omitempty"`
-	Description  string               `json:"description"`
-	Platform     *bool                `json:"platform,omitempty"`
-	Plugins      *[]string            `json:"plugins,omitempty"`
+	Capabilities   *[]BuiltinToolsetKey `json:"capabilities,omitempty"`
+	Connections    *[]string            `json:"connections,omitempty"`
+	Description    string               `json:"description"`
+	Platform       *bool                `json:"platform,omitempty"`
+	PlatformGroups []PlatformGroup      `json:"platform_groups,omitzero"`
+	Plugins        *[]string            `json:"plugins,omitempty"`
 }
 
 // ToolSelection defines model for ToolSelection.
@@ -3124,7 +3130,9 @@ type UsageLimit struct {
 // UsageLimits Limits on model usage.
 //
 // The request count is tracked by Pydantic AI, and the request limit is checked at the start of each step of the
-// agent loop. Token counts are provided in responses from the model, and the token limits are checked after each response.
+// agent loop. Token counts are provided in responses from the model: response-token limits are checked after each
+// response, and output usage carried into the next request is also checked against the output-token limit before
+// the request.
 //
 // The limits are checked against the run's [`RunUsage`][pydantic_ai.usage.RunUsage], which starts from the usage
 // the run carries in. A run given `conversation=` or `usage=` counts on from that usage, so the limits cover the

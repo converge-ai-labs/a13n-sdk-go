@@ -23,6 +23,11 @@ var (
 
 type Type string
 
+const (
+	TypeBudgetWarning  Type = "budget.warning"
+	TypeBudgetExceeded Type = "budget.exceeded"
+)
+
 type Event struct {
 	DeliveryID  string          `json:"-"`
 	ID          string          `json:"id"`
@@ -33,6 +38,8 @@ type Event struct {
 	Attempt     *Attempt        `json:"attempt,omitempty"`
 	Schedule    *Schedule       `json:"schedule,omitempty"`
 	Occurrence  *Occurrence     `json:"occurrence,omitempty"`
+	Budget      *Budget         `json:"budget,omitempty"`
+	Alert       *BudgetAlert    `json:"alert,omitempty"`
 	Raw         json.RawMessage `json:"-"`
 }
 
@@ -83,6 +90,33 @@ type Occurrence struct {
 	Status     string  `json:"status"`
 	Reason     *string `json:"reason"`
 	Version    int     `json:"version"`
+}
+
+// Budget identifies the policy and schedule that produced a budget alert.
+type Budget struct {
+	ID          string  `json:"id"`
+	Scope       string  `json:"scope"`
+	AgentID     *string `json:"agent_id"`
+	PrincipalID *string `json:"principal_id"`
+	Metric      string  `json:"metric"`
+	Mode        string  `json:"mode"`
+	Period      string  `json:"period"`
+	Timezone    string  `json:"timezone"`
+	ResetDay    *int    `json:"reset_day"`
+	ResetHour   int     `json:"reset_hour"`
+}
+
+// BudgetAlert reports the crossed threshold and the usage in that period.
+// Amounts retain their decimal-string representation.
+type BudgetAlert struct {
+	ID               string    `json:"id"`
+	Kind             string    `json:"kind"`
+	PeriodStart      time.Time `json:"period_start"`
+	PeriodEnd        time.Time `json:"period_end"`
+	ThresholdPercent int       `json:"threshold_percent"`
+	LimitAmount      string    `json:"limit_amount"`
+	ObservedAmount   string    `json:"observed_amount"`
+	UnpricedRequests int       `json:"unpriced_requests"`
 }
 
 type config struct {
@@ -153,6 +187,13 @@ func Unwrap(rawBody []byte, headers http.Header, secret string, opts ...Option) 
 	var event Event
 	if json.Unmarshal(rawBody, &event) != nil || event.ID == "" || event.Type == "" {
 		return nil, ErrInvalidPayload
+	}
+	switch event.Type {
+	case TypeBudgetWarning, TypeBudgetExceeded:
+		want := strings.TrimPrefix(string(event.Type), "budget.")
+		if event.Budget == nil || event.Budget.ID == "" || event.Alert == nil || event.Alert.ID == "" || event.Alert.Kind != want {
+			return nil, ErrInvalidPayload
+		}
 	}
 	event.DeliveryID = id
 	event.Raw = append([]byte(nil), rawBody...)

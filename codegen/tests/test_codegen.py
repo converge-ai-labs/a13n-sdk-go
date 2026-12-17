@@ -22,9 +22,9 @@ def inputs() -> tuple[dict, dict]:
 def test_overlay_matches_every_operation_and_generated_dispatch() -> None:
     document, overlay = inputs()
     operations = projection.load_operations(document, overlay)
-    assert len(operations) == 462
+    assert len(operations) == 468
     callable_ops = {key for key, (entry, _) in operations.items() if not entry["excluded"]}
-    assert len(callable_ops) == 458
+    assert len(callable_ops) == 464
     assert set(operations) - callable_ops == {
         "finish_oidc_sign_in",
         "oidc_backchannel_logout",
@@ -32,10 +32,10 @@ def test_overlay_matches_every_operation_and_generated_dispatch() -> None:
         "start_oidc_sign_in",
     }
     assert overlay["schema_merges"] == {}
-    assert len(overlay["top_level_resources"]) == 24
+    assert len(overlay["top_level_resources"]) == 25
     assert Counter(entry.get("pagination") for entry, _ in operations.values()) == {
-        "none": 375,
-        "cursor": 81,
+        "none": 380,
+        "cursor": 82,
         "hybrid": 1,
         "ordinal": 1,
         None: 4,
@@ -49,7 +49,7 @@ def test_overlay_matches_every_operation_and_generated_dispatch() -> None:
         key: (", ".join(map(str, operations[key][0]["success_statuses"])), operations[key][0]["retry"])
         for key in callable_ops
     }
-    assert len(re.findall(r"\) All\(ctx context.Context,", declarations)) == 82
+    assert len(re.findall(r"\) All\(ctx context.Context,", declarations)) == 83
     assert not re.search(r"\) \w+\([^\n]*\bXWorkspaceID\b", declarations)
 
 
@@ -159,9 +159,12 @@ def test_patch_wire_fields_follow_requiredness_and_nullability() -> None:
                 assert typ.startswith("opt.Opt[") and tag == "omitzero", context
             else:
                 counts["optional_non_null"] += 1
-                assert typ.startswith("*") and tag == "omitempty", context
-    assert patch_count == 36
-    assert counts == {"required": 5, "nullable": 30, "optional_non_null": 99}
+                if (schema_name, key) == ("BudgetUpdate", "limit_amount"):
+                    assert (typ, tag) == ("BudgetLimitAmount", "omitzero"), context
+                else:
+                    assert typ.startswith("*") and tag == "omitempty", context
+    assert patch_count == 37
+    assert counts == {"required": 5, "nullable": 32, "optional_non_null": 105}
 
 
 def test_wire_uses_unified_models_and_managed_headers() -> None:
@@ -175,3 +178,31 @@ def test_wire_uses_unified_models_and_managed_headers() -> None:
     for name in re.findall(r'^    "([\w]+)-Input":', (ROOT / "contract/openapi.json").read_text(), re.M):
         assert f"type {name}Input " not in public
         assert f"type {name}Output " not in public
+
+
+def test_budget_operations_match_http_contract() -> None:
+    document, overlay = inputs()
+    operations = projection.load_operations(document, overlay)
+    expected = {
+        "list_budgets": (200, "safe_read", "none", "cursor"),
+        "create_budget": (201, "none", "none", "none"),
+        "get_budget": (200, "safe_read", "none", "none"),
+        "update_budget": (200, "none", "required", "none"),
+        "delete_budget": (204, "none", "required", "none"),
+        "reset_budget": (200, "none", "required", "none"),
+    }
+    for name, (status, retry, match, pagination) in expected.items():
+        entry, action = operations[name]
+        assert entry["workspace_scoped"]
+        assert entry["success_statuses"] == [status]
+        assert (entry["retry"], entry["if_match"], entry["pagination"]) == (retry, match, pagination)
+        if name not in {"delete_budget", "list_budgets"}:
+            assert "ETag" in action["responses"][str(status)]["headers"]
+    _, action = operations["list_budgets"]
+    assert {p["name"] for p in action["parameters"] if p["in"] == "query"} == {
+        "scope",
+        "agent_id",
+        "principal_id",
+        "limit",
+        "cursor",
+    }
