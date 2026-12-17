@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 from projection import load_operations, project
-from schemas import normalize_directions, validate_discriminators
+from schemas import normalize_directions, objects, rewrite_refs, validate_discriminators
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "codegen"
@@ -47,19 +47,95 @@ def normalize_schema(value: object) -> None:
         return
     if value.get("format") == "email":
         value["x-go-type"] = "string"
-    choices = value.get("anyOf", [])
-    numbers = [x for x in choices if x.get("type") == "number"]
-    decimals = [x for x in choices if x.get("type") == "string" and x.get("pattern", "").startswith("^(?!^[-+.]")]
-    if numbers and decimals:
-        # Decimal-valued fields accept strings on write and return strings on read.
-        choices = [x for x in choices if x not in numbers]
-        if len(choices) == 1:
-            del value["anyOf"]
-            value.update(choices[0])
-        else:
-            value["anyOf"] = choices
     for child in value.values():
         normalize_schema(child)
+
+
+def scalar_type(name: str) -> dict:
+    return {
+        "x-go-type": f"jsonunion.{name}",
+        "x-go-type-import": {"path": f"{MODULE}/internal/jsonunion", "name": "jsonunion"},
+    }
+
+
+def project_tool_prefixes(graph: dict) -> None:
+    graph["ToolPrefix"] = scalar_type("StringOrBool")
+    for model, field in (
+        ("McpConfig", "tool_prefix"),
+        ("ConnectorConfig", "tool_prefix"),
+        ("ConnectionSelection", "tool_prefix"),
+        ("DiscoverySource", "default_tool_prefix"),
+    ):
+        if model not in graph:
+            continue
+        prop = graph[model]["properties"][field]
+        choices = prop.pop("anyOf")
+        assert [choice.get("type") for choice in choices] in (["string", "boolean"], ["string", "boolean", "null"])
+        scalar = "ToolPrefix"
+        if model == "DiscoverySource":
+            assert choices[1]["const"] is False
+            scalar = "DefaultToolPrefix"
+            graph[scalar] = scalar_type("StringOrFalse")
+            fallback = graph[model]["properties"]["fallback_group_name"]
+            assert fallback.pop("anyOf") == [{"type": "string"}, {"type": "null"}]
+            fallback["type"] = "string"  # Read-only; nil represents both omission and null.
+        if len(choices) == 3:
+            prop["anyOf"] = [reference(scalar), choices[2]]
+        else:
+            prop.update(reference(scalar))
+
+
+def project_platform_groups(graph: dict) -> None:
+    prop = graph["ToolSearchGroup"]["properties"]["platform_groups"]
+    assert prop["type"] == "array" and prop["items"] == reference("PlatformGroup")
+    prop.update({"x-go-type-skip-optional-pointer": True, "x-omitzero": True, "x-omitempty": False})
+
+
+def project_budget_limits(graph: dict) -> None:
+    progress = graph["Budget"]["properties"]["progress_percent"]
+    assert progress["type"] == "number"
+    progress["format"] = "double"  # Preserve Service's float64 percentage.
+    graph["BudgetLimitAmount"] = scalar_type("NumberOrString")
+    for model in ("BudgetCreate", "BudgetUpdate"):
+        prop = graph[model]["properties"]["limit_amount"]
+        assert [choice.get("type") for choice in prop["anyOf"]] == ["number", "string"]
+        prop.clear()
+        prop.update(reference("BudgetLimitAmount"))
+    # The optional PATCH union omits its zero value; even an explicitly constructed
+    # zero union cannot silently put a null on the wire.
+    graph["BudgetUpdate"]["properties"]["limit_amount"].update(
+        {"x-go-type-skip-optional-pointer": True, "x-omitzero": True, "x-omitempty": False}
+    )
+
+
+def add_realtime_overlay(schema: dict, http_graph: dict) -> None:
+    graph = schema["$defs"]
+    pending = {"DesktopOverlayFrame"}
+    overlay = {}
+    while pending:
+        name = min(pending)
+        pending.remove(name)
+        overlay[name] = copy.deepcopy(graph[name])
+        pending.update(node["$ref"].removeprefix("#/$defs/") for _, node in objects(overlay[name]) if "$ref" in node)
+        pending.difference_update(overlay)
+    names = {name: name.lstrip("_") for name in overlay}
+    names["_OverlayLabel"] = "OverlayLabelText"
+    rewrite_refs(overlay, {f"#/$defs/{old}": reference(new)["$ref"] for old, new in names.items()})
+    overlay["DesktopOverlayFrame"]["required"].append("type")  # Every received frame carries its tag.
+    # Name the item union so it has a public Go type and methods.
+    snapshot = overlay["DesktopOverlaySnapshot"]["properties"]
+    items = snapshot["items"]
+    http_graph["OverlayItem"] = items["items"]
+    items["items"] = reference("OverlayItem")
+    # These required, nullable fields always marshal, with nil representing null.
+    for field, type_name in (("target", "OverlayTarget"), ("virtual_cursor", "OverlayCursor"), ("ttl_ms", "int")):
+        branches = snapshot[field]["anyOf"]
+        value = {"type": "integer", "minimum": 0} if type_name == "int" else reference(type_name)
+        assert branches == [value, {"type": "null"}]
+        snapshot[field] = {"x-go-type": f"*{type_name}"}
+    for name, model in overlay.items():
+        assert names[name] not in http_graph
+        http_graph[names[name]] = model
 
 
 def normalize_http(document: dict) -> None:
@@ -67,6 +143,18 @@ def normalize_http(document: dict) -> None:
     validate_discriminators(document, schemas, "#/components/schemas/")
     normalize_directions(document)
     normalize_schema(document)
+    # Keep pre-existing pricing/usage fields string-valued for SDK compatibility.
+    for name, field in (("PriceComponent", "price"), ("PriceTier", "price"), ("UsageLimits", "cost_limit")):
+        prop = schemas[name]["properties"][field]
+        choices = prop.pop("anyOf")
+        assert choices[0]["type"] == "number" and choices[1]["type"] == "string"
+        if len(choices) == 2:
+            prop.update(choices[1])
+        else:
+            prop["anyOf"] = choices[1:]
+    project_budget_limits(schemas)
+    project_tool_prefixes(schemas)
+    project_platform_groups(schemas)
     name_skill_sync(schemas)
     validate_discriminators(document, schemas, "#/components/schemas/")
     schemas["JsonValue"]["x-go-type"] = "json.RawMessage"
@@ -84,6 +172,29 @@ def normalize_http(document: dict) -> None:
     for parameter in document["paths"]["/api/v1/traces/search"]["get"]["parameters"]:
         if parameter["name"] in {"min_duration_seconds", "max_duration_seconds", "min_cost_usd", "max_cost_usd"}:
             parameter["schema"] = {"type": "string"}
+
+
+def enforce_overlay_writer_tags(generated: str, overlay: dict) -> str:
+    # oapi-codegen skips all writer stamping in a union with a many-to-one map.
+    # Stamp unambiguous tags on each local copy and require an explicit valid
+    # discriminator for the shared shape. Read-side union behavior stays open.
+    mapping = overlay["discriminator"]["mapping"]
+    for branch in overlay["oneOf"]:
+        ref = branch["$ref"]
+        variant = ref.rsplit("/", 1)[1]
+        tags = [tag for tag, target in mapping.items() if target == ref]
+        assert tags
+        guard = (
+            f"v.Kind = {json.dumps(tags[0])}"
+            if len(tags) == 1
+            else f'if !v.Kind.Valid() {{ return errors.New("invalid {variant} kind") }}'
+        )
+        for method in ("From", "Merge"):
+            signature = f"func (t *OverlayItem) {method}{variant}(v {variant}) error {{\n"
+            if generated.count(signature) != 1:
+                raise ValueError(f"missing unique generated OverlayItem.{method}{variant}")
+            generated = generated.replace(signature, signature + "\t" + guard + "\n", 1)
+    return generated
 
 
 def bindings(document: dict, output: Path, config: str) -> None:
@@ -104,10 +215,13 @@ def bindings(document: dict, output: Path, config: str) -> None:
     generated = generated.replace("nullable.Nullable[", "opt.Opt[")
     if "runtime.JSONMerge(" in generated:
         generated = generated.replace("runtime.JSONMerge(", "jsonunion.Merge(")
-        generated = generated.replace("import (", f'import (\n"{MODULE}/internal/jsonunion"', 1)
+        if f'"{MODULE}/internal/jsonunion"' not in generated:
+            generated = generated.replace("import (", f'import (\n"{MODULE}/internal/jsonunion"', 1)
         if "runtime." not in generated:
             generated = generated.replace('\n\t"github.com/oapi-codegen/runtime"', "")
     generated = re.sub(r"(?m)^([^\n]*\bopt\.Opt\[[^\n]+`json:\"[^\"]+),omitempty(\")", r"\1,omitzero\2", generated)
+    if overlay := document["components"]["schemas"].get("OverlayItem"):
+        generated = enforce_overlay_writer_tags(generated, overlay)
     output.write_text(generated)
     run("gofmt", "-w", str(output))
 
@@ -137,6 +251,9 @@ def generate_session(schema: dict, http_schemas: dict, output: Path) -> None:
     }
     document = json.loads(json.dumps(document).replace("#/$defs/", "#/components/schemas/"))
     validate_discriminators(document, document["components"]["schemas"], "#/components/schemas/")
+    graph = document["components"]["schemas"]
+    project_tool_prefixes(graph)
+    project_platform_groups(graph)
     output.mkdir()
     bindings(document, output / "models.gen.go", "session.yaml")
 
@@ -156,6 +273,8 @@ def main() -> None:
     for protocol in ("thread", "realtime"):
         schema = json.loads((ROOT / f"contract/{protocol}-stream.schema.json").read_text())
         validate_discriminators(schema, schema["$defs"], "#/$defs/")
+        if protocol == "realtime":
+            add_realtime_overlay(schema, document["components"]["schemas"])
     with tempfile.TemporaryDirectory(prefix="sdk-codegen-", dir=ROOT) as temp:
         work = Path(temp)
         wire = work / "wire"

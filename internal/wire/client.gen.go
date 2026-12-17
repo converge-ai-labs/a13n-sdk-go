@@ -9,13 +9,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/converge-ai-labs/a13n-sdk-go/internal/jsonunion"
 	"io"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
 
+	jsonunion "github.com/converge-ai-labs/a13n-sdk-go/internal/jsonunion"
 	"github.com/converge-ai-labs/a13n-sdk-go/internal/opt"
 	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
@@ -531,6 +531,105 @@ func (e BrowserViewerProtocol) Valid() bool {
 	case Iframe:
 		return true
 	case Vnc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BudgetMetric.
+const (
+	BudgetMetricTokens BudgetMetric = "tokens"
+	BudgetMetricUsd    BudgetMetric = "usd"
+)
+
+// Valid indicates whether the value is a known member of the BudgetMetric enum.
+func (e BudgetMetric) Valid() bool {
+	switch e {
+	case BudgetMetricTokens:
+		return true
+	case BudgetMetricUsd:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BudgetMode.
+const (
+	Block  BudgetMode = "block"
+	Notify BudgetMode = "notify"
+)
+
+// Valid indicates whether the value is a known member of the BudgetMode enum.
+func (e BudgetMode) Valid() bool {
+	switch e {
+	case Block:
+		return true
+	case Notify:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BudgetPeriod.
+const (
+	Day   BudgetPeriod = "day"
+	Month BudgetPeriod = "month"
+)
+
+// Valid indicates whether the value is a known member of the BudgetPeriod enum.
+func (e BudgetPeriod) Valid() bool {
+	switch e {
+	case Day:
+		return true
+	case Month:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BudgetScope.
+const (
+	BudgetScopeAgent          BudgetScope = "agent"
+	BudgetScopeServiceAccount BudgetScope = "service_account"
+	BudgetScopeWorkspace      BudgetScope = "workspace"
+)
+
+// Valid indicates whether the value is a known member of the BudgetScope enum.
+func (e BudgetScope) Valid() bool {
+	switch e {
+	case BudgetScopeAgent:
+		return true
+	case BudgetScopeServiceAccount:
+		return true
+	case BudgetScopeWorkspace:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BudgetState.
+const (
+	BudgetStateDisabled BudgetState = "disabled"
+	BudgetStateExceeded BudgetState = "exceeded"
+	BudgetStateNormal   BudgetState = "normal"
+	BudgetStateWarning  BudgetState = "warning"
+)
+
+// Valid indicates whether the value is a known member of the BudgetState enum.
+func (e BudgetState) Valid() bool {
+	switch e {
+	case BudgetStateDisabled:
+		return true
+	case BudgetStateExceeded:
+		return true
+	case BudgetStateNormal:
+		return true
+	case BudgetStateWarning:
 		return true
 	default:
 		return false
@@ -1620,6 +1719,21 @@ func (e DeploymentUpgradeTarget) Valid() bool {
 	case DeploymentUpgradeTargetEnvd:
 		return true
 	case DeploymentUpgradeTargetWorker:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DesktopOverlayFrameType.
+const (
+	DesktopOverlay DesktopOverlayFrameType = "desktop_overlay"
+)
+
+// Valid indicates whether the value is a known member of the DesktopOverlayFrameType enum.
+func (e DesktopOverlayFrameType) Valid() bool {
+	switch e {
+	case DesktopOverlay:
 		return true
 	default:
 		return false
@@ -3056,6 +3170,8 @@ func (e JSONPartType) Valid() bool {
 
 // Defines values for LifecycleKind.
 const (
+	BudgetExceeded              LifecycleKind = "budget.exceeded"
+	BudgetWarning               LifecycleKind = "budget.warning"
 	RunAccepted                 LifecycleKind = "run.accepted"
 	RunAttemptCancelled         LifecycleKind = "run_attempt.cancelled"
 	RunAttemptFailed            LifecycleKind = "run_attempt.failed"
@@ -3082,6 +3198,10 @@ const (
 // Valid indicates whether the value is a known member of the LifecycleKind enum.
 func (e LifecycleKind) Valid() bool {
 	switch e {
+	case BudgetExceeded:
+		return true
+	case BudgetWarning:
+		return true
 	case RunAccepted:
 		return true
 	case RunAttemptCancelled:
@@ -3894,6 +4014,165 @@ func (e OrganizationRequestOutput) Valid() bool {
 	}
 }
 
+// Defines values for OverlayArrowKind.
+const (
+	Arrow OverlayArrowKind = "arrow"
+)
+
+// Valid indicates whether the value is a known member of the OverlayArrowKind enum.
+func (e OverlayArrowKind) Valid() bool {
+	switch e {
+	case Arrow:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverlayArrowTone.
+const (
+	OverlayArrowToneAccent  OverlayArrowTone = "accent"
+	OverlayArrowToneInfo    OverlayArrowTone = "info"
+	OverlayArrowToneSuccess OverlayArrowTone = "success"
+	OverlayArrowToneWarning OverlayArrowTone = "warning"
+)
+
+// Valid indicates whether the value is a known member of the OverlayArrowTone enum.
+func (e OverlayArrowTone) Valid() bool {
+	switch e {
+	case OverlayArrowToneAccent:
+		return true
+	case OverlayArrowToneInfo:
+		return true
+	case OverlayArrowToneSuccess:
+		return true
+	case OverlayArrowToneWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverlayLabelKind.
+const (
+	Label OverlayLabelKind = "label"
+)
+
+// Valid indicates whether the value is a known member of the OverlayLabelKind enum.
+func (e OverlayLabelKind) Valid() bool {
+	switch e {
+	case Label:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverlayLabelTone.
+const (
+	OverlayLabelToneAccent  OverlayLabelTone = "accent"
+	OverlayLabelToneInfo    OverlayLabelTone = "info"
+	OverlayLabelToneSuccess OverlayLabelTone = "success"
+	OverlayLabelToneWarning OverlayLabelTone = "warning"
+)
+
+// Valid indicates whether the value is a known member of the OverlayLabelTone enum.
+func (e OverlayLabelTone) Valid() bool {
+	switch e {
+	case OverlayLabelToneAccent:
+		return true
+	case OverlayLabelToneInfo:
+		return true
+	case OverlayLabelToneSuccess:
+		return true
+	case OverlayLabelToneWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverlayPointKind.
+const (
+	Point OverlayPointKind = "point"
+)
+
+// Valid indicates whether the value is a known member of the OverlayPointKind enum.
+func (e OverlayPointKind) Valid() bool {
+	switch e {
+	case Point:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverlayPointTone.
+const (
+	OverlayPointToneAccent  OverlayPointTone = "accent"
+	OverlayPointToneInfo    OverlayPointTone = "info"
+	OverlayPointToneSuccess OverlayPointTone = "success"
+	OverlayPointToneWarning OverlayPointTone = "warning"
+)
+
+// Valid indicates whether the value is a known member of the OverlayPointTone enum.
+func (e OverlayPointTone) Valid() bool {
+	switch e {
+	case OverlayPointToneAccent:
+		return true
+	case OverlayPointToneInfo:
+		return true
+	case OverlayPointToneSuccess:
+		return true
+	case OverlayPointToneWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverlayShapeKind.
+const (
+	Box     OverlayShapeKind = "box"
+	Ellipse OverlayShapeKind = "ellipse"
+)
+
+// Valid indicates whether the value is a known member of the OverlayShapeKind enum.
+func (e OverlayShapeKind) Valid() bool {
+	switch e {
+	case Box:
+		return true
+	case Ellipse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverlayShapeTone.
+const (
+	OverlayShapeToneAccent  OverlayShapeTone = "accent"
+	OverlayShapeToneInfo    OverlayShapeTone = "info"
+	OverlayShapeToneSuccess OverlayShapeTone = "success"
+	OverlayShapeToneWarning OverlayShapeTone = "warning"
+)
+
+// Valid indicates whether the value is a known member of the OverlayShapeTone enum.
+func (e OverlayShapeTone) Valid() bool {
+	switch e {
+	case OverlayShapeToneAccent:
+		return true
+	case OverlayShapeToneInfo:
+		return true
+	case OverlayShapeToneSuccess:
+		return true
+	case OverlayShapeToneWarning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PairingState.
 const (
 	PairingStateApproved  PairingState = "approved"
@@ -4283,13 +4562,13 @@ func (e QueryDataResultType) Valid() bool {
 
 // Defines values for QueryResultStatus.
 const (
-	Success QueryResultStatus = "success"
+	QueryResultStatusSuccess QueryResultStatus = "success"
 )
 
 // Valid indicates whether the value is a known member of the QueryResultStatus enum.
 func (e QueryResultStatus) Valid() bool {
 	switch e {
-	case Success:
+	case QueryResultStatusSuccess:
 		return true
 	default:
 		return false
@@ -6369,6 +6648,27 @@ func (e ListAssetsParamsOrder) Valid() bool {
 	}
 }
 
+// Defines values for ListBudgetsParamsScope.
+const (
+	ListBudgetsParamsScopeAgent          ListBudgetsParamsScope = "agent"
+	ListBudgetsParamsScopeServiceAccount ListBudgetsParamsScope = "service_account"
+	ListBudgetsParamsScopeWorkspace      ListBudgetsParamsScope = "workspace"
+)
+
+// Valid indicates whether the value is a known member of the ListBudgetsParamsScope enum.
+func (e ListBudgetsParamsScope) Valid() bool {
+	switch e {
+	case ListBudgetsParamsScopeAgent:
+		return true
+	case ListBudgetsParamsScopeServiceAccount:
+		return true
+	case ListBudgetsParamsScopeWorkspace:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListConnectionsParamsArchiveView.
 const (
 	ListConnectionsParamsArchiveViewAll        ListConnectionsParamsArchiveView = "all"
@@ -7617,6 +7917,12 @@ type Attempts struct {
 	Items []AttemptView `json:"items"`
 }
 
+// AudioInputPolicy Base64-after byte budget for one audio file and all inline audio in a request.
+type AudioInputPolicy struct {
+	// MaxAudioBytes Maximum Base64-encoded bytes per audio file and in aggregate per model request.
+	MaxAudioBytes *int `json:"max_audio_bytes,omitempty"`
+}
+
 // AuditEvent defines model for AuditEvent.
 type AuditEvent struct {
 	Action         string                    `json:"action"`
@@ -7948,6 +8254,95 @@ type BrowserViewer struct {
 
 // BrowserViewerProtocol defines model for BrowserViewer.Protocol.
 type BrowserViewerProtocol string
+
+// Budget defines model for Budget.
+type Budget struct {
+	AgentID          opt.Opt[string]    `json:"agent_id"`
+	AsOf             time.Time          `json:"as_of"`
+	Blocking         bool               `json:"blocking"`
+	CreatedAt        time.Time          `json:"created_at"`
+	CreatedByID      string             `json:"created_by_id"`
+	EffectiveStart   time.Time          `json:"effective_start"`
+	Enabled          bool               `json:"enabled"`
+	ID               string             `json:"id"`
+	LastResetAt      opt.Opt[time.Time] `json:"last_reset_at"`
+	LimitAmount      string             `json:"limit_amount"`
+	Metric           BudgetMetric       `json:"metric"`
+	Mode             BudgetMode         `json:"mode"`
+	OrganizationID   string             `json:"organization_id"`
+	Period           BudgetPeriod       `json:"period"`
+	PeriodEnd        time.Time          `json:"period_end"`
+	PeriodStart      time.Time          `json:"period_start"`
+	PrincipalID      opt.Opt[string]    `json:"principal_id"`
+	ProgressPercent  float64            `json:"progress_percent"`
+	Requests         int                `json:"requests"`
+	ResetDay         opt.Opt[int]       `json:"reset_day"`
+	ResetHour        int                `json:"reset_hour"`
+	Scope            BudgetScope        `json:"scope"`
+	SpentAmount      string             `json:"spent_amount"`
+	State            BudgetState        `json:"state"`
+	TargetActive     bool               `json:"target_active"`
+	TargetName       string             `json:"target_name"`
+	Timezone         string             `json:"timezone"`
+	UnpricedRequests int                `json:"unpriced_requests"`
+	UpdatedAt        time.Time          `json:"updated_at"`
+	UpdatedByID      string             `json:"updated_by_id"`
+	Version          int                `json:"version"`
+	WarningPercent   opt.Opt[int]       `json:"warning_percent"`
+	WorkspaceID      string             `json:"workspace_id"`
+}
+
+// BudgetCreate defines model for BudgetCreate.
+type BudgetCreate struct {
+	AgentID        opt.Opt[string]   `json:"agent_id,omitzero"`
+	Enabled        *bool             `json:"enabled,omitempty"`
+	LimitAmount    BudgetLimitAmount `json:"limit_amount"`
+	Metric         BudgetMetric      `json:"metric"`
+	Mode           BudgetMode        `json:"mode"`
+	Period         BudgetPeriod      `json:"period"`
+	PrincipalID    opt.Opt[string]   `json:"principal_id,omitzero"`
+	ResetDay       opt.Opt[int]      `json:"reset_day,omitzero"`
+	ResetHour      *int              `json:"reset_hour,omitempty"`
+	Scope          BudgetScope       `json:"scope"`
+	Timezone       *string           `json:"timezone,omitempty"`
+	WarningPercent opt.Opt[int]      `json:"warning_percent,omitzero"`
+}
+
+// BudgetLimitAmount defines model for BudgetLimitAmount.
+type BudgetLimitAmount = jsonunion.NumberOrString
+
+// BudgetMetric defines model for BudgetMetric.
+type BudgetMetric string
+
+// BudgetMode defines model for BudgetMode.
+type BudgetMode string
+
+// BudgetPage defines model for BudgetPage.
+type BudgetPage struct {
+	Items      []Budget        `json:"items"`
+	NextCursor opt.Opt[string] `json:"next_cursor"`
+}
+
+// BudgetPeriod defines model for BudgetPeriod.
+type BudgetPeriod string
+
+// BudgetScope defines model for BudgetScope.
+type BudgetScope string
+
+// BudgetState defines model for BudgetState.
+type BudgetState string
+
+// BudgetUpdate defines model for BudgetUpdate.
+type BudgetUpdate struct {
+	Enabled        *bool             `json:"enabled,omitempty"`
+	LimitAmount    BudgetLimitAmount `json:"limit_amount,omitzero"`
+	Mode           *BudgetMode       `json:"mode,omitempty"`
+	Period         *BudgetPeriod     `json:"period,omitempty"`
+	ResetDay       opt.Opt[int]      `json:"reset_day,omitzero"`
+	ResetHour      *int              `json:"reset_hour,omitempty"`
+	Timezone       *string           `json:"timezone,omitempty"`
+	WarningPercent opt.Opt[int]      `json:"warning_percent,omitzero"`
+}
 
 // BuiltinSkill defines model for BuiltinSkill.
 type BuiltinSkill struct {
@@ -8379,10 +8774,12 @@ type ConnectionRequest struct {
 
 // ConnectionSelection An agent's selected tools and permissions.
 type ConnectionSelection struct {
-	ConnectionID string                            `json:"connection_id"`
-	Permission   *ToolPermissionSetting            `json:"permission,omitempty"`
-	Permissions  *map[string]ToolPermissionSetting `json:"permissions,omitempty"`
-	Tools        opt.Opt[[]string]                 `json:"tools,omitzero"`
+	ConnectionID       string                            `json:"connection_id"`
+	Permission         *ToolPermissionSetting            `json:"permission,omitempty"`
+	Permissions        *map[string]ToolPermissionSetting `json:"permissions,omitempty"`
+	ToolPrefix         opt.Opt[ToolPrefix]               `json:"tool_prefix,omitzero"`
+	ToolPrefixExplicit opt.Opt[bool]                     `json:"tool_prefix_explicit,omitzero"`
+	Tools              opt.Opt[[]string]                 `json:"tools,omitzero"`
 }
 
 // ConnectionStatus defines model for ConnectionStatus.
@@ -8456,9 +8853,10 @@ type ConnectorAppSummary struct {
 
 // ConnectorConfig One app of a connector provider and the actions it exposes; `setup` is validated by the provider type.
 type ConnectorConfig struct {
-	Actions []string              `json:"actions"`
-	App     string                `json:"app"`
-	Setup   *map[string]JSONValue `json:"setup,omitempty"`
+	Actions    []string              `json:"actions"`
+	App        string                `json:"app"`
+	Setup      *map[string]JSONValue `json:"setup,omitempty"`
+	ToolPrefix *ToolPrefix           `json:"tool_prefix,omitempty"`
 }
 
 // ConnectorEvent defines model for ConnectorEvent.
@@ -8814,6 +9212,9 @@ type DebugHold struct {
 	Seconds opt.Opt[int] `json:"seconds"`
 }
 
+// DefaultToolPrefix defines model for DefaultToolPrefix.
+type DefaultToolPrefix = jsonunion.StringOrFalse
+
 // DefineConnectionToolsResult defines model for DefineConnectionToolsResult.
 type DefineConnectionToolsResult struct {
 	union json.RawMessage
@@ -8967,6 +9368,24 @@ type DeploymentUpgradeTarget string
 // Description defines model for Description.
 type Description = string
 
+// DesktopOverlayFrame defines model for DesktopOverlayFrame.
+type DesktopOverlayFrame struct {
+	Snapshot DesktopOverlaySnapshot  `json:"snapshot"`
+	Type     DesktopOverlayFrameType `json:"type"`
+}
+
+// DesktopOverlayFrameType defines model for DesktopOverlayFrame.Type.
+type DesktopOverlayFrameType string
+
+// DesktopOverlaySnapshot defines model for DesktopOverlaySnapshot.
+type DesktopOverlaySnapshot struct {
+	Items         []OverlayItem  `json:"items"`
+	Revision      int            `json:"revision"`
+	Target        *OverlayTarget `json:"target"`
+	TTLMs         *int           `json:"ttl_ms"`
+	VirtualCursor *OverlayCursor `json:"virtual_cursor"`
+}
+
 // DesktopTakeover defines model for DesktopTakeover.
 type DesktopTakeover struct {
 	LeaseSeconds opt.Opt[int] `json:"lease_seconds,omitzero"`
@@ -9095,11 +9514,13 @@ type DiscoverModelProviderModelsResult = []ProviderModel
 
 // DiscoverySource defines model for DiscoverySource.
 type DiscoverySource struct {
-	Description string              `json:"description"`
-	DisplayName string              `json:"display_name"`
-	GroupName   opt.Opt[string]     `json:"group_name"`
-	ID          string              `json:"id"`
-	Kind        DiscoverySourceKind `json:"kind"`
+	DefaultToolPrefix opt.Opt[DefaultToolPrefix] `json:"default_tool_prefix,omitzero"`
+	Description       string                     `json:"description"`
+	DisplayName       string                     `json:"display_name"`
+	FallbackGroupName *string                    `json:"fallback_group_name,omitempty"`
+	GroupName         opt.Opt[string]            `json:"group_name"`
+	ID                string                     `json:"id"`
+	Kind              DiscoverySourceKind        `json:"kind"`
 }
 
 // DiscoverySourceKind defines model for DiscoverySource.Kind.
@@ -9927,6 +10348,8 @@ type GuideModule string
 
 // HarnessModelCharacteristics Resolved Harness characteristics of the active Agent model.
 type HarnessModelCharacteristics struct {
+	// AudioInput Base64-after byte budget for one audio file and all inline audio in a request.
+	AudioInput          *AudioInputPolicy  `json:"audio_input,omitempty"`
 	Capabilities        *[]ModelCapability `json:"capabilities,omitempty"`
 	CompactThreshold    *float32           `json:"compact_threshold,omitempty"`
 	ContextWindowTokens opt.Opt[int]       `json:"context_window_tokens,omitzero"`
@@ -10432,6 +10855,7 @@ type MCPConfig struct {
 	// ObjectRefTools Object Reference Transport rules by original tool name; '*' matches any characters. Exact names win, then more literal characters, with false winning equally specific patterns. Use {'*': true} to enable all tools; unmatched tools retain native metadata, defaulting to false.
 	ObjectRefTools *map[string]bool    `json:"object_ref_tools,omitempty"`
 	OnError        *StartupErrorPolicy `json:"on_error,omitempty"`
+	ToolPrefix     *ToolPrefix         `json:"tool_prefix,omitempty"`
 	Tools          opt.Opt[[]string]   `json:"tools,omitzero"`
 	URL            string              `json:"url"`
 }
@@ -11554,6 +11978,100 @@ type OutputVariant struct {
 	Name        string                  `json:"name"`
 	Resources   *map[string]interface{} `json:"resources,omitempty"`
 	Schema      map[string]JSONValue    `json:"schema"`
+}
+
+// OverlayArrow defines model for OverlayArrow.
+type OverlayArrow struct {
+	ID    string                    `json:"id"`
+	Kind  OverlayArrowKind          `json:"kind"`
+	Label opt.Opt[OverlayLabelText] `json:"label"`
+	Tone  OverlayArrowTone          `json:"tone"`
+	X1    OverlayCoordinate         `json:"x1"`
+	X2    OverlayCoordinate         `json:"x2"`
+	Y1    OverlayCoordinate         `json:"y1"`
+	Y2    OverlayCoordinate         `json:"y2"`
+}
+
+// OverlayArrowKind defines model for OverlayArrow.Kind.
+type OverlayArrowKind string
+
+// OverlayArrowTone defines model for OverlayArrow.Tone.
+type OverlayArrowTone string
+
+// OverlayCoordinate defines model for OverlayCoordinate.
+type OverlayCoordinate = int
+
+// OverlayCursor defines model for OverlayCursor.
+type OverlayCursor struct {
+	Action string            `json:"action"`
+	X      OverlayCoordinate `json:"x"`
+	Y      OverlayCoordinate `json:"y"`
+}
+
+// OverlayItem defines model for OverlayItem.
+type OverlayItem struct {
+	union json.RawMessage
+}
+
+// OverlayLabel defines model for OverlayLabel.
+type OverlayLabel struct {
+	ID    string                    `json:"id"`
+	Kind  OverlayLabelKind          `json:"kind"`
+	Label opt.Opt[OverlayLabelText] `json:"label"`
+	Text  OverlayLabelText          `json:"text"`
+	Tone  OverlayLabelTone          `json:"tone"`
+	X     OverlayCoordinate         `json:"x"`
+	Y     OverlayCoordinate         `json:"y"`
+}
+
+// OverlayLabelKind defines model for OverlayLabel.Kind.
+type OverlayLabelKind string
+
+// OverlayLabelTone defines model for OverlayLabel.Tone.
+type OverlayLabelTone string
+
+// OverlayLabelText defines model for OverlayLabelText.
+type OverlayLabelText = string
+
+// OverlayPoint defines model for OverlayPoint.
+type OverlayPoint struct {
+	ID    string                    `json:"id"`
+	Kind  OverlayPointKind          `json:"kind"`
+	Label opt.Opt[OverlayLabelText] `json:"label"`
+	Tone  OverlayPointTone          `json:"tone"`
+	X     OverlayCoordinate         `json:"x"`
+	Y     OverlayCoordinate         `json:"y"`
+}
+
+// OverlayPointKind defines model for OverlayPoint.Kind.
+type OverlayPointKind string
+
+// OverlayPointTone defines model for OverlayPoint.Tone.
+type OverlayPointTone string
+
+// OverlayShape defines model for OverlayShape.
+type OverlayShape struct {
+	Height OverlayCoordinate         `json:"height"`
+	ID     string                    `json:"id"`
+	Kind   OverlayShapeKind          `json:"kind"`
+	Label  opt.Opt[OverlayLabelText] `json:"label"`
+	Tone   OverlayShapeTone          `json:"tone"`
+	Width  OverlayCoordinate         `json:"width"`
+	X      OverlayCoordinate         `json:"x"`
+	Y      OverlayCoordinate         `json:"y"`
+}
+
+// OverlayShapeKind defines model for OverlayShape.Kind.
+type OverlayShapeKind string
+
+// OverlayShapeTone defines model for OverlayShape.Tone.
+type OverlayShapeTone string
+
+// OverlayTarget defines model for OverlayTarget.
+type OverlayTarget struct {
+	Mount      opt.Opt[string] `json:"mount"`
+	ShareEpoch int             `json:"share_epoch"`
+	TargetID   opt.Opt[string] `json:"target_id"`
 }
 
 // Pairing defines model for Pairing.
@@ -13923,6 +14441,9 @@ type ToolPermissionSetting struct {
 // ToolPermissionSetting1 defines model for ToolPermissionSetting.1.
 type ToolPermissionSetting1 string
 
+// ToolPrefix defines model for ToolPrefix.
+type ToolPrefix = jsonunion.StringOrBool
+
 // ToolResourceSelector The resource a tool needs before it can be enabled.
 type ToolResourceSelector struct {
 	Kind      ToolResourceSelectorKind `json:"kind"`
@@ -13970,11 +14491,12 @@ type ToolSearchConfigMode string
 
 // ToolSearchGroup defines model for ToolSearchGroup.
 type ToolSearchGroup struct {
-	Capabilities *[]BuiltinToolsetKey `json:"capabilities,omitempty"`
-	Connections  *[]string            `json:"connections,omitempty"`
-	Description  string               `json:"description"`
-	Platform     *bool                `json:"platform,omitempty"`
-	Plugins      *[]string            `json:"plugins,omitempty"`
+	Capabilities   *[]BuiltinToolsetKey `json:"capabilities,omitempty"`
+	Connections    *[]string            `json:"connections,omitempty"`
+	Description    string               `json:"description"`
+	Platform       *bool                `json:"platform,omitempty"`
+	PlatformGroups []PlatformGroup      `json:"platform_groups,omitzero"`
+	Plugins        *[]string            `json:"plugins,omitempty"`
 }
 
 // ToolSelection defines model for ToolSelection.
@@ -14181,7 +14703,9 @@ type UsageLimit struct {
 // UsageLimits Limits on model usage.
 //
 // The request count is tracked by Pydantic AI, and the request limit is checked at the start of each step of the
-// agent loop. Token counts are provided in responses from the model, and the token limits are checked after each response.
+// agent loop. Token counts are provided in responses from the model: response-token limits are checked after each
+// response, and output usage carried into the next request is also checked against the output-token limit before
+// the request.
 //
 // The limits are checked against the run's [`RunUsage`][pydantic_ai.usage.RunUsage], which starts from the usage
 // the run carries in. A run given `conversation=` or `usage=` counts on from that usage, so the limits cover the
@@ -14492,6 +15016,18 @@ type ListBrowsersParams struct {
 	Cursor *string      `form:"cursor,omitempty" json:"cursor,omitempty"`
 	AppID  *AppIDFilter `form:"app_id,omitempty" json:"app_id,omitempty"`
 }
+
+// ListBudgetsParams defines parameters for ListBudgets.
+type ListBudgetsParams struct {
+	Scope       *ListBudgetsParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	AgentID     *string                 `form:"agent_id,omitempty" json:"agent_id,omitempty"`
+	PrincipalID *string                 `form:"principal_id,omitempty" json:"principal_id,omitempty"`
+	Limit       *int                    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor      *string                 `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListBudgetsParamsScope defines parameters for ListBudgets.
+type ListBudgetsParamsScope string
 
 // ReadBuiltinSkillArchiveParams defines parameters for ReadBuiltinSkillArchive.
 type ReadBuiltinSkillArchiveParams struct {
@@ -15753,6 +16289,12 @@ type RenewBrowserControlJSONRequestBody = RenewControl
 
 // TakeoverBrowserJSONRequestBody defines body for TakeoverBrowser for application/json ContentType.
 type TakeoverBrowserJSONRequestBody = TakeoverBrowserBody
+
+// CreateBudgetJSONRequestBody defines body for CreateBudget for application/json ContentType.
+type CreateBudgetJSONRequestBody = BudgetCreate
+
+// UpdateBudgetJSONRequestBody defines body for UpdateBudget for application/json ContentType.
+type UpdateBudgetJSONRequestBody = BudgetUpdate
 
 // RegisterClientEnvironmentJSONRequestBody defines body for RegisterClientEnvironment for application/json ContentType.
 type RegisterClientEnvironmentJSONRequestBody = Registration
@@ -19579,6 +20121,161 @@ func (t OutputDefinition) MarshalJSON() ([]byte, error) {
 }
 
 func (t *OutputDefinition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsOverlayPoint returns the union data inside the OverlayItem as a OverlayPoint
+func (t OverlayItem) AsOverlayPoint() (OverlayPoint, error) {
+	var body OverlayPoint
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOverlayPoint overwrites any union data inside the OverlayItem as the provided OverlayPoint
+func (t *OverlayItem) FromOverlayPoint(v OverlayPoint) error {
+	v.Kind = "point"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOverlayPoint performs a merge with any union data inside the OverlayItem, using the provided OverlayPoint
+func (t *OverlayItem) MergeOverlayPoint(v OverlayPoint) error {
+	v.Kind = "point"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := jsonunion.Merge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOverlayLabel returns the union data inside the OverlayItem as a OverlayLabel
+func (t OverlayItem) AsOverlayLabel() (OverlayLabel, error) {
+	var body OverlayLabel
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOverlayLabel overwrites any union data inside the OverlayItem as the provided OverlayLabel
+func (t *OverlayItem) FromOverlayLabel(v OverlayLabel) error {
+	v.Kind = "label"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOverlayLabel performs a merge with any union data inside the OverlayItem, using the provided OverlayLabel
+func (t *OverlayItem) MergeOverlayLabel(v OverlayLabel) error {
+	v.Kind = "label"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := jsonunion.Merge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOverlayShape returns the union data inside the OverlayItem as a OverlayShape
+func (t OverlayItem) AsOverlayShape() (OverlayShape, error) {
+	var body OverlayShape
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOverlayShape overwrites any union data inside the OverlayItem as the provided OverlayShape
+func (t *OverlayItem) FromOverlayShape(v OverlayShape) error {
+	if !v.Kind.Valid() {
+		return errors.New("invalid OverlayShape kind")
+	}
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOverlayShape performs a merge with any union data inside the OverlayItem, using the provided OverlayShape
+func (t *OverlayItem) MergeOverlayShape(v OverlayShape) error {
+	if !v.Kind.Valid() {
+		return errors.New("invalid OverlayShape kind")
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := jsonunion.Merge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOverlayArrow returns the union data inside the OverlayItem as a OverlayArrow
+func (t OverlayItem) AsOverlayArrow() (OverlayArrow, error) {
+	var body OverlayArrow
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOverlayArrow overwrites any union data inside the OverlayItem as the provided OverlayArrow
+func (t *OverlayItem) FromOverlayArrow(v OverlayArrow) error {
+	v.Kind = "arrow"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOverlayArrow performs a merge with any union data inside the OverlayItem, using the provided OverlayArrow
+func (t *OverlayItem) MergeOverlayArrow(v OverlayArrow) error {
+	v.Kind = "arrow"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := jsonunion.Merge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t OverlayItem) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t OverlayItem) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "arrow":
+		return t.AsOverlayArrow()
+	case "box":
+		return t.AsOverlayShape()
+	case "ellipse":
+		return t.AsOverlayShape()
+	case "label":
+		return t.AsOverlayLabel()
+	case "point":
+		return t.AsOverlayPoint()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t OverlayItem) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *OverlayItem) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -24399,6 +25096,70 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/browsers/{browser_id}/viewer (the `BrowserViewer` operationId).
 	BrowserViewer(ctx context.Context, browserID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListBudgets List Budgets
+	//
+	// List budget policies with their live current-period totals. Service account budgets require workspace admin.
+	//
+	// Corresponds with GET /api/v1/budgets (the `ListBudgets` operationId).
+	ListBudgets(ctx context.Context, params *ListBudgetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateBudgetWithBody Create Budget
+	//
+	// Create a budget and seed it with usage already recorded in the active period.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/budgets (the `CreateBudget` operationId).
+	CreateBudgetWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateBudget Create Budget
+	//
+	// Create a budget and seed it with usage already recorded in the active period.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/budgets (the `CreateBudget` operationId).
+	CreateBudget(ctx context.Context, body CreateBudgetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteBudget Delete Budget
+	//
+	// Delete a budget with a strong If-Match precondition.
+	//
+	// Corresponds with DELETE /api/v1/budgets/{budget_id} (the `DeleteBudget` operationId).
+	DeleteBudget(ctx context.Context, budgetID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetBudget Get Budget
+	//
+	// Read a budget and its live current-period totals.
+	//
+	// Corresponds with GET /api/v1/budgets/{budget_id} (the `GetBudget` operationId).
+	GetBudget(ctx context.Context, budgetID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateBudgetWithBody Update Budget
+	//
+	// Update budget policy with a strong If-Match precondition.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/budgets/{budget_id} (the `UpdateBudget` operationId).
+	UpdateBudgetWithBody(ctx context.Context, budgetID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateBudget Update Budget
+	//
+	// Update budget policy with a strong If-Match precondition.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/budgets/{budget_id} (the `UpdateBudget` operationId).
+	UpdateBudget(ctx context.Context, budgetID string, body UpdateBudgetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ResetBudget Reset Budget
+	//
+	// Reset the current budget counter without changing its schedule or deleting usage facts.
+	//
+	// Corresponds with POST /api/v1/budgets/{budget_id}/reset (the `ResetBudget` operationId).
+	ResetBudget(ctx context.Context, budgetID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListBuiltinSkills List Builtin Skills
 	//
 	// The skills bundled with this Service release, separately from workspace skill resources.
@@ -27509,7 +28270,9 @@ type ClientInterface interface {
 
 	// CreateUploadWithBody Create Upload
 	//
-	// Repeating a request with the same `Idempotency-Key` and bytes returns the same upload.
+	// Replaying the same `Idempotency-Key`, bytes, `filename`, and `content_type` returns the same upload.
+	//
+	// Reusing the key with different bytes, filename, or content type returns a conflict.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -29085,6 +29848,150 @@ func (c *Client) TakeoverBrowser(ctx context.Context, browserID string, body Tak
 // Corresponds with POST /api/v1/browsers/{browser_id}/viewer (the `BrowserViewer` operationId).
 func (c *Client) BrowserViewer(ctx context.Context, browserID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewBrowserViewerRequest(c.Server, browserID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListBudgets List Budgets
+//
+// List budget policies with their live current-period totals. Service account budgets require workspace admin.
+//
+// Corresponds with GET /api/v1/budgets (the `ListBudgets` operationId).
+func (c *Client) ListBudgets(ctx context.Context, params *ListBudgetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListBudgetsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateBudgetWithBody Create Budget
+//
+// Create a budget and seed it with usage already recorded in the active period.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/budgets (the `CreateBudget` operationId).
+func (c *Client) CreateBudgetWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateBudgetRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateBudget Create Budget
+//
+// Create a budget and seed it with usage already recorded in the active period.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/budgets (the `CreateBudget` operationId).
+func (c *Client) CreateBudget(ctx context.Context, body CreateBudgetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateBudgetRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteBudget Delete Budget
+//
+// Delete a budget with a strong If-Match precondition.
+//
+// Corresponds with DELETE /api/v1/budgets/{budget_id} (the `DeleteBudget` operationId).
+func (c *Client) DeleteBudget(ctx context.Context, budgetID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteBudgetRequest(c.Server, budgetID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetBudget Get Budget
+//
+// Read a budget and its live current-period totals.
+//
+// Corresponds with GET /api/v1/budgets/{budget_id} (the `GetBudget` operationId).
+func (c *Client) GetBudget(ctx context.Context, budgetID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBudgetRequest(c.Server, budgetID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateBudgetWithBody Update Budget
+//
+// Update budget policy with a strong If-Match precondition.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/budgets/{budget_id} (the `UpdateBudget` operationId).
+func (c *Client) UpdateBudgetWithBody(ctx context.Context, budgetID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBudgetRequestWithBody(c.Server, budgetID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateBudget Update Budget
+//
+// Update budget policy with a strong If-Match precondition.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/budgets/{budget_id} (the `UpdateBudget` operationId).
+func (c *Client) UpdateBudget(ctx context.Context, budgetID string, body UpdateBudgetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBudgetRequest(c.Server, budgetID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ResetBudget Reset Budget
+//
+// Reset the current budget counter without changing its schedule or deleting usage facts.
+//
+// Corresponds with POST /api/v1/budgets/{budget_id}/reset (the `ResetBudget` operationId).
+func (c *Client) ResetBudget(ctx context.Context, budgetID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewResetBudgetRequest(c.Server, budgetID)
 	if err != nil {
 		return nil, err
 	}
@@ -36865,7 +37772,9 @@ func (c *Client) ReadSpanContent(ctx context.Context, traceID string, spanID str
 
 // CreateUploadWithBody Create Upload
 //
-// Repeating a request with the same `Idempotency-Key` and bytes returns the same upload.
+// Replaying the same `Idempotency-Key`, bytes, `filename`, and `content_type` returns the same upload.
+//
+// Reusing the key with different bytes, filename, or content type returns a conflict.
 //
 // Takes any type of body and a specified content type.
 //
@@ -40378,6 +41287,297 @@ func NewBrowserViewerRequest(server string, browserID string) (*http.Request, er
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/browsers/%s/viewer", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListBudgetsRequest constructs an http.Request for the ListBudgets method
+func NewListBudgetsRequest(server string, params *ListBudgetsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/budgets")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AgentID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "agent_id", *params.AgentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PrincipalID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "principal_id", *params.PrincipalID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateBudgetRequest calls the generic CreateBudget builder with application/json body
+func NewCreateBudgetRequest(server string, body CreateBudgetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateBudgetRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateBudgetRequestWithBody constructs an http.Request for the CreateBudget method, with any body, and a specified content type
+func NewCreateBudgetRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/budgets")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteBudgetRequest constructs an http.Request for the DeleteBudget method
+func NewDeleteBudgetRequest(server string, budgetID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "budget_id", budgetID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/budgets/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetBudgetRequest constructs an http.Request for the GetBudget method
+func NewGetBudgetRequest(server string, budgetID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "budget_id", budgetID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/budgets/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateBudgetRequest calls the generic UpdateBudget builder with application/json body
+func NewUpdateBudgetRequest(server string, budgetID string, body UpdateBudgetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateBudgetRequestWithBody(server, budgetID, "application/json", bodyReader)
+}
+
+// NewUpdateBudgetRequestWithBody constructs an http.Request for the UpdateBudget method, with any body, and a specified content type
+func NewUpdateBudgetRequestWithBody(server string, budgetID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "budget_id", budgetID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/budgets/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewResetBudgetRequest constructs an http.Request for the ResetBudget method
+func NewResetBudgetRequest(server string, budgetID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "budget_id", budgetID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/budgets/%s/reset", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}

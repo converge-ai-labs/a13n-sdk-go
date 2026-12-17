@@ -25,6 +25,7 @@ func (BrowserAttach) String() string             { return "BrowserAttach{[REDACT
 func (v BrowserAttach) GoString() string         { return v.String() }
 func (BrowserViewer) String() string             { return "BrowserViewer{[REDACTED]}" }
 func (v BrowserViewer) GoString() string         { return v.String() }
+func (m Budget) ETag() string                    { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m Connection) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (ConnectionCreate) String() string          { return "ConnectionCreate{[REDACTED]}" }
 func (v ConnectionCreate) GoString() string      { return v.String() }

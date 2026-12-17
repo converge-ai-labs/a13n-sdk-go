@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	a13n "github.com/converge-ai-labs/a13n-sdk-go"
@@ -70,7 +71,8 @@ const archiveConnectionURL = "https://acceptance.example/mcp"
 
 func verifyConnectionArchive(ctx context.Context, client *a13n.Client) {
 	var config a13n.ConnectionConfig
-	if err := config.FromMCPConfig(a13n.MCPConfig{URL: archiveConnectionURL}); err != nil {
+	prefix := a13n.ToolPrefixEnabled(false)
+	if err := config.FromMCPConfig(a13n.MCPConfig{URL: archiveConnectionURL, ToolPrefix: &prefix}); err != nil {
 		panic(err)
 	}
 	var raw a13n.RawResponse
@@ -80,6 +82,8 @@ func verifyConnectionArchive(ctx context.Context, client *a13n.Client) {
 		Type: "mcp", Name: fmt.Sprintf("go-sdk-archive-%d", time.Now().UnixNano()), Auth: &auth, Config: config,
 	}, capture))
 	check(created.ID != "" && !created.Archived && raw.ETag() == created.ETag(), "expected a new unarchived Connection and ETag")
+
+	verifyDiscoverySource(ctx, client, created.ID)
 
 	archive := true
 	updated := must(client.Connections.Handle(created.ID).Update(ctx, created.ETag(), a13n.ConnectionUpdate{Archived: &archive}, capture))
@@ -130,4 +134,44 @@ func verifyReadContracts(ctx context.Context, client *a13n.Client, run *a13n.Run
 		check(pricing.EffectivePricing.IsNull() && pricing.Source.IsNull(), "unpriced Model returned a rate or source")
 	}
 	fmt.Println("Run summary, Thread browsers, and Model pricing passed")
+}
+
+func verifyDiscoverySource(ctx context.Context, client *a13n.Client, id string) {
+	ids := []string{id}
+	catalog := must(client.Agents.Toolsets.List(ctx, &a13n.ListToolsetsParams{ConnectionIds: &ids}))
+	for _, source := range catalog.DiscoverySources {
+		if source.ID != id {
+			continue
+		}
+		prefix, present := source.DefaultToolPrefix.Get()
+		enabled, isBool := prefix.AsBool()
+		group, hasGroup := source.GroupName.Get()
+		check(present && isBool && !enabled, "discovery source did not preserve tool_prefix=false")
+		check(hasGroup && source.FallbackGroupName != nil && *source.FallbackGroupName == group && strings.HasPrefix(group, "conn-"), "discovery source omitted the raw-name fallback group")
+		fmt.Println("Toolset discovery, explicit false prefix, and fallback group passed")
+		return
+	}
+	panic("Toolset catalog omitted requested Connection discovery source")
+}
+
+func verifyModelCatalog(ctx context.Context, client *a13n.Client, offline bool) {
+	limit := 1
+	catalog := must(client.Models.Catalog.List(ctx, &a13n.GetModelCatalogParams{Limit: &limit}))
+	// Service can report an unavailable public catalog when external data is
+	// offline. Validate the envelope regardless and decode any returned item.
+	check(catalog.Status != nil && *catalog.Status != "" && catalog.Items != nil && len(catalog.Items) <= limit, "invalid Model catalog envelope")
+	if offline {
+		check(len(catalog.Items) == 1, "fixture Model catalog row missing")
+	}
+	for _, item := range catalog.Items {
+		model := must(item.AsCatalogModel())
+		check(model.Ref.Model != "" && model.Ref.Provider != "", "invalid detailed Model catalog row")
+		policy := model.Characteristics.AudioInput
+		if offline {
+			check(policy != nil && policy.MaxAudioBytes != nil && *policy.MaxAudioBytes == 4096, "fixture audio input policy did not decode")
+		} else if policy != nil && policy.MaxAudioBytes != nil {
+			check(*policy.MaxAudioBytes > 0, "invalid audio input limit in Model catalog")
+		}
+	}
+	fmt.Println("Model catalog listing and audio policy decoding passed")
 }

@@ -177,51 +177,57 @@ func TestRawContractUnions(t *testing.T) {
 		"AgentOverride-Output/properties/skill_sync/anyOf/0": SkillSync{},
 		"AgentOverride-Input/properties/tool_search":         AgentOverride_ToolSearch{},
 		"AgentOverride-Output/properties/tool_search":        AgentOverride_ToolSearch{},
-		"ApprovalDecision":                     ApprovalDecision{},
-		"AuthenticationCase/properties/equals": AuthenticationCase_Equals{},
-		"BrowserBindingInput-Input":            BrowserBindingInput{},
-		"CallResult":                           CallResult{},
-		"CollectorStatus/properties/state":     CollectorStatus_State{},
-		"ConnectionConfig":                     ConnectionConfig{},
-		"CpuLimit":                             CPULimit{},
+		"ApprovalDecision":                                    ApprovalDecision{},
+		"AuthenticationCase/properties/equals":                AuthenticationCase_Equals{},
+		"BudgetCreate/properties/limit_amount":                BudgetLimitAmount{},
+		"BudgetUpdate/properties/limit_amount":                BudgetLimitAmount{},
+		"ConnectionSelection/properties/tool_prefix":          ToolPrefix{},
+		"ConnectorConfig/properties/tool_prefix":              ToolPrefix{},
+		"DiscoverySource/properties/default_tool_prefix":      DefaultToolPrefix{},
+		"McpConfig/properties/tool_prefix":                    ToolPrefix{},
+		"BrowserBindingInput-Input":                           BrowserBindingInput{},
+		"CallResult":                                          CallResult{},
+		"CollectorStatus/properties/state":                    CollectorStatus_State{},
+		"ConnectionConfig":                                    ConnectionConfig{},
+		"CpuLimit":                                            CPULimit{},
 		"DynamicSubagents-Input/properties/default_thinking":  DynamicSubagents_DefaultThinking{},
 		"DynamicSubagents-Output/properties/default_thinking": DynamicSubagents_DefaultThinking{},
-		"EgressDestinations":                      EgressDestinations{},
-		"EnteredCredential":                       EnteredCredential{},
-		"EnvironmentQuery/properties/metric":      EnvironmentQuery_Metric{},
-		"GeometryChange/properties/size":          GeometryChange_Size{},
-		"IceServer/properties/urls":               IceServer_Urls{},
-		"ItemPage/properties/items/items":         ItemPage_Items_Item{},
-		"MemoryLimit":                             MemoryLimit{},
-		"ModelCatalogPage/properties/items/items": ModelCatalogPage_Items_Item{},
-		"OrganizationPolicy/properties/trigger":   OrganizationPolicy_Trigger{},
-		"OrganizationTarget":                      OrganizationTarget{},
-		"OutputAlternative":                       OutputAlternative{},
-		"OutputDefinition":                        OutputDefinition{},
-		"PanelQuery":                              PanelQuery{},
-		"Part":                                    Part{},
-		"RecipeOverrides/properties/volumes":      RecipeOverrides_Volumes{},
-		"RunEnvironment-Input":                    RunEnvironment{},
-		"RunEnvironment-Output":                   RunEnvironment{},
-		"RunView/properties/memory_mounts/items":  RunView_MemoryMounts_Item{},
-		"RunView/properties/pending":              RunView_Pending{},
-		"SandboxPolicy":                           SandboxPolicy{},
-		"SavedTarget":                             SavedTarget{},
-		"ScheduleRule":                            ScheduleRule{},
-		"SessionIsolation":                        SessionIsolation{},
-		"SkillCreate/properties/source":           SkillCreate_Source{},
-		"SkillManifest/properties/source":         SkillManifest_Source{},
-		"SkillRevisionCreate/properties/source":   SkillRevisionCreate_Source{},
-		"SkillRevisionSummary/properties/source":  SkillRevisionSummary_Source{},
-		"SkillTrigger":                            SkillTrigger{},
-		"SkillValidate/properties/source":         SkillValidate_Source{},
-		"SpanReadPage/properties/items/items":     SpanReadPage_Items_Item{},
-		"Target":                                  Target{},
-		"ThemeView/properties/description":        ThemeView_Description{},
-		"ThemeView/properties/label":              ThemeView_Label{},
-		"ToolPermissionSetting":                   ToolPermissionSetting{},
-		"ToolsetKey":                              ToolsetKey{},
-		"TypedQuery/properties/metric":            TypedQuery_Metric{},
+		"EgressDestinations":                                  EgressDestinations{},
+		"EnteredCredential":                                   EnteredCredential{},
+		"EnvironmentQuery/properties/metric":                  EnvironmentQuery_Metric{},
+		"GeometryChange/properties/size":                      GeometryChange_Size{},
+		"IceServer/properties/urls":                           IceServer_Urls{},
+		"ItemPage/properties/items/items":                     ItemPage_Items_Item{},
+		"MemoryLimit":                                         MemoryLimit{},
+		"ModelCatalogPage/properties/items/items":             ModelCatalogPage_Items_Item{},
+		"OrganizationPolicy/properties/trigger":               OrganizationPolicy_Trigger{},
+		"OrganizationTarget":                                  OrganizationTarget{},
+		"OutputAlternative":                                   OutputAlternative{},
+		"OutputDefinition":                                    OutputDefinition{},
+		"PanelQuery":                                          PanelQuery{},
+		"Part":                                                Part{},
+		"RecipeOverrides/properties/volumes":                  RecipeOverrides_Volumes{},
+		"RunEnvironment-Input":                                RunEnvironment{},
+		"RunEnvironment-Output":                               RunEnvironment{},
+		"RunView/properties/memory_mounts/items":              RunView_MemoryMounts_Item{},
+		"RunView/properties/pending":                          RunView_Pending{},
+		"SandboxPolicy":                                       SandboxPolicy{},
+		"SavedTarget":                                         SavedTarget{},
+		"ScheduleRule":                                        ScheduleRule{},
+		"SessionIsolation":                                    SessionIsolation{},
+		"SkillCreate/properties/source":                       SkillCreate_Source{},
+		"SkillManifest/properties/source":                     SkillManifest_Source{},
+		"SkillRevisionCreate/properties/source":               SkillRevisionCreate_Source{},
+		"SkillRevisionSummary/properties/source":              SkillRevisionSummary_Source{},
+		"SkillTrigger":                                        SkillTrigger{},
+		"SkillValidate/properties/source":                     SkillValidate_Source{},
+		"SpanReadPage/properties/items/items":                 SpanReadPage_Items_Item{},
+		"Target":                                              Target{},
+		"ThemeView/properties/description":                    ThemeView_Description{},
+		"ThemeView/properties/label":                          ThemeView_Label{},
+		"ToolPermissionSetting":                               ToolPermissionSetting{},
+		"ToolsetKey":                                          ToolsetKey{},
+		"TypedQuery/properties/metric":                        TypedQuery_Metric{},
 	}
 	session := map[string]any{
 		"AgentOverride/properties/lazy_environment":    sessionstream.AgentOverride_LazyEnvironment{},
@@ -231,6 +237,7 @@ func TestRawContractUnions(t *testing.T) {
 		"CallResult":                                   sessionstream.CallResult{},
 		"DynamicSubagents/properties/default_thinking": sessionstream.DynamicSubagents_DefaultThinking{},
 		"EgressDestinations":                           sessionstream.EgressDestinations{},
+		"ConnectionSelection/properties/tool_prefix":   ToolPrefix{},
 		"ItemChange":                                   ItemChange{},
 		"OutputAlternative":                            sessionstream.OutputAlternative{},
 		"OutputDefinition":                             sessionstream.OutputDefinition{},
@@ -298,6 +305,7 @@ func TestRawContractUnions(t *testing.T) {
 		check("session/$defs/"+path, typ)
 	}
 	check("thread/$defs/ItemChange", ItemChange{})
+	check("realtime/$defs/DesktopOverlaySnapshot/properties/items/items", OverlayItem{})
 	for path, typ := range input {
 		check("openapi/paths/"+path+"/requestBody/content/application/json/schema", typ)
 	}
@@ -312,6 +320,17 @@ func TestRawContractUnions(t *testing.T) {
 
 func (s unionCase) checkBinding(t *testing.T, typ reflect.Type) {
 	t.Helper()
+	if typ == reflect.TypeFor[BudgetLimitAmount]() || typ == reflect.TypeFor[ToolPrefix]() || typ == reflect.TypeFor[DefaultToolPrefix]() {
+		for _, branch := range s.schema.branches() {
+			expected := marshalContract(t, s.sample(t, branch, 0))
+			value := reflect.New(typ).Interface()
+			if err := json.Unmarshal(expected, value); err != nil {
+				t.Fatal(err)
+			}
+			assertContractJSON(t, marshalContract(t, value), expected)
+		}
+		return
+	}
 	type methods struct{ as, from, merge reflect.Method }
 	var helpers []methods
 	ptr := reflect.PointerTo(typ)
@@ -357,9 +376,15 @@ func (s unionCase) checkBinding(t *testing.T, typ reflect.Type) {
 			writerInput := reflect.New(value.Elem().Type()).Elem()
 			writerInput.Set(value.Elem())
 			field := s.schema.Discriminator.PropertyName
-			if field != "" {
-				// From and Merge must insert the raw contract's tag even when
-				// the concrete value never supplied its discriminator.
+			tags := 0
+			for _, target := range s.schema.Discriminator.Mapping {
+				if target == branch.Ref {
+					tags++
+				}
+			}
+			if field != "" && tags <= 1 {
+				// Each unambiguous writer supplies its tag. A shared variant
+				// requires a particular tag from the caller.
 				for i := range writerInput.NumField() {
 					if strings.Split(writerInput.Type().Field(i).Tag.Get("json"), ",")[0] == field {
 						writerInput.Field(i).SetZero()

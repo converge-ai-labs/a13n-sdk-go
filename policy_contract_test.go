@@ -208,6 +208,8 @@ func invokeContractOperation(call reflect.Value, opts ...RequestOption) error {
 		switch {
 		case typeOf.Kind() == reflect.String:
 			arg = append(arg, reflect.ValueOf(`"contract:1"`).Convert(typeOf))
+		case typeOf == reflect.TypeFor[BudgetCreate]():
+			arg = append(arg, reflect.ValueOf(BudgetCreate{LimitAmount: BudgetLimitNumber(25)}))
 		case typeOf == reflect.TypeFor[UploadFile]():
 			arg = append(arg, reflect.ValueOf(UploadFile{Filename: "fixture.txt", Body: strings.NewReader("fixture")}))
 		case typeOf == reflect.TypeFor[io.Reader]():

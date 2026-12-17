@@ -238,3 +238,145 @@ func TestRealtimeRefusalRetainsAPIError(t *testing.T) {
 		t.Fatalf("refusal evidence was lost: %v", err)
 	}
 }
+
+const clearedOverlay = `{"revision":2,"target":null,"items":[],"virtual_cursor":null,"ttl_ms":null}`
+const populatedOverlay = `{"revision":3,"target":{"mount":"workspace","target_id":"desktop","share_epoch":7},"virtual_cursor":{"x":80,"y":70,"action":"move"},"ttl_ms":0,"items":[` +
+	`{"kind":"point","id":"p","label":null,"tone":"accent","x":10,"y":11},` +
+	`{"kind":"label","id":"l","label":null,"tone":"info","x":20,"y":21,"text":"Look"},` +
+	`{"kind":"box","id":"b","label":"Area","tone":"warning","x":30,"y":31,"width":32,"height":33},` +
+	`{"kind":"ellipse","id":"e","label":null,"tone":"success","x":40,"y":41,"width":42,"height":43},` +
+	`{"kind":"arrow","id":"a","label":null,"tone":"accent","x1":50,"y1":51,"x2":52,"y2":53}]}`
+
+func TestRealtimeDesktopOverlay(t *testing.T) {
+	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{"a13n.realtime.v1"}})
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		defer conn.CloseNow()
+		for _, raw := range []string{clearedOverlay, populatedOverlay, "null"} {
+			if err := conn.Write(r.Context(), websocket.MessageText, []byte(`{"type":"desktop_overlay","snapshot":`+raw+`}`)); err != nil {
+				t.Error(err)
+				return
+			}
+		}
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	socket, err := c.Realtime.Connect(ctx, &a13n.RealtimeSessionTicket{Ticket: "test-ticket", RunID: "run", Subprotocol: "a13n.realtime.v1", WebsocketPath: "/api/v1/workspaces/ws/realtime"})
+	socket = must(t, socket, err)
+	defer socket.Close()
+	clear, err := socket.Receive(ctx)
+	clear = must(t, clear, err)
+	if clear.Type != a13n.RealtimeDesktopOverlay || clear.DesktopOverlay == nil || clear.DesktopOverlay.Type != a13n.DesktopOverlayFrameTypeDesktopOverlay {
+		t.Fatalf("missing desktop overlay: %+v", clear)
+	}
+	snapshot := clear.DesktopOverlay.Snapshot
+	if snapshot.Revision != 2 || snapshot.Items == nil || len(snapshot.Items) != 0 || snapshot.Target != nil || snapshot.VirtualCursor != nil || snapshot.TTLMs != nil {
+		t.Fatalf("invalid cleared desktop overlay: %+v", snapshot)
+	}
+	frame, err := socket.Receive(ctx)
+	frame = must(t, frame, err)
+	if frame.Type != a13n.RealtimeDesktopOverlay || frame.DesktopOverlay == nil {
+		t.Fatalf("missing desktop overlay: %+v", frame)
+	}
+	snapshot = frame.DesktopOverlay.Snapshot
+	if snapshot.Revision != 3 || snapshot.Target == nil || snapshot.Target.ShareEpoch != 7 || snapshot.VirtualCursor == nil || snapshot.VirtualCursor.X != 80 || snapshot.TTLMs == nil || *snapshot.TTLMs != 0 || len(snapshot.Items) != 5 {
+		t.Fatalf("invalid populated snapshot: %+v", snapshot)
+	}
+	for i, item := range snapshot.Items {
+		value, err := item.ValueByDiscriminator()
+		if err != nil {
+			t.Fatal(err)
+		}
+		tag, err := item.Discriminator()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []string{"point", "label", "box", "ellipse", "arrow"}[i]
+		if tag != want {
+			t.Fatalf("item %d discriminator: got %s, want %s", i, tag, want)
+		}
+		switch typed := value.(type) {
+		case a13n.OverlayPoint:
+			if want != "point" || typed.X != 10 || !typed.Label.IsNull() {
+				t.Fatal(typed)
+			}
+		case a13n.OverlayLabel:
+			if want != "label" || typed.Text != "Look" {
+				t.Fatal(typed)
+			}
+		case a13n.OverlayShape:
+			if string(typed.Kind) != want || typed.Width == 0 || typed.Height == 0 {
+				t.Fatal(typed)
+			}
+			var roundtrip a13n.OverlayItem
+			if err := roundtrip.FromOverlayShape(typed); err != nil {
+				t.Fatal(err)
+			}
+			got, err := roundtrip.Discriminator()
+			if err != nil || got != want {
+				t.Fatalf("round-trip shape got %s, %v, want %s", got, err, want)
+			}
+		case a13n.OverlayArrow:
+			if want != "arrow" || typed.X2 != 52 {
+				t.Fatal(typed)
+			}
+		default:
+			t.Fatalf("unexpected item %T", value)
+		}
+	}
+	if _, err := socket.Receive(ctx); !errors.Is(err, a13n.ErrProtocol) {
+		t.Fatalf("accepted null desktop overlay snapshot: %v", err)
+	}
+}
+
+func TestSessionAndThreadOverlayCustomEvent(t *testing.T) {
+	ctx := context.Background()
+	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		if strings.Contains(r.URL.Path, "/threads/") {
+			_, _ = io.WriteString(w, "id: cursor-overlay\n")
+		}
+		_, _ = fmt.Fprintf(w, "event: delta\ndata: %s\n\n", `{"run_id":"run","thread_id":"thr","attempt":1,"sequence":2,"item":null,"event":{"type":"CUSTOM","name":"a13n.desktop.overlay","value":{"event":{"payload":`+populatedOverlay+`}}}}`)
+	})
+	check := func(event a13n.AGUIEvent) {
+		t.Helper()
+		custom, ok := event.(*a13n.CustomEvent)
+		if !ok || custom.Name != "a13n.desktop.overlay" {
+			t.Fatalf("unexpected event: %+v", event)
+		}
+		var envelope struct {
+			Event struct{ Payload a13n.DesktopOverlaySnapshot }
+		}
+		if err := json.Unmarshal(custom.Value, &envelope); err != nil || envelope.Event.Payload.Revision != 3 || len(envelope.Event.Payload.Items) != 5 {
+			t.Fatalf("overlay custom payload: %+v (%v)", envelope, err)
+		}
+	}
+	session, err := c.Sessions.Handle("ses").Stream(ctx)
+	session = must(t, session, err)
+	count := 0
+	for frame, err := range session.Events() {
+		delta, ok := must(t, frame, err).(*a13n.SessionDeltaFrame)
+		if !ok || delta.Item != nil {
+			t.Fatalf("expected a transient Session delta, got %+v", frame)
+		}
+		check(delta.AGUI)
+		count++
+	}
+	thread, err := c.Threads.Handle("thr").Stream(ctx, nil)
+	thread = must(t, thread, err)
+	for frame, err := range thread.Events() {
+		delta, ok := must(t, frame, err).(a13n.DeltaFrame)
+		if !ok || delta.Item != nil || delta.Cursor() != "cursor-overlay" {
+			t.Fatalf("expected a cursor-bearing transient Thread delta, got %+v", frame)
+		}
+		event, err := delta.AGUI()
+		check(must(t, event, err))
+		count++
+	}
+	if count != 2 {
+		t.Fatalf("got %d custom events, want both streams", count)
+	}
+}

@@ -19,6 +19,7 @@ type writeFixture struct {
 	file       a13n.MemoryFile
 	schedule   a13n.Schedule
 	connection a13n.Connection
+	budget     a13n.Budget
 }
 
 func (f *writeFixture) serve(w http.ResponseWriter, r *http.Request, write func(int, any)) bool {
@@ -129,7 +130,11 @@ func (f *writeFixture) serve(w http.ResponseWriter, r *http.Request, write func(
 			break
 		}
 		config, err := body.Config.AsMCPConfig()
-		if err != nil || config.URL != archiveConnectionURL {
+		if err != nil || config.URL != archiveConnectionURL || config.ToolPrefix == nil {
+			invalid()
+			break
+		}
+		if enabled, ok := config.ToolPrefix.AsBool(); !ok || enabled {
 			invalid()
 			break
 		}
@@ -161,6 +166,73 @@ func (f *writeFixture) serve(w http.ResponseWriter, r *http.Request, write func(
 			items = append(items, f.connection)
 		}
 		write(200, a13n.Page[a13n.Connection]{Items: items})
+	case path == "/toolsets" && r.Method == "GET":
+		if f.connection.Archived || r.URL.Query().Get("connection_ids") != f.connection.ID || f.connection.ID == "" {
+			invalid()
+			break
+		}
+		write(200, json.RawMessage(`{"items":[],"discovery_defaults":{},"discovery_sources":[{"id":"conn","kind":"connections","display_name":"Fixture","description":"Fixture tools","default_tool_prefix":false,"fallback_group_name":"conn-fallback","group_name":"conn-fallback"}]}`))
+	case path == "/budgets" && r.Method == "POST":
+		var body struct {
+			Scope  a13n.BudgetScope  `json:"scope"`
+			Period a13n.BudgetPeriod `json:"period"`
+			Metric a13n.BudgetMetric `json:"metric"`
+			Mode   a13n.BudgetMode   `json:"mode"`
+			Limit  json.RawMessage   `json:"limit_amount"`
+		}
+		if json.NewDecoder(r.Body).Decode(&body) != nil || body.Scope != a13n.BudgetScopeWorkspace || body.Period != a13n.BudgetPeriodMonth || body.Metric != a13n.BudgetMetricUsd || body.Mode != a13n.BudgetModeNotify || string(body.Limit) != `"25.50"` || f.budget.ID != "" {
+			invalid()
+			break
+		}
+		f.budget = a13n.Budget{ID: "budget", Scope: body.Scope, Period: body.Period, Metric: body.Metric, Mode: body.Mode, Enabled: true, LimitAmount: "25.500000", SpentAmount: "0.20", WarningPercent: a13n.Some(80), Version: 1}
+		tagged(201, f.budget)
+	case path == "/budgets" && r.Method == "GET":
+		if r.URL.Query().Get("scope") != "workspace" {
+			invalid()
+			break
+		}
+		items := []a13n.Budget{}
+		if f.budget.ID != "" {
+			items = append(items, f.budget)
+		}
+		write(200, a13n.Page[a13n.Budget]{Items: items})
+	case path == "/budgets/budget" || path == "/budgets/budget/reset":
+		if f.budget.ID == "" {
+			notFound()
+			break
+		}
+		switch {
+		case path == "/budgets/budget" && r.Method == "GET":
+			tagged(200, f.budget)
+		case path == "/budgets/budget" && r.Method == "PATCH":
+			if !cas(f.budget.ETag()) {
+				break
+			}
+			var body map[string]json.RawMessage
+			if json.NewDecoder(r.Body).Decode(&body) != nil || len(body) != 2 || string(body["limit_amount"]) != "50" || string(body["warning_percent"]) != "null" {
+				invalid()
+				break
+			}
+			f.budget.LimitAmount = "50.000000"
+			f.budget.WarningPercent = a13n.Null[int]()
+			f.budget.Version++
+			tagged(200, f.budget)
+		case path == "/budgets/budget/reset" && r.Method == "POST":
+			if cas(f.budget.ETag()) {
+				f.budget.EffectiveStart = time.Now().UTC()
+				f.budget.LastResetAt = a13n.Some(f.budget.EffectiveStart)
+				f.budget.SpentAmount = "0"
+				f.budget.Version++
+				tagged(200, f.budget)
+			}
+		case path == "/budgets/budget" && r.Method == "DELETE":
+			if cas(f.budget.ETag()) {
+				f.budget = a13n.Budget{}
+				w.WriteHeader(http.StatusNoContent)
+			}
+		default:
+			notFound()
+		}
 	case path == "/memories" && r.Method == "POST":
 		var body a13n.MemoryCreate
 		if json.NewDecoder(r.Body).Decode(&body) != nil || body.Name == "" {
@@ -246,4 +318,13 @@ func (f *writeFixture) serve(w http.ResponseWriter, r *http.Request, write func(
 		return false
 	}
 	return true
+}
+
+// The workspace auth fixture calls this after checking the caller's scope.
+func serveModelCatalogFixture(r *http.Request, write func(int, any)) {
+	if r.URL.Query().Get("limit") != "1" {
+		write(400, map[string]any{"error": map[string]string{"code": "invalid_argument"}})
+		return
+	}
+	write(200, json.RawMessage(`{"items":[{"ref":{"model":"scripted","provider":"fixture"},"characteristics":{"audio_input":{"max_audio_bytes":4096}}}],"next_cursor":null,"status":"ready"}`))
 }
