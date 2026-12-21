@@ -28,7 +28,7 @@ func TestSessionFramesCitationsFragmentsAndReconnect(t *testing.T) {
 		if request > 1 {
 			return
 		}
-		for event, data := range map[string]string{"items": `{"run_id":"run","thread_id":"thr","first":0,"items":[],"complete":false}`, "gap": `{"run_id":"run","thread_id":"thr"}`, "app_ready": `{"run_id":"run","thread_id":"thr","apps":[]}`, "schedule": `{"session_id":"ses","schedule_id":"sch","configuration":{},"progress":{}}`, "occurrence": `{"session_id":"ses","schedule_id":"sch","occurrence":{"id":"occ"}}`, "interactions": `{"thread_id":"thr","requests":[]}`} {
+		for event, data := range map[string]string{"items": `{"run_id":"run","thread_id":"thr","first":0,"items":[],"complete":false}`, "gap": `{"run_id":"run","thread_id":"thr"}`, "app_ready": `{"run_id":"run","thread_id":"thr","apps":[]}`, "schedule": `{"session_id":"ses","schedule_id":"sch","configuration":{},"progress":{}}`, "occurrence": `{"session_id":"ses","schedule_id":"sch","occurrence":{"id":"occ","status":"submitted"}}`, "interactions": `{"thread_id":"thr","requests":[]}`} {
 			_, _ = fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event, data)
 		}
 		original := `{"type":"CUSTOM","name":"a13n.text_citations","value":{"event":{"message_id":"m","replace":true,"citations":[{"sources":[{"kind":"web","url":"https://example.com/"}]}]}}}`
@@ -223,6 +223,100 @@ func TestSessionRejectsMalformedKnownFrame(t *testing.T) {
 			}
 			if !rejected {
 				t.Fatal("malformed frame silently dropped")
+			}
+		})
+	}
+}
+
+func TestSessionStreamWideIntegerFields(t *testing.T) {
+	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = io.WriteString(w, "event: thread\ndata: "+`{"thread":{"id":"thr"},"entries":[],"last_run":null,"current_run":{"id":"run","environment_mounts":[{"environment_id":"env","name":"workspace","session_configuration":{"lifecycle":{"idle_timeout_ms":2592000000,"max_lifetime_ms":18446744073709551615},"isolation":{"mode":"vm","memory_mib":4294967295}}}]}}`+"\n\n")
+	})
+	stream, err := c.Sessions.Handle("ses").Stream(context.Background())
+	stream = must(t, stream, err)
+	count := 0
+	for frame, err := range stream.Events() {
+		if err != nil {
+			t.Fatal(err)
+		}
+		count++
+		thread, ok := frame.(*a13n.SessionThreadFrame)
+		if !ok {
+			t.Fatalf("got frame %T, want thread", frame)
+		}
+		run, ok := thread.CurrentRun.Get()
+		if !ok || len(run.EnvironmentMounts) != 1 || run.EnvironmentMounts[0].SessionConfiguration == nil {
+			t.Fatalf("missing mounted Session configuration: %+v", run)
+		}
+		configuration := run.EnvironmentMounts[0].SessionConfiguration
+		lifecycle, ok := configuration.Lifecycle.Get()
+		lifetime, hasLifetime := lifecycle.MaxLifetimeMs.Get()
+		if !ok || lifecycle.IdleTimeoutMs != uint64(2592000000) || !hasLifetime || lifetime != uint64(1<<64-1) {
+			t.Fatalf("invalid lifecycle policy: %+v", lifecycle)
+		}
+		isolation, ok := configuration.Isolation.Get()
+		if !ok {
+			t.Fatal("missing VM isolation")
+		}
+		vm, err := isolation.AsVMIsolation()
+		if err != nil || vm.MemoryMib != uint32(1<<32-1) {
+			t.Fatalf("invalid VM isolation: %+v, %v", vm, err)
+		}
+	}
+	if count != 1 {
+		t.Fatalf("got %d frames, want 1", count)
+	}
+}
+
+func TestSessionOccurrenceStatus(t *testing.T) {
+	for _, tc := range []struct {
+		name, statusField string
+		wantStatus        string
+	}{
+		{name: "unknown nonempty status", statusField: `,"status":"deferred"`, wantStatus: "deferred"},
+		{name: "missing status"},
+		{name: "empty status", statusField: `,"status":""`},
+		{name: "non-string status", statusField: `,"status":123`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "text/event-stream")
+				_, _ = fmt.Fprintf(w, "event: occurrence\ndata: {\"session_id\":\"ses\",\"schedule_id\":\"sch\",\"occurrence\":{\"id\":\"occ\"%s}}\n\n", tc.statusField)
+				_, _ = io.WriteString(w, "event: gap\ndata: {\"run_id\":\"run\",\"thread_id\":\"thr\"}\n\n")
+			})
+			stream, err := c.Sessions.Handle("ses").Stream(context.Background())
+			stream = must(t, stream, err)
+			count := 0
+			for frame, err := range stream.Events() {
+				count++
+				if tc.wantStatus == "" {
+					if frame != nil || !errors.Is(err, a13n.ErrProtocol) {
+						t.Fatalf("got frame %v, error %v; want ErrProtocol", frame, err)
+					}
+					continue
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				switch count {
+				case 1:
+					occurrence, ok := frame.(*a13n.SessionOccurrenceFrame)
+					if !ok || occurrence.Occurrence.ID != "occ" || string(occurrence.Occurrence.Status) != tc.wantStatus {
+						t.Fatalf("did not preserve occurrence status: %+v", frame)
+					}
+				case 2:
+					if _, ok := frame.(*a13n.SessionGapFrame); !ok {
+						t.Fatalf("expected subsequent gap frame, got %+v", frame)
+					}
+				}
+			}
+			wantCount := 1
+			if tc.wantStatus != "" {
+				wantCount = 2
+			}
+			if count != wantCount {
+				t.Fatalf("got %d stream results, want %d", count, wantCount)
 			}
 		})
 	}

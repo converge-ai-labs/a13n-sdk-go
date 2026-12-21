@@ -47,7 +47,7 @@ def repository(tmp_path: Path) -> Path:
     return tmp_path
 
 
-@pytest.mark.parametrize("version", ["1.2.3", "0.0.0", "12.30.40-rc.21"])
+@pytest.mark.parametrize("version", ["1.0.0", "0.0.0", "12.30.40-rc.21"])
 def test_canonical_versions(version: str) -> None:
     assert parse_release_version(version).canonical == version
     assert release_tag(COMPONENT, version).endswith(version)
@@ -210,10 +210,25 @@ def test_release_requires_successful_owned_main_ci(repository: Path, state: str)
     assert (result.returncode == 0) == (state == "success"), result.stderr
 
 
+def test_first_stable_release_cli(repository: Path) -> None:
+    git(repository, "tag", "release/a13n/go/1.0.0")
+    env = {**os.environ, "GITHUB_REPOSITORY": "owner/repo"}
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS / "create-github-release.py"), COMPONENT, "1.0.0", "Go SDK 1.0.0", "--dry-run"],
+        cwd=repository,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "Initial release for the a13n SDK for Go." in result.stdout
+
+
 def test_go_has_no_versioned_manifest(tmp_path: Path) -> None:
     manifest = tmp_path / "go.mod"
     original = (ROOT / "go.mod").read_bytes()
     manifest.write_bytes(original)
+    assert prepare_component_version(tmp_path, COMPONENT, "1.0.0") == ()
     assert prepare_component_version(tmp_path, COMPONENT, "1.2.3-rc.4") == ()
     assert manifest.read_bytes() == original
     with pytest.raises(ValueError, match="requires Go module"):

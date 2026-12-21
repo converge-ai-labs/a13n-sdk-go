@@ -8111,7 +8111,7 @@ type Browse struct {
 	Action        BrowseAction    `json:"action"`
 	Binding       opt.Opt[string] `json:"binding,omitzero"`
 	EnvironmentID string          `json:"environment_id"`
-	Offset        *int            `json:"offset,omitempty"`
+	Offset        *int64          `json:"offset,omitempty"`
 	Path          string          `json:"path"`
 }
 
@@ -8504,18 +8504,18 @@ type Certainty string
 // CgroupMetrics defines model for CgroupMetrics.
 type CgroupMetrics struct {
 	CPUMax                   opt.Opt[CPULimit]    `json:"cpu_max,omitzero"`
-	CPUPeriodsTotal          opt.Opt[int]         `json:"cpu_periods_total,omitzero"`
-	CPUSystemUsec            opt.Opt[int]         `json:"cpu_system_usec,omitzero"`
-	CPUThrottledPeriodsTotal opt.Opt[int]         `json:"cpu_throttled_periods_total,omitzero"`
-	CPUThrottledUsec         opt.Opt[int]         `json:"cpu_throttled_usec,omitzero"`
-	CPUUsageUsec             opt.Opt[int]         `json:"cpu_usage_usec,omitzero"`
-	CPUUserUsec              opt.Opt[int]         `json:"cpu_user_usec,omitzero"`
+	CPUPeriodsTotal          opt.Opt[uint64]      `json:"cpu_periods_total,omitzero"`
+	CPUSystemUsec            opt.Opt[uint64]      `json:"cpu_system_usec,omitzero"`
+	CPUThrottledPeriodsTotal opt.Opt[uint64]      `json:"cpu_throttled_periods_total,omitzero"`
+	CPUThrottledUsec         opt.Opt[uint64]      `json:"cpu_throttled_usec,omitzero"`
+	CPUUsageUsec             opt.Opt[uint64]      `json:"cpu_usage_usec,omitzero"`
+	CPUUserUsec              opt.Opt[uint64]      `json:"cpu_user_usec,omitzero"`
 	Io                       opt.Opt[DiskMetrics] `json:"io,omitzero"`
-	MemoryCurrentBytes       opt.Opt[int]         `json:"memory_current_bytes,omitzero"`
+	MemoryCurrentBytes       opt.Opt[uint64]      `json:"memory_current_bytes,omitzero"`
 	MemoryEvents             MemoryEvents         `json:"memory_events"`
 	MemoryMax                opt.Opt[MemoryLimit] `json:"memory_max,omitzero"`
-	PidsCurrent              opt.Opt[int]         `json:"pids_current,omitzero"`
-	PidsLimit                opt.Opt[int]         `json:"pids_limit,omitzero"`
+	PidsCurrent              opt.Opt[uint64]      `json:"pids_current,omitzero"`
+	PidsLimit                opt.Opt[uint64]      `json:"pids_limit,omitzero"`
 	PidsUnlimited            opt.Opt[bool]        `json:"pids_unlimited,omitzero"`
 	Pressure                 Pressures            `json:"pressure"`
 }
@@ -8750,9 +8750,9 @@ type ConnectionFailureReason string
 
 // ConnectionMetrics defines model for ConnectionMetrics.
 type ConnectionMetrics struct {
-	TCPStates  *map[string]int `json:"tcp_states,omitempty"`
-	TCPTotal   opt.Opt[int]    `json:"tcp_total,omitzero"`
-	UDPSockets opt.Opt[int]    `json:"udp_sockets,omitzero"`
+	TCPStates  *map[string]uint64 `json:"tcp_states,omitempty"`
+	TCPTotal   opt.Opt[uint64]    `json:"tcp_total,omitzero"`
+	UDPSockets opt.Opt[uint64]    `json:"udp_sockets,omitzero"`
 }
 
 // ConnectionPage defines model for ConnectionPage.
@@ -9096,11 +9096,11 @@ type CronScheduleType string
 
 // DaemonMetrics defines model for DaemonMetrics.
 type DaemonMetrics struct {
-	Connections         int          `json:"connections"`
-	Processes           opt.Opt[int] `json:"processes,omitzero"`
-	RetainedOutputBytes opt.Opt[int] `json:"retained_output_bytes,omitzero"`
-	Sessions            int          `json:"sessions"`
-	Transfers           opt.Opt[int] `json:"transfers,omitzero"`
+	Connections         uint64          `json:"connections"`
+	Processes           opt.Opt[uint64] `json:"processes,omitzero"`
+	RetainedOutputBytes opt.Opt[uint64] `json:"retained_output_bytes,omitzero"`
+	Sessions            uint64          `json:"sessions"`
+	Transfers           opt.Opt[uint64] `json:"transfers,omitzero"`
 }
 
 // DailyUsage defines model for DailyUsage.
@@ -9496,9 +9496,9 @@ type DirectResultStatus string
 
 // Directory defines model for Directory.
 type Directory struct {
-	Binding    string       `json:"binding"`
-	Entries    []Entry      `json:"entries"`
-	NextOffset opt.Opt[int] `json:"next_offset"`
+	Binding    string         `json:"binding"`
+	Entries    []Entry        `json:"entries"`
+	NextOffset opt.Opt[int64] `json:"next_offset"`
 }
 
 // DisabledSandbox defines model for DisabledSandbox.
@@ -9528,16 +9528,16 @@ type DiscoverySourceKind string
 
 // DiskIoMetrics defines model for DiskIoMetrics.
 type DiskIoMetrics struct {
-	BusyTimeMs      opt.Opt[int] `json:"busy_time_ms,omitzero"`
-	Identity        string       `json:"identity"`
-	InProgress      opt.Opt[int] `json:"in_progress,omitzero"`
-	ReadBytes       opt.Opt[int] `json:"read_bytes,omitzero"`
-	ReadOperations  opt.Opt[int] `json:"read_operations,omitzero"`
-	ReadTimeMs      opt.Opt[int] `json:"read_time_ms,omitzero"`
-	WeightedTimeMs  opt.Opt[int] `json:"weighted_time_ms,omitzero"`
-	WriteOperations opt.Opt[int] `json:"write_operations,omitzero"`
-	WriteTimeMs     opt.Opt[int] `json:"write_time_ms,omitzero"`
-	WrittenBytes    opt.Opt[int] `json:"written_bytes,omitzero"`
+	BusyTimeMs      opt.Opt[uint64] `json:"busy_time_ms,omitzero"`
+	Identity        string          `json:"identity"`
+	InProgress      opt.Opt[uint64] `json:"in_progress,omitzero"`
+	ReadBytes       opt.Opt[uint64] `json:"read_bytes,omitzero"`
+	ReadOperations  opt.Opt[uint64] `json:"read_operations,omitzero"`
+	ReadTimeMs      opt.Opt[uint64] `json:"read_time_ms,omitzero"`
+	WeightedTimeMs  opt.Opt[uint64] `json:"weighted_time_ms,omitzero"`
+	WriteOperations opt.Opt[uint64] `json:"write_operations,omitzero"`
+	WriteTimeMs     opt.Opt[uint64] `json:"write_time_ms,omitzero"`
+	WrittenBytes    opt.Opt[uint64] `json:"written_bytes,omitzero"`
 }
 
 // DiskMetrics defines model for DiskMetrics.
@@ -10110,12 +10110,12 @@ type FilesystemInventory struct {
 
 // FilesystemMetrics defines model for FilesystemMetrics.
 type FilesystemMetrics struct {
-	AvailableBytes  int          `json:"available_bytes"`
-	AvailableInodes opt.Opt[int] `json:"available_inodes,omitzero"`
-	FreeBytes       int          `json:"free_bytes"`
-	FreeInodes      opt.Opt[int] `json:"free_inodes,omitzero"`
-	TotalBytes      int          `json:"total_bytes"`
-	TotalInodes     opt.Opt[int] `json:"total_inodes,omitzero"`
+	AvailableBytes  uint64          `json:"available_bytes"`
+	AvailableInodes opt.Opt[uint64] `json:"available_inodes,omitzero"`
+	FreeBytes       uint64          `json:"free_bytes"`
+	FreeInodes      opt.Opt[uint64] `json:"free_inodes,omitzero"`
+	TotalBytes      uint64          `json:"total_bytes"`
+	TotalInodes     opt.Opt[uint64] `json:"total_inodes,omitzero"`
 }
 
 // FilesystemObservation defines model for FilesystemObservation.
@@ -10693,8 +10693,8 @@ type LifecycleKind string
 // LimitedCPULimit defines model for LimitedCpuLimit.
 type LimitedCPULimit struct {
 	Kind       LimitedCPULimitKind `json:"kind"`
-	PeriodUsec int                 `json:"period_usec"`
-	QuotaUsec  int                 `json:"quota_usec"`
+	PeriodUsec uint64              `json:"period_usec"`
+	QuotaUsec  uint64              `json:"quota_usec"`
 }
 
 // LimitedCPULimitKind defines model for LimitedCPULimit.Kind.
@@ -10702,7 +10702,7 @@ type LimitedCPULimitKind string
 
 // LimitedMemoryLimit defines model for LimitedMemoryLimit.
 type LimitedMemoryLimit struct {
-	Bytes int                    `json:"bytes"`
+	Bytes uint64                 `json:"bytes"`
 	Kind  LimitedMemoryLimitKind `json:"kind"`
 }
 
@@ -11029,12 +11029,12 @@ type MemoryCreate struct {
 
 // MemoryEvents defines model for MemoryEvents.
 type MemoryEvents struct {
-	High         opt.Opt[int] `json:"high,omitzero"`
-	Low          opt.Opt[int] `json:"low,omitzero"`
-	Max          opt.Opt[int] `json:"max,omitzero"`
-	Oom          opt.Opt[int] `json:"oom,omitzero"`
-	OomGroupKill opt.Opt[int] `json:"oom_group_kill,omitzero"`
-	OomKill      opt.Opt[int] `json:"oom_kill,omitzero"`
+	High         opt.Opt[uint64] `json:"high,omitzero"`
+	Low          opt.Opt[uint64] `json:"low,omitzero"`
+	Max          opt.Opt[uint64] `json:"max,omitzero"`
+	Oom          opt.Opt[uint64] `json:"oom,omitzero"`
+	OomGroupKill opt.Opt[uint64] `json:"oom_group_kill,omitzero"`
+	OomKill      opt.Opt[uint64] `json:"oom_kill,omitzero"`
 }
 
 // MemoryFile defines model for MemoryFile.
@@ -11366,16 +11366,16 @@ type MetricsApplicationCollection string
 // MetricsSample defines model for MetricsSample.
 type MetricsSample struct {
 	CgroupV2             opt.Opt[CgroupMetrics]            `json:"cgroup_v2,omitzero"`
-	CollectionDurationMs int                               `json:"collection_duration_ms"`
+	CollectionDurationMs uint64                            `json:"collection_duration_ms"`
 	Connections          opt.Opt[ConnectionMetrics]        `json:"connections,omitzero"`
 	Daemon               opt.Opt[DaemonMetrics]            `json:"daemon,omitzero"`
 	Disks                opt.Opt[DiskMetrics]              `json:"disks,omitzero"`
 	Filesystems          *map[string]FilesystemObservation `json:"filesystems,omitempty"`
 	LocalFilesystems     opt.Opt[FilesystemInventory]      `json:"local_filesystems,omitzero"`
 	Network              opt.Opt[NetworkMetrics]           `json:"network,omitzero"`
-	SampleAgeMs          int                               `json:"sample_age_ms"`
+	SampleAgeMs          uint64                            `json:"sample_age_ms"`
 	SampledAt            time.Time                         `json:"sampled_at"`
-	Sequence             int                               `json:"sequence"`
+	Sequence             uint64                            `json:"sequence"`
 	System               SystemMetrics                     `json:"system"`
 }
 
@@ -11634,15 +11634,15 @@ type NativeToolSearchMode string
 
 // NetworkInterfaceMetrics defines model for NetworkInterfaceMetrics.
 type NetworkInterfaceMetrics struct {
-	Identity           string       `json:"identity"`
-	ReceiveDrops       opt.Opt[int] `json:"receive_drops,omitzero"`
-	ReceiveErrors      opt.Opt[int] `json:"receive_errors,omitzero"`
-	ReceivedBytes      opt.Opt[int] `json:"received_bytes,omitzero"`
-	ReceivedPackets    opt.Opt[int] `json:"received_packets,omitzero"`
-	TransmitDrops      opt.Opt[int] `json:"transmit_drops,omitzero"`
-	TransmitErrors     opt.Opt[int] `json:"transmit_errors,omitzero"`
-	TransmittedBytes   opt.Opt[int] `json:"transmitted_bytes,omitzero"`
-	TransmittedPackets opt.Opt[int] `json:"transmitted_packets,omitzero"`
+	Identity           string          `json:"identity"`
+	ReceiveDrops       opt.Opt[uint64] `json:"receive_drops,omitzero"`
+	ReceiveErrors      opt.Opt[uint64] `json:"receive_errors,omitzero"`
+	ReceivedBytes      opt.Opt[uint64] `json:"received_bytes,omitzero"`
+	ReceivedPackets    opt.Opt[uint64] `json:"received_packets,omitzero"`
+	TransmitDrops      opt.Opt[uint64] `json:"transmit_drops,omitzero"`
+	TransmitErrors     opt.Opt[uint64] `json:"transmit_errors,omitzero"`
+	TransmittedBytes   opt.Opt[uint64] `json:"transmitted_bytes,omitzero"`
+	TransmittedPackets opt.Opt[uint64] `json:"transmitted_packets,omitzero"`
 }
 
 // NetworkMetrics defines model for NetworkMetrics.
@@ -12232,7 +12232,7 @@ type PressureLevel struct {
 	Avg10Percent  float32 `json:"avg10_percent"`
 	Avg300Percent float32 `json:"avg300_percent"`
 	Avg60Percent  float32 `json:"avg60_percent"`
-	TotalUsec     int     `json:"total_usec"`
+	TotalUsec     uint64  `json:"total_usec"`
 }
 
 // Pressures defines model for Pressures.
@@ -13434,8 +13434,8 @@ type SessionIsolation struct {
 
 // SessionLifecyclePolicy defines model for SessionLifecyclePolicy.
 type SessionLifecyclePolicy struct {
-	IdleTimeoutMs int          `json:"idle_timeout_ms"`
-	MaxLifetimeMs opt.Opt[int] `json:"max_lifetime_ms,omitzero"`
+	IdleTimeoutMs uint64          `json:"idle_timeout_ms"`
+	MaxLifetimeMs opt.Opt[uint64] `json:"max_lifetime_ms,omitzero"`
 }
 
 // SessionMemorySettings Participation and complete Space selection; policy belongs to each Space.
@@ -14050,22 +14050,22 @@ type SystemInfo struct {
 
 // SystemMetrics defines model for SystemMetrics.
 type SystemMetrics struct {
-	CommitLimitBytes      opt.Opt[int]            `json:"commit_limit_bytes,omitzero"`
-	CommitTotalBytes      opt.Opt[int]            `json:"commit_total_bytes,omitzero"`
+	CommitLimitBytes      opt.Opt[uint64]         `json:"commit_limit_bytes,omitzero"`
+	CommitTotalBytes      opt.Opt[uint64]         `json:"commit_total_bytes,omitzero"`
 	CPUBusyPercent        opt.Opt[float32]        `json:"cpu_busy_percent,omitzero"`
 	CPUTimeSeconds        opt.Opt[CPUTimeSeconds] `json:"cpu_time_seconds,omitzero"`
-	HandleCount           opt.Opt[int]            `json:"handle_count,omitzero"`
-	LogicalCPUCount       opt.Opt[int]            `json:"logical_cpu_count,omitzero"`
-	MemoryAvailableBytes  opt.Opt[int]            `json:"memory_available_bytes,omitzero"`
-	MemoryCacheBytes      opt.Opt[int]            `json:"memory_cache_bytes,omitzero"`
-	MemoryCompressedBytes opt.Opt[int]            `json:"memory_compressed_bytes,omitzero"`
-	MemoryTotalBytes      opt.Opt[int]            `json:"memory_total_bytes,omitzero"`
-	MemoryWiredBytes      opt.Opt[int]            `json:"memory_wired_bytes,omitzero"`
+	HandleCount           opt.Opt[uint64]         `json:"handle_count,omitzero"`
+	LogicalCPUCount       opt.Opt[uint32]         `json:"logical_cpu_count,omitzero"`
+	MemoryAvailableBytes  opt.Opt[uint64]         `json:"memory_available_bytes,omitzero"`
+	MemoryCacheBytes      opt.Opt[uint64]         `json:"memory_cache_bytes,omitzero"`
+	MemoryCompressedBytes opt.Opt[uint64]         `json:"memory_compressed_bytes,omitzero"`
+	MemoryTotalBytes      opt.Opt[uint64]         `json:"memory_total_bytes,omitzero"`
+	MemoryWiredBytes      opt.Opt[uint64]         `json:"memory_wired_bytes,omitzero"`
 	Pressure              opt.Opt[Pressures]      `json:"pressure,omitzero"`
-	ProcessCount          opt.Opt[int]            `json:"process_count,omitzero"`
-	SwapTotalBytes        opt.Opt[int]            `json:"swap_total_bytes,omitzero"`
-	SwapUsedBytes         opt.Opt[int]            `json:"swap_used_bytes,omitzero"`
-	ThreadCount           opt.Opt[int]            `json:"thread_count,omitzero"`
+	ProcessCount          opt.Opt[uint64]         `json:"process_count,omitzero"`
+	SwapTotalBytes        opt.Opt[uint64]         `json:"swap_total_bytes,omitzero"`
+	SwapUsedBytes         opt.Opt[uint64]         `json:"swap_used_bytes,omitzero"`
+	ThreadCount           opt.Opt[uint64]         `json:"thread_count,omitzero"`
 }
 
 // SystemPreset defines model for SystemPreset.
@@ -14802,7 +14802,7 @@ type VMIsolation struct {
 	Backend   VMBackend       `json:"backend"`
 	Cpus      int             `json:"cpus"`
 	Image     string          `json:"image"`
-	MemoryMib int             `json:"memory_mib"`
+	MemoryMib uint32          `json:"memory_mib"`
 	Mode      VMIsolationMode `json:"mode"`
 	Mounts    *[]VMMount      `json:"mounts,omitempty"`
 }

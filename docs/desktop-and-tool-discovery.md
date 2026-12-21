@@ -4,9 +4,9 @@ Resources for desktop control are scoped to an Environment. Attach `client.Envir
 
 Discover toolsets through `client.Agents.Toolsets` and Connection tools through `client.Connections.Handle(connectionID)`. Discovery and definitions follow the same typed list and detail patterns as other resources. Tool declarations come from your Service configuration.
 
-## Tool prefixes in Service 0.23.0
+## Tool prefixes
 
-Service 0.23.0 derives a default prefix for MCP configurations and Service Connections when `tool_prefix` is omitted or `true`. If your integration depends on the original unprefixed tool names, opt out explicitly before upgrading:
+Service `1.0.0` derives a default prefix for MCP configurations and Service Connections when `tool_prefix` is omitted or `true`. If your integration depends on unprefixed tool names, opt out explicitly:
 
 ```go
 rawNames := a13n.ToolPrefixEnabled(false)

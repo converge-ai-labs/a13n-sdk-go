@@ -138,11 +138,32 @@ def add_realtime_overlay(schema: dict, http_graph: dict) -> None:
         http_graph[names[name]] = model
 
 
+def project_wide_integers(document: dict) -> None:
+    """Use fixed-width Go types where the wire range exceeds a 32-bit int."""
+    for _, schema in objects(document):
+        if schema.get("type") != "integer" or "x-go-type" in schema:
+            continue
+        minimum = schema.get("minimum", -(2**31))
+        maximum = schema.get("maximum", 2**31 - 1)
+        if minimum < -(2**31) or maximum >= 2**31:
+            if minimum >= 0 and maximum < 2**32:
+                schema["x-go-type"] = "uint32"
+            elif minimum >= 0 and maximum >= 2**63:
+                schema["x-go-type"] = "uint64"
+            else:
+                schema["x-go-type"] = "int64"
+
+
 def normalize_http(document: dict) -> None:
     schemas = document["components"]["schemas"]
     validate_discriminators(document, schemas, "#/components/schemas/")
     normalize_directions(document)
     normalize_schema(document)
+    project_wide_integers(document)
+    # The directory readback cursor is used as the next browse offset.
+    next_offset, null = schemas["Directory"]["properties"]["next_offset"]["anyOf"]
+    assert next_offset["type"] == "integer" and null["type"] == "null"
+    next_offset["x-go-type"] = schemas["Browse"]["properties"]["offset"]["x-go-type"]
     # Keep pre-existing pricing/usage fields string-valued for SDK compatibility.
     for name, field in (("PriceComponent", "price"), ("PriceTier", "price"), ("UsageLimits", "cost_limit")):
         prop = schemas[name]["properties"][field]
@@ -252,6 +273,7 @@ def generate_session(schema: dict, http_schemas: dict, output: Path) -> None:
     document = json.loads(json.dumps(document).replace("#/$defs/", "#/components/schemas/"))
     validate_discriminators(document, document["components"]["schemas"], "#/components/schemas/")
     graph = document["components"]["schemas"]
+    project_wide_integers(document)
     project_tool_prefixes(graph)
     project_platform_groups(graph)
     output.mkdir()

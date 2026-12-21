@@ -13,6 +13,90 @@ import (
 	a13n "github.com/converge-ai-labs/a13n-sdk-go"
 )
 
+func TestWideIntegerWireFields(t *testing.T) {
+	t.Run("session lifecycle durations", func(t *testing.T) {
+		var policy a13n.SessionLifecyclePolicy
+		if err := json.Unmarshal([]byte(`{"idle_timeout_ms":2592000000,"max_lifetime_ms":18446744073709551615}`), &policy); err != nil {
+			t.Fatal(err)
+		}
+		lifetime, ok := policy.MaxLifetimeMs.Get()
+		if policy.IdleTimeoutMs != uint64(2592000000) || !ok || lifetime != uint64(1<<64-1) {
+			t.Fatalf("invalid lifecycle policy: %+v", policy)
+		}
+	})
+	t.Run("directory browse pagination", func(t *testing.T) {
+		var directory a13n.Directory
+		if err := json.Unmarshal([]byte(`{"binding":"binding","entries":[],"next_offset":9223372036854775807}`), &directory); err != nil {
+			t.Fatal(err)
+		}
+		next, ok := directory.NextOffset.Get()
+		if !ok || next != int64(1<<63-1) {
+			t.Fatalf("next offset = %d, present = %t", next, ok)
+		}
+		body, err := json.Marshal(a13n.Browse{Offset: &next})
+		if err != nil || !strings.Contains(string(body), `"offset":9223372036854775807`) {
+			t.Fatalf("browse request = %s, %v", body, err)
+		}
+	})
+	t.Run("uint32 capacities", func(t *testing.T) {
+		var metrics a13n.SystemMetrics
+		if err := json.Unmarshal([]byte(`{"logical_cpu_count":4294967295}`), &metrics); err != nil {
+			t.Fatal(err)
+		}
+		var vm a13n.VMIsolation
+		if err := json.Unmarshal([]byte(`{"mode":"vm","memory_mib":4294967295}`), &vm); err != nil {
+			t.Fatal(err)
+		}
+		cpus, ok := metrics.LogicalCPUCount.Get()
+		if !ok || cpus != uint32(1<<32-1) || vm.MemoryMib != uint32(1<<32-1) {
+			t.Fatalf("logical CPU count = %d, present = %t; VM memory = %d", cpus, ok, vm.MemoryMib)
+		}
+	})
+}
+
+func TestEnvdMetricsDecodeUnsignedCountersAndAdditiveFields(t *testing.T) {
+	const response = `{
+		"sequence":9223372036854775808,
+		"sampled_at":"2026-12-17T12:00:00Z",
+		"sample_age_ms":0,"collection_duration_ms":1,
+		"system":{"memory_total_bytes":2147483648,"future_metric":12},
+		"connections":{"tcp_states":{"established":9223372036854775808},"tcp_total":null},
+		"cgroup_v2":{
+			"cpu_max":{"kind":"limited","period_usec":100000,"quota_usec":18446744073709551615,"future_detail":true},
+			"memory_events":{},"pressure":{}
+		},
+		"future_sample_field":{"value":1}
+	}`
+	var sample a13n.MetricsSample
+	if err := json.Unmarshal([]byte(response), &sample); err != nil {
+		t.Fatal(err)
+	}
+	memory, hasMemory := sample.System.MemoryTotalBytes.Get()
+	if !hasMemory || memory != 1<<31 || sample.Sequence != 1<<63 {
+		t.Fatalf("lost system counter %d or sequence %d", memory, sample.Sequence)
+	}
+	connections, hasConnections := sample.Connections.Get()
+	if !hasConnections || connections.TCPStates == nil || (*connections.TCPStates)["established"] != 1<<63 || !connections.TCPTotal.IsNull() {
+		t.Fatalf("lost connection counter or nullability: %+v", connections)
+	}
+	cgroup, _ := sample.CgroupV2.Get()
+	cpu, _ := cgroup.CPUMax.Get()
+	limit, err := cpu.AsLimitedCPULimit()
+	if err != nil || limit.QuotaUsec != 1<<64-1 || limit.PeriodUsec != 100000 {
+		t.Fatalf("lost unsigned CPU limit: %+v, %v", limit, err)
+	}
+	for _, invalid := range []string{
+		strings.Replace(response, `"sequence":9223372036854775808`, `"sequence":-1`, 1),
+		strings.Replace(response, `"memory_total_bytes":2147483648`, `"memory_total_bytes":-1`, 1),
+		strings.Replace(response, `"established":9223372036854775808`, `"established":18446744073709551616`, 1),
+	} {
+		var sample a13n.MetricsSample
+		if err := json.Unmarshal([]byte(invalid), &sample); err == nil {
+			t.Fatalf("decoded invalid unsigned metric: %s", invalid)
+		}
+	}
+}
+
 func TestPatchPresence(t *testing.T) {
 	var credential a13n.EnteredCredential
 	if err := credential.FromBearerCredential(a13n.BearerCredential{Token: ptr("example-only")}); err != nil {

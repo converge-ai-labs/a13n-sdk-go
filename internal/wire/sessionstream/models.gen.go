@@ -2832,8 +2832,8 @@ type SessionIsolation struct {
 
 // SessionLifecyclePolicy defines model for SessionLifecyclePolicy.
 type SessionLifecyclePolicy struct {
-	IdleTimeoutMs int          `json:"idle_timeout_ms"`
-	MaxLifetimeMs opt.Opt[int] `json:"max_lifetime_ms,omitzero"`
+	IdleTimeoutMs uint64          `json:"idle_timeout_ms"`
+	MaxLifetimeMs opt.Opt[uint64] `json:"max_lifetime_ms,omitzero"`
 }
 
 // SharedSkillSync Publish mutable conventional names; the last completed publication wins.
@@ -3159,7 +3159,7 @@ type VMIsolation struct {
 	Backend   VMBackend       `json:"backend"`
 	Cpus      int             `json:"cpus"`
 	Image     string          `json:"image"`
-	MemoryMib int             `json:"memory_mib"`
+	MemoryMib uint32          `json:"memory_mib"`
 	Mode      VMIsolationMode `json:"mode"`
 	Mounts    *[]VMMount      `json:"mounts,omitempty"`
 }

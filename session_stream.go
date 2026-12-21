@@ -263,7 +263,7 @@ func parseSessionFrame(event sseEvent) (SessionFrame, error) {
 		required = []string{"configuration", "progress"}
 		valid = f.SessionID != "" && f.ScheduleID != ""
 	case *SessionOccurrenceFrame:
-		valid = f.SessionID != "" && f.ScheduleID != "" && f.Occurrence.ID != ""
+		valid = f.SessionID != "" && f.ScheduleID != "" && f.Occurrence.ID != "" && f.Occurrence.Status != ""
 	}
 	for _, k := range required {
 		if _, ok := fields[k]; !ok {
