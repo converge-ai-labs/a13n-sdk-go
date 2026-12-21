@@ -14,4 +14,6 @@ if err != nil { return err }
 event, err := webhooks.Unwrap(body, req.Header, signingSecret)
 ```
 
-Verification uses the original body and a five-minute timestamp window. Use `event.DeliveryID` as your persistent deduplication key. Typed payloads carry Run, attempt, Schedule, Occurrence, or budget alert data; the envelope retains the raw authenticated JSON as well. For `webhooks.TypeBudgetWarning` and `webhooks.TypeBudgetExceeded`, read `event.Budget` for the policy and `event.Alert` for the period, threshold, and decimal-string amounts.
+Verification uses the original body and a five-minute timestamp window, and checks the signed envelope ID against `webhook-id`. Use `event.DeliveryID` as your persistent deduplication key. The envelope retains the raw authenticated JSON for both known and future event types.
+
+For `schedule_occurrence.*` events, read `event.Occurrence` for the occurrence status and scheduling details. A completed occurrence can include `CompletedAt`, `CompletionRunID`, and `ExecutionOutcome`. For `webhooks.TypeBudgetWarning` and `webhooks.TypeBudgetExceeded`, read `event.Budget` for the policy and `event.Alert` for the period, threshold, and decimal-string amounts.

@@ -15,7 +15,7 @@ run, err := stream.Result(ctx)
 
 Text chunks preview only root assistant messages. A quickly sealed Run with no observed chunks can yield its completed string once. `Events` exposes the same stream's frames with typed AG-UI events, including citation annotations. Choose one iterator. After a gap or reset, read authoritative output from `Result(ctx)` rather than continuing to append provisional text.
 
-Use `client.Sessions.Handle(sessionID).Stream(ctx)` for all Threads in a Session. The iterator yields eight typed frame families: `thread`, `items`, `delta`, `gap`, `interactions`, `app_ready`, `schedule`, and `occurrence`. Deltas preserve raw AG-UI fields and expose the typed event after fragments are reassembled. On reconnect, Service starts a fresh snapshot; `StreamWithReconnect(ctx, n)` yields `SessionSnapshotReset` before applying it.
+Use `client.Sessions.Handle(sessionID).Stream(ctx)` for all Threads in a Session. The iterator yields eight typed frame families: `thread`, `items`, `delta`, `gap`, `interactions`, `app_ready`, `schedule`, and `occurrence`. Deltas preserve raw AG-UI fields and expose the typed event after fragments are reassembled. An `occurrence` frame can carry a new nonempty string status; your application can handle it without interrupting the stream. Missing, empty, or non-string statuses yield `ErrProtocol`. On reconnect, Service starts a fresh snapshot; `StreamWithReconnect(ctx, n)` yields `SessionSnapshotReset` before applying it.
 
 Maintain a display map per Run. On `SessionItemsFrame`, remove items with ordinal at or above `First` and insert the supplied `Items`. On `SessionDeltaFrame`, apply `delta.Item` against that map:
 

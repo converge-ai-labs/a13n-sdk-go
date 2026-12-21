@@ -1,4 +1,13 @@
-# Migrate to Go SDK 0.19.0
+# Migrate to Go SDK `v1.0.0`
+
+## From Go SDK v0
+
+- Use `event.Occurrence.CompletionRunID` for the completion Run on a signed occurrence event. The old webhook `Occurrence.RunID` field had no corresponding `run_id` in the Service payload.
+- Use `uint64` for Envd 64-bit counters and byte totals, and for `SessionLifecyclePolicy.IdleTimeoutMs`. The optional `SessionLifecyclePolicy.MaxLifetimeMs` uses `Opt[uint64]`. Session stream models use the same widths.
+- Use `uint32` for `VMIsolation.MemoryMib` and `Opt[uint32]` for `SystemMetrics.LogicalCPUCount`.
+- Use the `int64` value from `Directory.NextOffset.Get()` as the next `Browse.Offset` (`*int64`). Webhook `Schedule.Version`, `Occurrence.Version`, and `BudgetAlert.UnpricedRequests` also use `int64`.
+
+The sections below cover older resource and streaming APIs if you are upgrading directly from an early SDK version.
 
 ## From 0.9
 

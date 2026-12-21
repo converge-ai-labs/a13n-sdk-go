@@ -24,8 +24,13 @@ var (
 type Type string
 
 const (
-	TypeBudgetWarning  Type = "budget.warning"
-	TypeBudgetExceeded Type = "budget.exceeded"
+	TypeBudgetWarning               Type = "budget.warning"
+	TypeBudgetExceeded              Type = "budget.exceeded"
+	TypeScheduleOccurrenceSubmitted Type = "schedule_occurrence.submitted"
+	TypeScheduleOccurrenceSkipped   Type = "schedule_occurrence.skipped"
+	TypeScheduleOccurrenceFailed    Type = "schedule_occurrence.failed"
+	TypeScheduleOccurrenceCancelled Type = "schedule_occurrence.cancelled"
+	TypeScheduleOccurrenceCompleted Type = "schedule_occurrence.completed"
 )
 
 type Event struct {
@@ -78,18 +83,49 @@ type Schedule struct {
 	Name        string  `json:"name"`
 	State       string  `json:"state"`
 	PauseReason *string `json:"pause_reason"`
-	Version     int     `json:"version"`
+	Version     int64   `json:"version"`
 }
+
+// Occurrence is the Service OccurrenceSummary delivered with schedule occurrence events.
 type Occurrence struct {
-	ID         string  `json:"id"`
-	ScheduleID string  `json:"schedule_id"`
-	SessionID  string  `json:"session_id"`
-	ThreadID   *string `json:"thread_id"`
-	EntryID    *string `json:"entry_id"`
-	RunID      *string `json:"run_id"`
-	Status     string  `json:"status"`
-	Reason     *string `json:"reason"`
-	Version    int     `json:"version"`
+	AppID            *string              `json:"app_id"`
+	ID               string               `json:"id"`
+	ScheduleID       string               `json:"schedule_id"`
+	SessionID        string               `json:"session_id"`
+	Trigger          string               `json:"trigger"`
+	ScheduledAt      *time.Time           `json:"scheduled_at"`
+	CoveredFromAt    *time.Time           `json:"covered_from_at"`
+	ScheduleVersion  int                  `json:"schedule_version"`
+	Status           string               `json:"status"`
+	Reason           *string              `json:"reason"`
+	ThreadID         *string              `json:"thread_id"`
+	EntryID          *string              `json:"entry_id"`
+	DispatchAttempts int                  `json:"dispatch_attempts"`
+	NextAttemptAt    *time.Time           `json:"next_attempt_at"`
+	DeadlineAt       time.Time            `json:"deadline_at"`
+	LastError        *string              `json:"last_error"`
+	Version          int64                `json:"version"`
+	CreatedAt        time.Time            `json:"created_at"`
+	UpdatedAt        time.Time            `json:"updated_at"`
+	FinishedAt       *time.Time           `json:"finished_at"`
+	CompletedAt      *time.Time           `json:"completed_at"`
+	CompletionRunID  *string              `json:"completion_run_id"`
+	ExecutionOutcome *string              `json:"execution_outcome"`
+	Execution        *OccurrenceExecution `json:"execution,omitempty"`
+}
+
+// OccurrenceExecution holds observations when supplied with an occurrence.
+type OccurrenceExecution struct {
+	InitialEntryStatus *string     `json:"initial_entry_status"`
+	InitialRun         *InitialRun `json:"initial_run"`
+	HasUnfinishedWork  bool        `json:"has_unfinished_work"`
+	ObservedAt         time.Time   `json:"observed_at"`
+}
+
+// InitialRun identifies the Run that first consumed an occurrence's inbox entry.
+type InitialRun struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
 }
 
 // Budget identifies the policy and schedule that produced a budget alert.
@@ -116,7 +152,7 @@ type BudgetAlert struct {
 	ThresholdPercent int       `json:"threshold_percent"`
 	LimitAmount      string    `json:"limit_amount"`
 	ObservedAmount   string    `json:"observed_amount"`
-	UnpricedRequests int       `json:"unpriced_requests"`
+	UnpricedRequests int64     `json:"unpriced_requests"`
 }
 
 type config struct {
@@ -184,18 +220,64 @@ func Unwrap(rawBody []byte, headers http.Header, secret string, opts ...Option) 
 	if matched == 0 {
 		return nil, ErrInvalidSignature
 	}
-	var event Event
-	if json.Unmarshal(rawBody, &event) != nil || event.ID == "" || event.Type == "" {
+	var envelope struct {
+		ID          string    `json:"id"`
+		Type        Type      `json:"type"`
+		OccurredAt  time.Time `json:"occurred_at"`
+		WorkspaceID string    `json:"workspace_id"`
+	}
+	if json.Unmarshal(rawBody, &envelope) != nil || envelope.ID != id || envelope.Type == "" {
 		return nil, ErrInvalidPayload
 	}
+	event := &Event{
+		DeliveryID: id, ID: envelope.ID, Type: envelope.Type,
+		OccurredAt: envelope.OccurredAt, WorkspaceID: envelope.WorkspaceID,
+	}
+	// Only interpret payload keys owned by this exact event type. Future
+	// types may assign different meanings and shapes to the same keys.
 	switch event.Type {
-	case TypeBudgetWarning, TypeBudgetExceeded:
-		want := strings.TrimPrefix(string(event.Type), "budget.")
-		if event.Budget == nil || event.Budget.ID == "" || event.Alert == nil || event.Alert.ID == "" || event.Alert.Kind != want {
+	case "run.accepted", "run.running", "run.waiting", "run.completed", "run.failed", "run.cancelled",
+		"run_attempt.leased", "run_attempt.running", "run_attempt.succeeded", "run_attempt.yielded",
+		"run_attempt.failed", "run_attempt.cancelled":
+		var payload struct {
+			Run     *Run     `json:"run"`
+			Attempt *Attempt `json:"attempt"`
+		}
+		if json.Unmarshal(rawBody, &payload) != nil || payload.Run == nil || payload.Run.ID == "" {
 			return nil, ErrInvalidPayload
 		}
+		if strings.HasPrefix(string(event.Type), "run_attempt.") && (payload.Attempt == nil || payload.Attempt.ID == "") {
+			return nil, ErrInvalidPayload
+		}
+		event.Run, event.Attempt = payload.Run, payload.Attempt
+	case "schedule.enabled", "schedule.paused", "schedule.completed", "schedule.archived":
+		var payload struct {
+			Schedule *Schedule `json:"schedule"`
+		}
+		if json.Unmarshal(rawBody, &payload) != nil || payload.Schedule == nil || payload.Schedule.ID == "" {
+			return nil, ErrInvalidPayload
+		}
+		event.Schedule = payload.Schedule
+	case TypeScheduleOccurrenceSubmitted, TypeScheduleOccurrenceSkipped, TypeScheduleOccurrenceFailed,
+		TypeScheduleOccurrenceCancelled, TypeScheduleOccurrenceCompleted:
+		var payload struct {
+			Occurrence *Occurrence `json:"occurrence"`
+		}
+		if json.Unmarshal(rawBody, &payload) != nil || payload.Occurrence == nil || payload.Occurrence.ID == "" || payload.Occurrence.Status == "" {
+			return nil, ErrInvalidPayload
+		}
+		event.Occurrence = payload.Occurrence
+	case TypeBudgetWarning, TypeBudgetExceeded:
+		var payload struct {
+			Budget *Budget      `json:"budget"`
+			Alert  *BudgetAlert `json:"alert"`
+		}
+		want := strings.TrimPrefix(string(event.Type), "budget.")
+		if json.Unmarshal(rawBody, &payload) != nil || payload.Budget == nil || payload.Budget.ID == "" || payload.Alert == nil || payload.Alert.ID == "" || payload.Alert.Kind != want {
+			return nil, ErrInvalidPayload
+		}
+		event.Budget, event.Alert = payload.Budget, payload.Alert
 	}
-	event.DeliveryID = id
 	event.Raw = append([]byte(nil), rawBody...)
-	return &event, nil
+	return event, nil
 }

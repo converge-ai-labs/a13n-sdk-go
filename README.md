@@ -1,13 +1,13 @@
 # a13n Service Go SDK
 
-The Go SDK runs Agents, follows conversations, and manages resources on a13n Service. It requires Go 1.25+. Integration tests run against Service 0.23.0, and the [contract snapshot](contract/source.json) records the source of the SDK bindings. The contract contains **468 operations**: the SDK exposes **464 callable operations** on 25 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
+The Go SDK runs Agents, follows conversations, and manages resources on a13n Service. SDK `v1.0.0` targets Service `1.0.0` and requires Go 1.25+. The [contract snapshot](contract/source.json) records the source of the SDK bindings. The contract contains **468 operations**: the SDK exposes **464 callable operations** on 25 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
 
 ## Quickstart
 
-Set `A13N_SDK_VERSION` to the SDK release tag for your Service deployment. Then install the module and set the Service origin, workspace API key, and an existing Agent ID:
+Install the SDK and set the Service origin, workspace API key, and an existing Agent ID:
 
 ```sh
-go get github.com/converge-ai-labs/a13n-sdk-go@"$A13N_SDK_VERSION"
+go get github.com/converge-ai-labs/a13n-sdk-go@v1.0.0
 export A13N_SERVICE_URL=https://service.example.com
 export A13N_API_KEY=your-workspace-api-key
 export A13N_AGENT=your-agent-id
@@ -53,6 +53,6 @@ A sealed Run is data: check `run.Status` for `completed`, `waiting`, `failed`, o
 
 For live display, apply `ApplyItemPatch` to items from the Session snapshot and subsequent deltas. Use `Handle(id)` to bind an ID without I/O. Every operation and wait accepts a caller context. The root package contains resource types, request models, and helpers; the `webhooks` package verifies Standard Webhooks signatures independently.
 
-Service 0.23.0 adds [periodic budgets](docs/budgets.md), changes [default MCP and Connection tool prefixes](docs/desktop-and-tool-discovery.md#tool-prefixes-in-service-0230), and delivers [desktop overlays in realtime](docs/realtime-and-webhooks.md).
+Service `1.0.0` supports [periodic budgets](docs/budgets.md), [default MCP and Connection tool prefixes](docs/desktop-and-tool-discovery.md#tool-prefixes), and [desktop overlays in realtime](docs/realtime-and-webhooks.md).
 
 Read the [application guide](docs/README.md) for authentication, streaming, concurrency, and recovery. See [Contributing](CONTRIBUTING.md) for generation and isolated-module validation.

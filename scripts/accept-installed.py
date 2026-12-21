@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = "github.com/converge-ai-labs/a13n-sdk-go"
-VERSION = "v0.0.0"
+VERSION = "v1.0.0"
 
 
 def main() -> None:
