@@ -1,6 +1,6 @@
 {
   "repository": "converge-ai-labs/agent-foundation",
-  "commit": "aa3859f1296089f3032ebc656d03b767581cbf69",
+  "commit": "3a9e630d20a762c904c85deebeb5fb32c9797141",
   "files": {
     "openapi.json": {
       "source_path": "proto/a13n-service/openapi.json"
