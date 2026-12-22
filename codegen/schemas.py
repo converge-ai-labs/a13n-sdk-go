@@ -4,7 +4,6 @@ import copy
 from collections.abc import Iterator
 
 SCHEMA_REF = "#/components/schemas/"
-DECIMAL_PATTERN = r"^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$"
 
 
 def objects(value: object, path: str = "") -> Iterator[tuple[str, dict]]:
@@ -52,7 +51,7 @@ def drop_known(schema: dict, **keywords: object) -> None:
             del schema[key]
 
 
-def permitted_read_schema(name: str, write_schema: dict) -> dict:
+def permitted_read_schema(name: str, write_schema: dict, read_schema: dict) -> dict:
     """Explicit allowlist of projection differences. The input shape remains the Go shape.
 
     Read values fit the wider input union, open string enum, or optional field;
@@ -85,23 +84,39 @@ def permitted_read_schema(name: str, write_schema: dict) -> dict:
             field["items"] = {"type": "string"}
             drop_known(field, uniqueItems=True)
     elif name == "MediaProfileOverride":
+        array = {"type": "array", "items": {"type": "string"}}
+        unique_array = array | {"uniqueItems": True}
+        null = {"type": "null"}
+        read_properties = read_schema.get("properties", {})
         for kind in ("audio", "document", "image", "video"):
-            field = properties[f"supported_{kind}_media_types"]
-            if field.get("anyOf") == [
-                {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
-                {"type": "null"},
-            ]:
-                field.pop("anyOf")
-                field.update(type="array", items={"type": "string"})
+            field_name = f"supported_{kind}_media_types"
+            field = properties[field_name]
+            if field.get("anyOf") in ([unique_array, null], [null, unique_array]):
+                read_choices = read_properties.get(field_name, {}).get("anyOf")
+                if read_choices in ([array, null], [null, array]):
+                    field["anyOf"] = read_choices
+                else:
+                    # Older exports described readback as a non-null array.
+                    field.pop("anyOf")
+                    field.update(array)
     elif name in {"PriceComponent", "PriceTier", "UsageLimits"}:
-        field = properties["cost_limit" if name == "UsageLimits" else "price"]
-        text = {"type": "string", "pattern": DECIMAL_PATTERN}
-        if name == "UsageLimits":
-            if field.get("anyOf") == [{"type": "number"}, text, {"type": "null"}]:
-                field["anyOf"] = [text, {"type": "null"}]
-        elif field.get("anyOf") == [{"type": "number", "minimum": 0}, text]:
-            field.pop("anyOf")
-            field.update(text)
+        is_limit = name == "UsageLimits"
+        field = properties["cost_limit" if is_limit else "price"]
+        choices = field.get("anyOf", [])
+        number = {"type": "number"} if is_limit else {"type": "number", "minimum": 0}
+        tail = [{"type": "null"}] if is_limit else []
+        if len(choices) == 2 + len(tail) and choices[0] == number and choices[2:] == tail:
+            text = choices[1]
+            if (
+                text.get("type") == "string"
+                and text.keys() <= {"type", "pattern"}
+                and isinstance(text.get("pattern", ""), str)
+            ):
+                if is_limit:
+                    field["anyOf"] = [text, *tail]
+                else:
+                    field.pop("anyOf")
+                    field.update(text)
     elif name == "RunConfiguration":
         field = properties["allowed_hosts"]
         for branch in field["anyOf"]:
@@ -126,6 +141,6 @@ def normalize_directions(document: dict) -> None:
     rewrite_refs(document, renames)
     for bare in sorted(pairs):
         write_schema, read_schema = schemas.pop(f"{bare}-Input"), schemas.pop(f"{bare}-Output")
-        if write_schema != read_schema and permitted_read_schema(bare, write_schema) != read_schema:
+        if write_schema != read_schema and permitted_read_schema(bare, write_schema, read_schema) != read_schema:
             raise ValueError(f"{bare}: unexpected Input/Output schema drift")
         schemas[bare] = write_schema
