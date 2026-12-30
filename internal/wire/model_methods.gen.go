@@ -38,6 +38,10 @@ func (m CreatedSubscription) ETag() string       { return fmt.Sprintf(`"%s:%d"`,
 func (CreatedSubscription) String() string       { return "CreatedSubscription{[REDACTED]}" }
 func (v CreatedSubscription) GoString() string   { return v.String() }
 func (m Credential) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
+func (CredentialCreate) String() string          { return "CredentialCreate{[REDACTED]}" }
+func (v CredentialCreate) GoString() string      { return v.String() }
+func (CredentialRotation) String() string        { return "CredentialRotation{[REDACTED]}" }
+func (v CredentialRotation) GoString() string    { return v.String() }
 func (m Dashboard) ETag() string                 { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m DataSource) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m Deployment) ETag() string                { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
@@ -106,6 +110,11 @@ func (m RunCompact) ETag() string                { return fmt.Sprintf(`"%s:%d"`,
 func (m RunListItem) ETag() string               { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m RunView) ETag() string                   { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (m Schedule) ETag() string                  { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
+func (m SecretStore) ETag() string               { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
+func (SecretStoreCreate) String() string         { return "SecretStoreCreate{[REDACTED]}" }
+func (v SecretStoreCreate) GoString() string     { return v.String() }
+func (SecretStoreUpdate) String() string         { return "SecretStoreUpdate{[REDACTED]}" }
+func (v SecretStoreUpdate) GoString() string     { return v.String() }
 func (m ServiceAccount) ETag() string            { return fmt.Sprintf(`"%s:%d"`, m.ID, m.Version) }
 func (SessionProfile) String() string            { return "SessionProfile{[REDACTED]}" }
 func (v SessionProfile) GoString() string        { return v.String() }

@@ -47,7 +47,7 @@ def rewrite_refs(document: dict, renames: dict[str, str]) -> None:
 
 def drop_known(schema: dict, **keywords: object) -> None:
     for key, value in keywords.items():
-        if schema.get(key) == value:
+        if key in schema and schema[key] == value:
             del schema[key]
 
 
@@ -117,12 +117,15 @@ def permitted_read_schema(name: str, write_schema: dict, read_schema: dict) -> d
                 else:
                     field.pop("anyOf")
                     field.update(text)
-    elif name == "RunConfiguration":
-        field = properties["allowed_hosts"]
-        for branch in field["anyOf"]:
-            if branch.get("type") == "array":
-                drop_known(branch, uniqueItems=True)
+    elif name == "RunConfigurationInput":
+        allow_duplicate_hosts(schema)
     return schema
+
+
+def allow_duplicate_hosts(schema: dict) -> None:
+    for branch in schema["properties"]["allowed_hosts"]["anyOf"]:
+        if branch.get("type") == "array":
+            drop_known(branch, uniqueItems=True)
 
 
 def normalize_directions(document: dict) -> None:
@@ -144,3 +147,90 @@ def normalize_directions(document: dict) -> None:
         if write_schema != read_schema and permitted_read_schema(bare, write_schema, read_schema) != read_schema:
             raise ValueError(f"{bare}: unexpected Input/Output schema drift")
         schemas[bare] = write_schema
+
+
+def validate_split_run_refs(document: dict, *, http: bool) -> None:
+    """Check submitted, echoed and accepted references before erasing their distinctions."""
+    options = {"RunView": "RunOptions"}
+    configurations = {"RunOptions": "RunConfiguration"}
+    if http:
+        for name in (
+            "EntryUpdate",
+            "Fork",
+            "Message",
+            "NewThread",
+            "RealtimeSessionCreate",
+            "ScheduleInvocation-Input",
+        ):
+            options[name] = "RunOptionsInput-Input"
+        for name in ("EntryView", "ScheduleInvocation-Output"):
+            options[name] = "RunOptionsInput-Output"
+        for direction in ("Input", "Output"):
+            configurations[f"RunOptionsInput-{direction}"] = f"RunConfigurationInput-{direction}"
+    else:
+        options["EntryView"] = "RunOptionsInput"
+        configurations["RunOptionsInput"] = "RunConfigurationInput"
+
+    prefix = SCHEMA_REF.removeprefix("#")
+    expected = {f"{prefix}{name}/properties/options": SCHEMA_REF + target for name, target in options.items()}
+    expected.update(
+        {
+            f"{prefix}{name}/properties/configuration/anyOf/0": SCHEMA_REF + target
+            for name, target in configurations.items()
+        }
+    )
+    targets = set(expected.values())
+    actual = {path: ref for path, schema in objects(document) if (ref := schema.get("$ref")) in targets}
+    for path in sorted(expected.keys() | actual.keys()):
+        want, got = expected.get(path), actual.get(path)
+        if want != got:
+            raise ValueError(f"unexpected split Run model reference at {path}: expected {want!r}, got {got!r}")
+
+
+def normalize_split_run_models(document: dict, *, http: bool) -> None:
+    """Project submitted options and accepted snapshots to the existing Go types."""
+    validate_split_run_refs(document, http=http)
+    if http:
+        normalize_directions(document)
+    graph = document["components"]["schemas"]
+    names = ("RunConfiguration", "RunOptions")
+    rewrite_refs(document, {SCHEMA_REF + name + "Input": SCHEMA_REF + name for name in names})
+    for name in names:
+        read = graph[name]
+        write = graph.pop(name + "Input")
+        expected_read = copy.deepcopy(write)
+        expected_read["title"] = write["title"] = name
+        expected_read["description"] = read["description"]
+        if name == "RunConfiguration":
+            allow_duplicate_hosts(expected_read)
+            fields = expected_read["properties"]
+            access = fields["private_network_access"]
+            access_type = {"$ref": SCHEMA_REF + "PrivateNetworkAccess"}
+            # The Session schema describes defaults explicitly; OpenAPI omits null defaults.
+            drop_known(access, default=None)
+            if access != {"anyOf": [access_type, {"type": "null"}]}:
+                raise ValueError("RunConfiguration: unexpected private network access input schema")
+            fields["private_network_access"] = access_type | {"default": "deny"}
+        if expected_read != read:
+            raise ValueError(f"{name}: unexpected submitted/accepted schema drift")
+        graph[name] = write
+
+
+def normalize_property_choices(document: dict) -> None:
+    """Keep object fields flat when oneOf only constrains their presence.
+
+    The upstream contract remains unchanged; Service validates these constraints.
+    """
+    for _, schema in objects(document):
+        if schema.get("type") != "object" or "discriminator" in schema:
+            continue
+        properties = schema.get("properties", {})
+        choices = schema.get("oneOf", [])
+        if choices and all(
+            isinstance(branch, dict)
+            and branch.keys() == {"required"}
+            and branch["required"]
+            and set(branch["required"]) <= properties.keys()
+            for branch in choices
+        ):
+            del schema["oneOf"]

@@ -6,7 +6,7 @@ Discover toolsets through `client.Agents.Toolsets` and Connection tools through 
 
 ## Tool prefixes
 
-Service `1.0.0` derives a default prefix for MCP configurations and Service Connections when `tool_prefix` is omitted or `true`. If your integration depends on unprefixed tool names, opt out explicitly:
+Service derives a default prefix for MCP configurations and Service Connections when `tool_prefix` is omitted or `true`. If your integration depends on unprefixed tool names, opt out explicitly:
 
 ```go
 rawNames := a13n.ToolPrefixEnabled(false)

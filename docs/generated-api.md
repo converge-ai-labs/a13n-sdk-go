@@ -26,4 +26,12 @@ A PATCH leaves omitted fields unchanged. For a nullable field, `Opt[T]` distingu
 
 Local Environment metrics use `uint64` for counters and byte totals defined with the unsigned 64-bit range. Additive fields from newer Service or Envd versions leave the typed metrics available.
 
-In Service `1.0.0`, detailed Model catalog records expose `Characteristics.AudioInput.MaxAudioBytes` when supplied. This policy caps Base64-encoded bytes per inline audio file and across the whole model request. Apply the limit to the encoded audio payload, not the decoded file size.
+Detailed Model catalog records expose `Characteristics.AudioInput.MaxAudioBytes` when supplied. This policy caps Base64-encoded bytes per inline audio file and across the whole model request. Apply the limit to the encoded audio payload, not the decoded file size.
+
+## Secret stores and egress credentials
+
+Call `client.SecretStores.ListTypes(ctx)` to discover supported store types and their configuration fields. Use `client.SecretStores.Handle(id).Test(ctx)` to test an existing store; `Update` and `Delete` require its current ETag.
+
+Set either `Value` (inline) or `SecretRef` (external) on `CredentialCreate` and `CredentialRotation`. A credential read reports its `Source` and the `SecretStoreID` of an active external credential. Revoking an external credential clears `SecretStoreID` to `null`; `Source` stays `external`.
+
+Call `client.Environments.EgressCredentials.Handle(id).Refresh(ctx)` to resolve an active external value again. The returned credential reflects the refresh; use Session readback to confirm a Session has applied that version.

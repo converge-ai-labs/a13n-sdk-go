@@ -9,7 +9,13 @@ import tempfile
 from pathlib import Path
 
 from projection import load_operations, project
-from schemas import normalize_directions, objects, rewrite_refs, validate_discriminators
+from schemas import (
+    normalize_property_choices,
+    normalize_split_run_models,
+    objects,
+    rewrite_refs,
+    validate_discriminators,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "codegen"
@@ -157,7 +163,8 @@ def project_wide_integers(document: dict) -> None:
 def normalize_http(document: dict) -> None:
     schemas = document["components"]["schemas"]
     validate_discriminators(document, schemas, "#/components/schemas/")
-    normalize_directions(document)
+    normalize_split_run_models(document, http=True)
+    normalize_property_choices(document)
     normalize_schema(document)
     project_wide_integers(document)
     # The directory readback cursor is used as the next browse offset.
@@ -253,8 +260,8 @@ def generate_session(schema: dict, http_schemas: dict, output: Path) -> None:
     validate_discriminators(schema, graph, "#/$defs/")
     graph["JsonValue"]["x-go-type"] = "json.RawMessage"
     graph["Delta"]["properties"]["event"]["x-go-type"] = "map[string]json.RawMessage"
-    # REST readback and stream snapshots/patches share one display item model.
-    for name in ("Item", "ContentRef", "ItemKind", "ItemState"):
+    # Stream callers use the same display item types and network policy enum as REST callers.
+    for name in ("Item", "ContentRef", "ItemKind", "ItemState", "PrivateNetworkAccess"):
         schema_type = json.loads(json.dumps(graph[name]).replace("#/$defs/", "#/components/schemas/"))
         if name == "Item":
             schema_type["properties"]["ended_at"].pop("default", None)
@@ -273,6 +280,7 @@ def generate_session(schema: dict, http_schemas: dict, output: Path) -> None:
     document = json.loads(json.dumps(document).replace("#/$defs/", "#/components/schemas/"))
     validate_discriminators(document, document["components"]["schemas"], "#/components/schemas/")
     graph = document["components"]["schemas"]
+    normalize_split_run_models(document, http=False)
     project_wide_integers(document)
     project_tool_prefixes(graph)
     project_platform_groups(graph)

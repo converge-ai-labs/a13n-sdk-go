@@ -1108,6 +1108,7 @@ const (
 	ConfigSectionModelSettings                ConfigSection = "model_settings"
 	ConfigSectionOutputSpec                   ConfigSection = "output_spec"
 	ConfigSectionPlugins                      ConfigSection = "plugins"
+	ConfigSectionReferenceDuplicateImages     ConfigSection = "reference_duplicate_images"
 	ConfigSectionRetries                      ConfigSection = "retries"
 	ConfigSectionReviewer                     ConfigSection = "reviewer"
 	ConfigSectionSkillPolicy                  ConfigSection = "skill_policy"
@@ -1156,6 +1157,8 @@ func (e ConfigSection) Valid() bool {
 	case ConfigSectionOutputSpec:
 		return true
 	case ConfigSectionPlugins:
+		return true
+	case ConfigSectionReferenceDuplicateImages:
 		return true
 	case ConfigSectionRetries:
 		return true
@@ -1458,6 +1461,24 @@ func (e CreationProgressStage) Valid() bool {
 	case CreationProgressStageReady:
 		return true
 	case CreationProgressStageStarting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CredentialSource.
+const (
+	CredentialSourceExternal CredentialSource = "external"
+	CredentialSourceInline   CredentialSource = "inline"
+)
+
+// Valid indicates whether the value is a known member of the CredentialSource enum.
+func (e CredentialSource) Valid() bool {
+	switch e {
+	case CredentialSourceExternal:
+		return true
+	case CredentialSourceInline:
 		return true
 	default:
 		return false
@@ -3837,6 +3858,21 @@ func (e OccurrenceExecutionOutcome) Valid() bool {
 	}
 }
 
+// Defines values for OccurrenceSnapshotEnvironmentPaths.
+const (
+	Alias OccurrenceSnapshotEnvironmentPaths = "alias"
+)
+
+// Valid indicates whether the value is a known member of the OccurrenceSnapshotEnvironmentPaths enum.
+func (e OccurrenceSnapshotEnvironmentPaths) Valid() bool {
+	switch e {
+	case Alias:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OccurrenceStatus.
 const (
 	OccurrenceStatusCancelled OccurrenceStatus = "cancelled"
@@ -4428,6 +4464,24 @@ func (e PricingStatus) Valid() bool {
 	case PricingStatusOff:
 		return true
 	case PricingStatusPriced:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PrivateNetworkAccess.
+const (
+	PrivateNetworkAccessAllowLocal PrivateNetworkAccess = "allow_local"
+	PrivateNetworkAccessDeny       PrivateNetworkAccess = "deny"
+)
+
+// Valid indicates whether the value is a known member of the PrivateNetworkAccess enum.
+func (e PrivateNetworkAccess) Valid() bool {
+	switch e {
+	case PrivateNetworkAccessAllowLocal:
+		return true
+	case PrivateNetworkAccessDeny:
 		return true
 	default:
 		return false
@@ -6517,6 +6571,7 @@ const (
 	CompareAgentRevisionsParamsSectionModelSettings                CompareAgentRevisionsParamsSection = "model_settings"
 	CompareAgentRevisionsParamsSectionOutputSpec                   CompareAgentRevisionsParamsSection = "output_spec"
 	CompareAgentRevisionsParamsSectionPlugins                      CompareAgentRevisionsParamsSection = "plugins"
+	CompareAgentRevisionsParamsSectionReferenceDuplicateImages     CompareAgentRevisionsParamsSection = "reference_duplicate_images"
 	CompareAgentRevisionsParamsSectionRetries                      CompareAgentRevisionsParamsSection = "retries"
 	CompareAgentRevisionsParamsSectionReviewer                     CompareAgentRevisionsParamsSection = "reviewer"
 	CompareAgentRevisionsParamsSectionSkillPolicy                  CompareAgentRevisionsParamsSection = "skill_policy"
@@ -6565,6 +6620,8 @@ func (e CompareAgentRevisionsParamsSection) Valid() bool {
 	case CompareAgentRevisionsParamsSectionOutputSpec:
 		return true
 	case CompareAgentRevisionsParamsSectionPlugins:
+		return true
+	case CompareAgentRevisionsParamsSectionReferenceDuplicateImages:
 		return true
 	case CompareAgentRevisionsParamsSectionRetries:
 		return true
@@ -6877,6 +6934,7 @@ const (
 	GetRunAgentParamsPartModelSettings                GetRunAgentParamsPart = "model_settings"
 	GetRunAgentParamsPartOutputSpec                   GetRunAgentParamsPart = "output_spec"
 	GetRunAgentParamsPartPlugins                      GetRunAgentParamsPart = "plugins"
+	GetRunAgentParamsPartReferenceDuplicateImages     GetRunAgentParamsPart = "reference_duplicate_images"
 	GetRunAgentParamsPartRetries                      GetRunAgentParamsPart = "retries"
 	GetRunAgentParamsPartReviewer                     GetRunAgentParamsPart = "reviewer"
 	GetRunAgentParamsPartSkillPolicy                  GetRunAgentParamsPart = "skill_policy"
@@ -6925,6 +6983,8 @@ func (e GetRunAgentParamsPart) Valid() bool {
 	case GetRunAgentParamsPartOutputSpec:
 		return true
 	case GetRunAgentParamsPartPlugins:
+		return true
+	case GetRunAgentParamsPartReferenceDuplicateImages:
 		return true
 	case GetRunAgentParamsPartRetries:
 		return true
@@ -7451,6 +7511,7 @@ type AgentConfig struct {
 	BackgroundCompaction         *BackgroundCompactionPolicy      `json:"background_compaction,omitempty"`
 	BuiltinSkills                *[]BuiltinSkillName              `json:"builtin_skills,omitempty"`
 	ClientTools                  *[]ClientToolDefinition          `json:"client_tools,omitempty"`
+	CompactionModel              opt.Opt[string]                  `json:"compaction_model,omitzero"`
 	ConnectionTools              *[]ConnectionSelection           `json:"connection_tools,omitempty"`
 	DefaultEnvironmentID         opt.Opt[string]                  `json:"default_environment_id,omitzero"`
 	DefaultEnvironmentTemplateID opt.Opt[string]                  `json:"default_environment_template_id,omitzero"`
@@ -7469,21 +7530,23 @@ type AgentConfig struct {
 	Model        string                 `json:"model"`
 
 	// ModelCharacteristics The agent's context policy, layered over what the model declares.
-	ModelCharacteristics  *AgentModelCharacteristics      `json:"model_characteristics,omitempty"`
-	ModelSettings         *map[string]JSONValue           `json:"model_settings,omitempty"`
-	OutputSpec            opt.Opt[OutputSpec]             `json:"output_spec,omitzero"`
-	Plugins               *[]PluginSelection              `json:"plugins,omitempty"`
-	RespectMCPAnnotations *bool                           `json:"respect_mcp_annotations,omitempty"`
-	Retries               opt.Opt[RetryConfig]            `json:"retries,omitzero"`
-	Reviewer              opt.Opt[AgentReviewer]          `json:"reviewer,omitzero"`
-	SkillPolicy           opt.Opt[SkillPolicy]            `json:"skill_policy,omitzero"`
-	SkillSync             *SkillSync                      `json:"skill_sync,omitempty"`
-	Skills                *[]SkillSelection               `json:"skills,omitempty"`
-	Subagents             *Subagents                      `json:"subagents,omitempty"`
-	Summarize             *bool                           `json:"summarize,omitempty"`
-	ToolSearch            opt.Opt[AgentConfig_ToolSearch] `json:"tool_search,omitzero"`
-	Toolsets              *map[string]ToolsetSelection    `json:"toolsets,omitempty"`
-	UserQuestions         *bool                           `json:"user_questions,omitempty"`
+	ModelCharacteristics     *AgentModelCharacteristics      `json:"model_characteristics,omitempty"`
+	ModelSettings            *map[string]JSONValue           `json:"model_settings,omitempty"`
+	OutputSpec               opt.Opt[OutputSpec]             `json:"output_spec,omitzero"`
+	Plugins                  *[]PluginSelection              `json:"plugins,omitempty"`
+	PrivateNetworkAccess     opt.Opt[PrivateNetworkAccess]   `json:"private_network_access,omitzero"`
+	ReferenceDuplicateImages *bool                           `json:"reference_duplicate_images,omitempty"`
+	RespectMCPAnnotations    *bool                           `json:"respect_mcp_annotations,omitempty"`
+	Retries                  opt.Opt[RetryConfig]            `json:"retries,omitzero"`
+	Reviewer                 opt.Opt[AgentReviewer]          `json:"reviewer,omitzero"`
+	SkillPolicy              opt.Opt[SkillPolicy]            `json:"skill_policy,omitzero"`
+	SkillSync                *SkillSync                      `json:"skill_sync,omitempty"`
+	Skills                   *[]SkillSelection               `json:"skills,omitempty"`
+	Subagents                *Subagents                      `json:"subagents,omitempty"`
+	Summarize                *bool                           `json:"summarize,omitempty"`
+	ToolSearch               opt.Opt[AgentConfig_ToolSearch] `json:"tool_search,omitzero"`
+	Toolsets                 *map[string]ToolsetSelection    `json:"toolsets,omitempty"`
+	UserQuestions            *bool                           `json:"user_questions,omitempty"`
 }
 
 // AgentConfigLazyEnvironment0 defines model for AgentConfig.LazyEnvironment.0.
@@ -7525,30 +7588,33 @@ type AgentModelCharacteristics struct {
 	ProactiveContextManagementThreshold opt.Opt[float32] `json:"proactive_context_management_threshold,omitzero"`
 }
 
-// AgentOverride What one run changes of its revision's configuration; an omitted or null field keeps the revision's.
+// AgentOverride Configuration overrides for one run. Omitted fields inherit the revision's values.
 //
+// An explicit null clears `compaction_model` and preserves the revision's value for other fields.
 // `toolsets` replaces whole toolsets; `retries` replaces supplied members.
 // Every other field, including `subagents`, replaces the whole value.
 type AgentOverride struct {
-	BuiltinSkills        opt.Opt[[]BuiltinSkillName]            `json:"builtin_skills,omitzero"`
-	ClientTools          opt.Opt[[]ClientToolDefinition]        `json:"client_tools,omitzero"`
-	ConnectionTools      opt.Opt[[]ConnectionSelection]         `json:"connection_tools,omitzero"`
-	Instructions         opt.Opt[string]                        `json:"instructions,omitzero"`
-	LazyEnvironment      opt.Opt[AgentOverride_LazyEnvironment] `json:"lazy_environment,omitzero"`
-	MediaUnderstanding   opt.Opt[MediaUnderstandingSelection]   `json:"media_understanding,omitzero"`
-	Model                opt.Opt[string]                        `json:"model,omitzero"`
-	ModelCharacteristics opt.Opt[AgentModelCharacteristics]     `json:"model_characteristics,omitzero"`
-	ModelSettings        opt.Opt[map[string]JSONValue]          `json:"model_settings,omitzero"`
-	OutputSpec           opt.Opt[OutputSpec]                    `json:"output_spec,omitzero"`
-	Plugins              opt.Opt[[]PluginSelection]             `json:"plugins,omitzero"`
-	Retries              opt.Opt[RetryOverride]                 `json:"retries,omitzero"`
-	Reviewer             opt.Opt[AgentReviewer]                 `json:"reviewer,omitzero"`
-	SkillPolicy          opt.Opt[SkillPolicy]                   `json:"skill_policy,omitzero"`
-	SkillSync            opt.Opt[SkillSync]                     `json:"skill_sync,omitzero"`
-	Skills               opt.Opt[[]SkillSelection]              `json:"skills,omitzero"`
-	Subagents            opt.Opt[Subagents]                     `json:"subagents,omitzero"`
-	ToolSearch           opt.Opt[AgentOverride_ToolSearch]      `json:"tool_search,omitzero"`
-	Toolsets             opt.Opt[map[string]ToolsetSelection]   `json:"toolsets,omitzero"`
+	BuiltinSkills            opt.Opt[[]BuiltinSkillName]            `json:"builtin_skills,omitzero"`
+	ClientTools              opt.Opt[[]ClientToolDefinition]        `json:"client_tools,omitzero"`
+	CompactionModel          opt.Opt[string]                        `json:"compaction_model,omitzero"`
+	ConnectionTools          opt.Opt[[]ConnectionSelection]         `json:"connection_tools,omitzero"`
+	Instructions             opt.Opt[string]                        `json:"instructions,omitzero"`
+	LazyEnvironment          opt.Opt[AgentOverride_LazyEnvironment] `json:"lazy_environment,omitzero"`
+	MediaUnderstanding       opt.Opt[MediaUnderstandingSelection]   `json:"media_understanding,omitzero"`
+	Model                    opt.Opt[string]                        `json:"model,omitzero"`
+	ModelCharacteristics     opt.Opt[AgentModelCharacteristics]     `json:"model_characteristics,omitzero"`
+	ModelSettings            opt.Opt[map[string]JSONValue]          `json:"model_settings,omitzero"`
+	OutputSpec               opt.Opt[OutputSpec]                    `json:"output_spec,omitzero"`
+	Plugins                  opt.Opt[[]PluginSelection]             `json:"plugins,omitzero"`
+	ReferenceDuplicateImages opt.Opt[bool]                          `json:"reference_duplicate_images,omitzero"`
+	Retries                  opt.Opt[RetryOverride]                 `json:"retries,omitzero"`
+	Reviewer                 opt.Opt[AgentReviewer]                 `json:"reviewer,omitzero"`
+	SkillPolicy              opt.Opt[SkillPolicy]                   `json:"skill_policy,omitzero"`
+	SkillSync                opt.Opt[SkillSync]                     `json:"skill_sync,omitzero"`
+	Skills                   opt.Opt[[]SkillSelection]              `json:"skills,omitzero"`
+	Subagents                opt.Opt[Subagents]                     `json:"subagents,omitzero"`
+	ToolSearch               opt.Opt[AgentOverride_ToolSearch]      `json:"tool_search,omitzero"`
+	Toolsets                 opt.Opt[map[string]ToolsetSelection]   `json:"toolsets,omitzero"`
 }
 
 // AgentOverrideLazyEnvironment0 defines model for AgentOverride.LazyEnvironment.0.
@@ -9038,6 +9104,8 @@ type Credential struct {
 	Name              string             `json:"name"`
 	OrganizationID    string             `json:"organization_id"`
 	RevokedAt         opt.Opt[time.Time] `json:"revoked_at"`
+	SecretStoreID     opt.Opt[string]    `json:"secret_store_id"`
+	Source            CredentialSource   `json:"source"`
 	State             CredentialState    `json:"state"`
 	UpdatedAt         time.Time          `json:"updated_at"`
 	UpdatedByID       string             `json:"updated_by_id"`
@@ -9045,15 +9113,19 @@ type Credential struct {
 	WorkspaceID       string             `json:"workspace_id"`
 }
 
+// CredentialSource defines model for Credential.Source.
+type CredentialSource string
+
 // CredentialState defines model for Credential.State.
 type CredentialState string
 
 // CredentialCreate defines model for CredentialCreate.
 type CredentialCreate struct {
-	AllowedHosts Hosts            `json:"allowed_hosts"`
-	Description  *Description     `json:"description,omitempty"`
-	Name         Name             `json:"name"`
-	Value        *CredentialValue `json:"value,omitempty"`
+	AllowedHosts Hosts              `json:"allowed_hosts"`
+	Description  *Description       `json:"description,omitempty"`
+	Name         Name               `json:"name"`
+	SecretRef    *ExternalSecretRef `json:"secret_ref,omitempty"`
+	Value        *CredentialValue   `json:"value,omitempty"`
 }
 
 // CredentialMode defines model for CredentialMode.
@@ -9067,7 +9139,8 @@ type CredentialPage struct {
 
 // CredentialRotation defines model for CredentialRotation.
 type CredentialRotation struct {
-	Value *CredentialValue `json:"value,omitempty"`
+	SecretRef *ExternalSecretRef `json:"secret_ref,omitempty"`
+	Value     *CredentialValue   `json:"value,omitempty"`
 }
 
 // CredentialUpdate defines model for CredentialUpdate.
@@ -10020,6 +10093,25 @@ type ExternalExecutionView struct {
 	Kind             ExternalExecutionKind `json:"kind"`
 }
 
+// ExternalSecretRef defines model for ExternalSecretRef.
+type ExternalSecretRef struct {
+	Field   opt.Opt[string]                    `json:"field,omitzero"`
+	Key     string                             `json:"key"`
+	StoreID string                             `json:"store_id"`
+	Version opt.Opt[ExternalSecretRef_Version] `json:"version,omitzero"`
+}
+
+// ExternalSecretRefVersion0 defines model for ExternalSecretRef.Version.0.
+type ExternalSecretRefVersion0 = int64
+
+// ExternalSecretRefVersion1 defines model for ExternalSecretRef.Version.1.
+type ExternalSecretRefVersion1 = string
+
+// ExternalSecretRef_Version defines model for ExternalSecretRef.Version.
+type ExternalSecretRef_Version struct {
+	union json.RawMessage
+}
+
 // ExternalTargetCreate An envd daemon someone runs, registered by its endpoint and the token it accepts.
 type ExternalTargetCreate struct {
 	Endpoint            string                  `json:"endpoint"`
@@ -10085,8 +10177,9 @@ type FileMemoryTargetKind string
 
 // FilePathTrigger Match a logical path or a glob anchored by a literal component.
 type FilePathTrigger struct {
-	Kind FilePathTriggerKind `json:"kind"`
-	Path string              `json:"path"`
+	Alias opt.Opt[string]     `json:"alias,omitzero"`
+	Kind  FilePathTriggerKind `json:"kind"`
+	Path  string              `json:"path"`
 }
 
 // FilePathTriggerKind defines model for FilePathTrigger.Kind.
@@ -10729,6 +10822,9 @@ type ListInboxItem struct {
 
 // ListMCPInputsResult defines model for ListMCPInputsResult.
 type ListMCPInputsResult = []MCPElicitation
+
+// ListSecretStoreTypesResult defines model for ListSecretStoreTypesResult.
+type ListSecretStoreTypesResult = []SecretStoreType
 
 // ListSessionsItem defines model for ListSessionsItem.
 type ListSessionsItem struct {
@@ -11774,13 +11870,17 @@ type OccurrencePage struct {
 
 // OccurrenceSnapshot defines model for OccurrenceSnapshot.
 type OccurrenceSnapshot struct {
-	Invocation          ScheduleInvocation `json:"invocation"`
-	MaxLatenessSeconds  int                `json:"max_lateness_seconds"`
-	Name                string             `json:"name"`
-	Schedule            ScheduleRule       `json:"schedule"`
-	TimezoneDataVersion string             `json:"timezone_data_version"`
-	UtcOffsetSeconds    opt.Opt[int]       `json:"utc_offset_seconds"`
+	EnvironmentPaths    opt.Opt[OccurrenceSnapshotEnvironmentPaths] `json:"environment_paths,omitzero"`
+	Invocation          ScheduleInvocation                          `json:"invocation"`
+	MaxLatenessSeconds  int                                         `json:"max_lateness_seconds"`
+	Name                string                                      `json:"name"`
+	Schedule            ScheduleRule                                `json:"schedule"`
+	TimezoneDataVersion string                                      `json:"timezone_data_version"`
+	UtcOffsetSeconds    opt.Opt[int]                                `json:"utc_offset_seconds"`
 }
+
+// OccurrenceSnapshotEnvironmentPaths defines model for OccurrenceSnapshot.EnvironmentPaths.
+type OccurrenceSnapshotEnvironmentPaths string
 
 // OccurrenceStatus defines model for OccurrenceStatus.
 type OccurrenceStatus string
@@ -12289,6 +12389,9 @@ type PrincipalSummary struct {
 	OIDCEmail opt.Opt[string] `json:"oidc_email,omitzero"`
 	Status    string          `json:"status"`
 }
+
+// PrivateNetworkAccess defines model for PrivateNetworkAccess.
+type PrivateNetworkAccess string
 
 // ProcessStatusProjection defines model for ProcessStatusProjection.
 type ProcessStatusProjection struct {
@@ -12877,14 +12980,12 @@ type RunCompactRevisionSelection string
 // RunCompactView defines model for RunCompact.View.
 type RunCompactView string
 
-// RunConfiguration An accepted snapshot, independent of Agent definitions and Capability configuration.
-//
-// Consumers explicitly opt into namespaced extensions and own their validation.
-// Extension lookups return detached values, not mutable shared state.
+// RunConfiguration Submitted Run options; null or omitted private network access inherits a host-selected default.
 type RunConfiguration struct {
 	// AllowedHosts Allowed normalized hostnames/IP literals or regex:<Python pattern> rules matched against the entire normalized hostname. Null is unrestricted; an empty array denies all.
-	AllowedHosts opt.Opt[[]string]     `json:"allowed_hosts,omitzero"`
-	Extensions   *map[string]JSONValue `json:"extensions,omitempty"`
+	AllowedHosts         opt.Opt[[]string]             `json:"allowed_hosts,omitzero"`
+	Extensions           *map[string]JSONValue         `json:"extensions,omitempty"`
+	PrivateNetworkAccess opt.Opt[PrivateNetworkAccess] `json:"private_network_access,omitzero"`
 }
 
 // RunContent One immutable saved display value, possibly truncated, read under the owning run's authority.
@@ -13280,6 +13381,59 @@ type SecretReference struct {
 	InjectHosts  Hosts  `json:"inject_hosts"`
 }
 
+// SecretStore defines model for SecretStore.
+type SecretStore struct {
+	Config         map[string]JSONValue `json:"config"`
+	CreatedAt      time.Time            `json:"created_at"`
+	CreatedByID    string               `json:"created_by_id"`
+	Description    string               `json:"description"`
+	Enabled        bool                 `json:"enabled"`
+	ID             string               `json:"id"`
+	Name           string               `json:"name"`
+	OrganizationID string               `json:"organization_id"`
+	Profile        opt.Opt[string]      `json:"profile"`
+	Type           string               `json:"type"`
+	UpdatedAt      time.Time            `json:"updated_at"`
+	UpdatedByID    string               `json:"updated_by_id"`
+	Version        int                  `json:"version"`
+	WorkspaceID    string               `json:"workspace_id"`
+}
+
+// SecretStoreCreate defines model for SecretStoreCreate.
+type SecretStoreCreate struct {
+	Config      *map[string]JSONValue `json:"config,omitempty"`
+	Credential  *map[string]JSONValue `json:"credential,omitempty"`
+	Description *string               `json:"description,omitempty"`
+	Enabled     *bool                 `json:"enabled,omitempty"`
+	Name        string                `json:"name"`
+	Profile     opt.Opt[string]       `json:"profile,omitzero"`
+	Type        string                `json:"type"`
+}
+
+// SecretStorePage defines model for SecretStorePage.
+type SecretStorePage struct {
+	Items      []SecretStore   `json:"items"`
+	NextCursor opt.Opt[string] `json:"next_cursor"`
+}
+
+// SecretStoreType defines model for SecretStoreType.
+type SecretStoreType struct {
+	ConfigurationSchema map[string]interface{} `json:"configuration_schema"`
+	CredentialSchema    map[string]interface{} `json:"credential_schema"`
+	Profiles            []string               `json:"profiles"`
+	RequiresField       bool                   `json:"requires_field"`
+	Type                string                 `json:"type"`
+}
+
+// SecretStoreUpdate defines model for SecretStoreUpdate.
+type SecretStoreUpdate struct {
+	Config      *map[string]JSONValue `json:"config,omitempty"`
+	Credential  *map[string]JSONValue `json:"credential,omitempty"`
+	Description *string               `json:"description,omitempty"`
+	Enabled     *bool                 `json:"enabled,omitempty"`
+	Name        *string               `json:"name,omitempty"`
+}
+
 // SecurityAdvisory defines model for SecurityAdvisory.
 type SecurityAdvisory struct {
 	ID        string                   `json:"id"`
@@ -13388,6 +13542,7 @@ type SessionCreate struct {
 	Labels                      *map[string]string             `json:"labels,omitempty"`
 	Memory                      opt.Opt[SessionMemorySettings] `json:"memory,omitzero"`
 	Origin                      opt.Opt[SessionOrigin]         `json:"origin,omitzero"`
+	PrivateNetworkAccess        opt.Opt[PrivateNetworkAccess]  `json:"private_network_access,omitzero"`
 	Title                       opt.Opt[string]                `json:"title,omitzero"`
 }
 
@@ -13500,9 +13655,10 @@ type SessionUpdate struct {
 	Labels                      *map[string]string `json:"labels,omitempty"`
 
 	// Memory Participation and complete Space selection; policy belongs to each Space.
-	Memory *SessionMemorySettings `json:"memory,omitempty"`
-	Origin opt.Opt[SessionOrigin] `json:"origin,omitzero"`
-	Title  opt.Opt[string]        `json:"title,omitzero"`
+	Memory               *SessionMemorySettings        `json:"memory,omitempty"`
+	Origin               opt.Opt[SessionOrigin]        `json:"origin,omitzero"`
+	PrivateNetworkAccess opt.Opt[PrivateNetworkAccess] `json:"private_network_access,omitzero"`
+	Title                opt.Opt[string]               `json:"title,omitzero"`
 }
 
 // SessionUsage defines model for SessionUsage.
@@ -13531,17 +13687,18 @@ type SessionView struct {
 	LastRunID                   opt.Opt[string]   `json:"last_run_id"`
 
 	// Memory Participation and complete Space selection; policy belongs to each Space.
-	Memory           *SessionMemorySettings  `json:"memory,omitempty"`
-	Origin           opt.Opt[SessionOrigin]  `json:"origin,omitzero"`
-	Preview          opt.Opt[SessionPreview] `json:"preview,omitzero"`
-	Purpose          *SessionViewPurpose     `json:"purpose,omitempty"`
-	RunCount         int                     `json:"run_count"`
-	ScheduleID       opt.Opt[string]         `json:"schedule_id,omitzero"`
-	Title            opt.Opt[string]         `json:"title,omitzero"`
-	UnpricedRequests int                     `json:"unpriced_requests"`
-	UpdatedAt        time.Time               `json:"updated_at"`
-	Version          int                     `json:"version"`
-	WorkspaceID      string                  `json:"workspace_id"`
+	Memory               *SessionMemorySettings        `json:"memory,omitempty"`
+	Origin               opt.Opt[SessionOrigin]        `json:"origin,omitzero"`
+	Preview              opt.Opt[SessionPreview]       `json:"preview,omitzero"`
+	PrivateNetworkAccess opt.Opt[PrivateNetworkAccess] `json:"private_network_access,omitzero"`
+	Purpose              *SessionViewPurpose           `json:"purpose,omitempty"`
+	RunCount             int                           `json:"run_count"`
+	ScheduleID           opt.Opt[string]               `json:"schedule_id,omitzero"`
+	Title                opt.Opt[string]               `json:"title,omitzero"`
+	UnpricedRequests     int                           `json:"unpriced_requests"`
+	UpdatedAt            time.Time                     `json:"updated_at"`
+	Version              int                           `json:"version"`
+	WorkspaceID          string                        `json:"workspace_id"`
 }
 
 // SessionViewPurpose defines model for SessionView.Purpose.
@@ -13793,27 +13950,38 @@ type SpaceTargetKind string
 //
 // Fields a backend does not keep are null or empty.
 type Span struct {
-	Attributes         map[string]JSONValue          `json:"attributes"`
-	CostUsd            opt.Opt[string]               `json:"cost_usd"`
-	EndedAt            opt.Opt[time.Time]            `json:"ended_at"`
-	Events             []SpanEvent                   `json:"events"`
-	ID                 string                        `json:"id"`
-	Input              JSONValue                     `json:"input"`
-	Kind               string                        `json:"kind"`
-	Level              opt.Opt[string]               `json:"level"`
-	Links              []SpanLink                    `json:"links"`
-	Model              opt.Opt[string]               `json:"model"`
-	Name               string                        `json:"name"`
-	Output             JSONValue                     `json:"output"`
-	ParentID           opt.Opt[string]               `json:"parent_id"`
-	ResourceAttributes map[string]JSONValue          `json:"resource_attributes"`
-	Scope              opt.Opt[InstrumentationScope] `json:"scope"`
-	SourceURL          opt.Opt[string]               `json:"source_url"`
-	StartedAt          time.Time                     `json:"started_at"`
-	Status             SpanStatus                    `json:"status"`
-	StatusMessage      opt.Opt[string]               `json:"status_message"`
-	TraceID            string                        `json:"trace_id"`
-	Usage              map[string]int                `json:"usage"`
+	Attributes              map[string]JSONValue          `json:"attributes"`
+	CostDetails             *map[string]string            `json:"cost_details,omitempty"`
+	CostUsd                 opt.Opt[string]               `json:"cost_usd"`
+	EndedAt                 opt.Opt[time.Time]            `json:"ended_at"`
+	Environment             opt.Opt[string]               `json:"environment,omitzero"`
+	Events                  []SpanEvent                   `json:"events"`
+	ID                      string                        `json:"id"`
+	Input                   JSONValue                     `json:"input"`
+	Kind                    string                        `json:"kind"`
+	Level                   opt.Opt[string]               `json:"level"`
+	Links                   []SpanLink                    `json:"links"`
+	Model                   opt.Opt[string]               `json:"model"`
+	ModelParameters         *map[string]JSONValue         `json:"model_parameters,omitempty"`
+	Name                    string                        `json:"name"`
+	Output                  JSONValue                     `json:"output"`
+	ParentID                opt.Opt[string]               `json:"parent_id"`
+	Release                 opt.Opt[string]               `json:"release,omitzero"`
+	ResourceAttributes      map[string]JSONValue          `json:"resource_attributes"`
+	Scope                   opt.Opt[InstrumentationScope] `json:"scope"`
+	SessionID               opt.Opt[string]               `json:"session_id,omitzero"`
+	SessionURL              opt.Opt[string]               `json:"session_url,omitzero"`
+	SourceURL               opt.Opt[string]               `json:"source_url"`
+	StartedAt               time.Time                     `json:"started_at"`
+	Status                  SpanStatus                    `json:"status"`
+	StatusMessage           opt.Opt[string]               `json:"status_message"`
+	Tags                    *[]string                     `json:"tags,omitempty"`
+	TimeToFirstTokenSeconds opt.Opt[float32]              `json:"time_to_first_token_seconds,omitzero"`
+	TraceID                 string                        `json:"trace_id"`
+	TraceName               opt.Opt[string]               `json:"trace_name,omitzero"`
+	Usage                   map[string]int                `json:"usage"`
+	UserID                  opt.Opt[string]               `json:"user_id,omitzero"`
+	Version                 opt.Opt[string]               `json:"version,omitzero"`
 }
 
 // SpanStatus defines model for Span.Status.
@@ -13835,18 +14003,19 @@ type SpanLink struct {
 
 // SpanOverview Exact timeline and cost fields; payloads are read from the individual span.
 type SpanOverview struct {
-	CostUsd   opt.Opt[string]    `json:"cost_usd"`
-	EndedAt   opt.Opt[time.Time] `json:"ended_at"`
-	ID        string             `json:"id"`
-	Kind      string             `json:"kind"`
-	Level     opt.Opt[string]    `json:"level"`
-	Model     opt.Opt[string]    `json:"model"`
-	Name      string             `json:"name"`
-	ParentID  opt.Opt[string]    `json:"parent_id"`
-	StartedAt time.Time          `json:"started_at"`
-	Status    SpanOverviewStatus `json:"status"`
-	TraceID   string             `json:"trace_id"`
-	View      *SpanOverviewView  `json:"view,omitempty"`
+	CostUsd                 opt.Opt[string]    `json:"cost_usd"`
+	EndedAt                 opt.Opt[time.Time] `json:"ended_at"`
+	ID                      string             `json:"id"`
+	Kind                    string             `json:"kind"`
+	Level                   opt.Opt[string]    `json:"level"`
+	Model                   opt.Opt[string]    `json:"model"`
+	Name                    string             `json:"name"`
+	ParentID                opt.Opt[string]    `json:"parent_id"`
+	StartedAt               time.Time          `json:"started_at"`
+	Status                  SpanOverviewStatus `json:"status"`
+	TimeToFirstTokenSeconds opt.Opt[float32]   `json:"time_to_first_token_seconds,omitzero"`
+	TraceID                 string             `json:"trace_id"`
+	View                    *SpanOverviewView  `json:"view,omitempty"`
 }
 
 // SpanOverviewStatus defines model for SpanOverview.Status.
@@ -13874,21 +14043,22 @@ type SpanReadPage_Items_Item struct {
 
 // SpanSummary defines model for SpanSummary.
 type SpanSummary struct {
-	CostUsd         opt.Opt[string]    `json:"cost_usd"`
-	DurationMs      opt.Opt[float32]   `json:"duration_ms"`
-	EndedAt         opt.Opt[time.Time] `json:"ended_at"`
-	Error           Preview            `json:"error"`
-	ID              string             `json:"id"`
-	Kind            string             `json:"kind"`
-	Model           Preview            `json:"model"`
-	Name            Preview            `json:"name"`
-	OmittedSections *[]string          `json:"omitted_sections,omitempty"`
-	ParentID        opt.Opt[string]    `json:"parent_id"`
-	StartedAt       time.Time          `json:"started_at"`
-	Status          SpanSummaryStatus  `json:"status"`
-	TraceID         string             `json:"trace_id"`
-	Usage           Preview            `json:"usage"`
-	View            *SpanSummaryView   `json:"view,omitempty"`
+	CostUsd                 opt.Opt[string]    `json:"cost_usd"`
+	DurationMs              opt.Opt[float32]   `json:"duration_ms"`
+	EndedAt                 opt.Opt[time.Time] `json:"ended_at"`
+	Error                   Preview            `json:"error"`
+	ID                      string             `json:"id"`
+	Kind                    string             `json:"kind"`
+	Model                   Preview            `json:"model"`
+	Name                    Preview            `json:"name"`
+	OmittedSections         *[]string          `json:"omitted_sections,omitempty"`
+	ParentID                opt.Opt[string]    `json:"parent_id"`
+	StartedAt               time.Time          `json:"started_at"`
+	Status                  SpanSummaryStatus  `json:"status"`
+	TimeToFirstTokenSeconds opt.Opt[float32]   `json:"time_to_first_token_seconds,omitzero"`
+	TraceID                 string             `json:"trace_id"`
+	Usage                   Preview            `json:"usage"`
+	View                    *SpanSummaryView   `json:"view,omitempty"`
 }
 
 // SpanSummaryStatus defines model for SpanSummary.Status.
@@ -15685,6 +15855,12 @@ type GetScheduleOccurrenceParams struct {
 // GetScheduleOccurrenceParamsInclude defines parameters for GetScheduleOccurrence.
 type GetScheduleOccurrenceParamsInclude string
 
+// ListSecretStoresParams defines parameters for ListSecretStores.
+type ListSecretStoresParams struct {
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // ListSessionsParams defines parameters for ListSessions.
 type ListSessionsParams struct {
 	View *ReadView `form:"view,omitempty" json:"view,omitempty"`
@@ -16580,6 +16756,12 @@ type EnableScheduleJSONRequestBody = ScheduleCommand
 
 // PauseScheduleJSONRequestBody defines body for PauseSchedule for application/json ContentType.
 type PauseScheduleJSONRequestBody = ScheduleCommand
+
+// CreateSecretStoreJSONRequestBody defines body for CreateSecretStore for application/json ContentType.
+type CreateSecretStoreJSONRequestBody = SecretStoreCreate
+
+// UpdateSecretStoreJSONRequestBody defines body for UpdateSecretStore for application/json ContentType.
+type UpdateSecretStoreJSONRequestBody = SecretStoreUpdate
 
 // CreateSessionJSONRequestBody defines body for CreateSession for application/json ContentType.
 type CreateSessionJSONRequestBody = SessionCreate
@@ -18481,6 +18663,68 @@ func (t EnvironmentQuery_Metric) MarshalJSON() ([]byte, error) {
 }
 
 func (t *EnvironmentQuery_Metric) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsExternalSecretRefVersion0 returns the union data inside the ExternalSecretRef_Version as a ExternalSecretRefVersion0
+func (t ExternalSecretRef_Version) AsExternalSecretRefVersion0() (ExternalSecretRefVersion0, error) {
+	var body ExternalSecretRefVersion0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExternalSecretRefVersion0 overwrites any union data inside the ExternalSecretRef_Version as the provided ExternalSecretRefVersion0
+func (t *ExternalSecretRef_Version) FromExternalSecretRefVersion0(v ExternalSecretRefVersion0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExternalSecretRefVersion0 performs a merge with any union data inside the ExternalSecretRef_Version, using the provided ExternalSecretRefVersion0
+func (t *ExternalSecretRef_Version) MergeExternalSecretRefVersion0(v ExternalSecretRefVersion0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := jsonunion.Merge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsExternalSecretRefVersion1 returns the union data inside the ExternalSecretRef_Version as a ExternalSecretRefVersion1
+func (t ExternalSecretRef_Version) AsExternalSecretRefVersion1() (ExternalSecretRefVersion1, error) {
+	var body ExternalSecretRefVersion1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExternalSecretRefVersion1 overwrites any union data inside the ExternalSecretRef_Version as the provided ExternalSecretRefVersion1
+func (t *ExternalSecretRef_Version) FromExternalSecretRefVersion1(v ExternalSecretRefVersion1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExternalSecretRefVersion1 performs a merge with any union data inside the ExternalSecretRef_Version, using the provided ExternalSecretRefVersion1
+func (t *ExternalSecretRef_Version) MergeExternalSecretRefVersion1(v ExternalSecretRefVersion1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := jsonunion.Merge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ExternalSecretRef_Version) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ExternalSecretRef_Version) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -25743,12 +25987,16 @@ type ClientInterface interface {
 
 	// CreateEgressCredentialWithBody Create Egress Credential
 	//
+	// Create a credential from an inline value or an external secret reference.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/egress-credentials (the `CreateEgressCredential` operationId).
 	CreateEgressCredentialWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateEgressCredential Create Egress Credential
+	//
+	// Create a credential from an inline value or an external secret reference.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -25774,6 +26022,13 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/egress-credentials/{credential_id} (the `UpdateEgressCredential` operationId).
 	UpdateEgressCredential(ctx context.Context, credentialID string, body UpdateEgressCredentialJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RefreshEgressCredential Refresh Egress Credential
+	//
+	// Re-read an active external credential and notify existing Sessions. Advance its version when the value changes, disappears, or returns.
+	//
+	// Corresponds with POST /api/v1/egress-credentials/{credential_id}/refresh (the `RefreshEgressCredential` operationId).
+	RefreshEgressCredential(ctx context.Context, credentialID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RevokeEgressCredential Revoke Egress Credential
 	//
 	// Corresponds with POST /api/v1/egress-credentials/{credential_id}/revoke (the `RevokeEgressCredential` operationId).
@@ -25791,12 +26046,16 @@ type ClientInterface interface {
 
 	// RotateEgressCredentialWithBody Rotate Egress Credential
 	//
+	// Replace the inline value or external secret reference and advance the credential version.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /api/v1/egress-credentials/{credential_id}/value (the `RotateEgressCredential` operationId).
 	RotateEgressCredentialWithBody(ctx context.Context, credentialID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RotateEgressCredential Rotate Egress Credential
+	//
+	// Replace the inline value or external secret reference and advance the credential version.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -27614,6 +27873,77 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/schedules/{schedule_id}/status (the `GetScheduleStatus` operationId).
 	GetScheduleStatus(ctx context.Context, scheduleID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSecretStoreTypes List Secret Store Types
+	//
+	// List registered secret store types and operator profiles available to the workspace.
+	//
+	// Corresponds with GET /api/v1/secret-store-types (the `ListSecretStoreTypes` operationId).
+	ListSecretStoreTypes(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSecretStores List Secret Stores
+	//
+	// List secret stores in the selected workspace.
+	//
+	// Corresponds with GET /api/v1/secret-stores (the `ListSecretStores` operationId).
+	ListSecretStores(ctx context.Context, params *ListSecretStoresParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSecretStoreWithBody Create Secret Store
+	//
+	// Register a workspace secret store using supplied credentials or an operator profile.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/secret-stores (the `CreateSecretStore` operationId).
+	CreateSecretStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSecretStore Create Secret Store
+	//
+	// Register a workspace secret store using supplied credentials or an operator profile.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/secret-stores (the `CreateSecretStore` operationId).
+	CreateSecretStore(ctx context.Context, body CreateSecretStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteSecretStore Delete Secret Store
+	//
+	// Delete a secret store that no egress credential references.
+	//
+	// Corresponds with DELETE /api/v1/secret-stores/{store_id} (the `DeleteSecretStore` operationId).
+	DeleteSecretStore(ctx context.Context, storeID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSecretStore Get Secret Store
+	//
+	// Get secret store metadata without its authentication material.
+	//
+	// Corresponds with GET /api/v1/secret-stores/{store_id} (the `GetSecretStore` operationId).
+	GetSecretStore(ctx context.Context, storeID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSecretStoreWithBody Update Secret Store
+	//
+	// Update a secret store. Replacing the configuration requires a complete replacement credential.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/secret-stores/{store_id} (the `UpdateSecretStore` operationId).
+	UpdateSecretStoreWithBody(ctx context.Context, storeID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSecretStore Update Secret Store
+	//
+	// Update a secret store. Replacing the configuration requires a complete replacement credential.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/secret-stores/{store_id} (the `UpdateSecretStore` operationId).
+	UpdateSecretStore(ctx context.Context, storeID string, body UpdateSecretStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TestSecretStore Test Secret Store
+	//
+	// Probe the secret store's authentication without accessing a selected secret.
+	//
+	// Corresponds with POST /api/v1/secret-stores/{store_id}/test (the `TestSecretStore` operationId).
+	TestSecretStore(ctx context.Context, storeID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListSessions List Sessions
 	//
@@ -31485,6 +31815,8 @@ func (c *Client) ListEgressCredentials(ctx context.Context, params *ListEgressCr
 
 // CreateEgressCredentialWithBody Create Egress Credential
 //
+// Create a credential from an inline value or an external secret reference.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /api/v1/egress-credentials (the `CreateEgressCredential` operationId).
@@ -31501,6 +31833,8 @@ func (c *Client) CreateEgressCredentialWithBody(ctx context.Context, contentType
 }
 
 // CreateEgressCredential Create Egress Credential
+//
+// Create a credential from an inline value or an external secret reference.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -31566,6 +31900,23 @@ func (c *Client) UpdateEgressCredential(ctx context.Context, credentialID string
 	return c.Client.Do(req)
 }
 
+// RefreshEgressCredential Refresh Egress Credential
+//
+// Re-read an active external credential and notify existing Sessions. Advance its version when the value changes, disappears, or returns.
+//
+// Corresponds with POST /api/v1/egress-credentials/{credential_id}/refresh (the `RefreshEgressCredential` operationId).
+func (c *Client) RefreshEgressCredential(ctx context.Context, credentialID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefreshEgressCredentialRequest(c.Server, credentialID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RevokeEgressCredential Revoke Egress Credential
 //
 // Corresponds with POST /api/v1/egress-credentials/{credential_id}/revoke (the `RevokeEgressCredential` operationId).
@@ -31613,6 +31964,8 @@ func (c *Client) SyncEgressCredential(ctx context.Context, credentialID string, 
 
 // RotateEgressCredentialWithBody Rotate Egress Credential
 //
+// Replace the inline value or external secret reference and advance the credential version.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /api/v1/egress-credentials/{credential_id}/value (the `RotateEgressCredential` operationId).
@@ -31629,6 +31982,8 @@ func (c *Client) RotateEgressCredentialWithBody(ctx context.Context, credentialI
 }
 
 // RotateEgressCredential Rotate Egress Credential
+//
+// Replace the inline value or external secret reference and advance the credential version.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -36167,6 +36522,167 @@ func (c *Client) PauseSchedule(ctx context.Context, scheduleID string, body Paus
 // Corresponds with GET /api/v1/schedules/{schedule_id}/status (the `GetScheduleStatus` operationId).
 func (c *Client) GetScheduleStatus(ctx context.Context, scheduleID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetScheduleStatusRequest(c.Server, scheduleID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListSecretStoreTypes List Secret Store Types
+//
+// List registered secret store types and operator profiles available to the workspace.
+//
+// Corresponds with GET /api/v1/secret-store-types (the `ListSecretStoreTypes` operationId).
+func (c *Client) ListSecretStoreTypes(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSecretStoreTypesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListSecretStores List Secret Stores
+//
+// List secret stores in the selected workspace.
+//
+// Corresponds with GET /api/v1/secret-stores (the `ListSecretStores` operationId).
+func (c *Client) ListSecretStores(ctx context.Context, params *ListSecretStoresParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSecretStoresRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSecretStoreWithBody Create Secret Store
+//
+// Register a workspace secret store using supplied credentials or an operator profile.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/secret-stores (the `CreateSecretStore` operationId).
+func (c *Client) CreateSecretStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSecretStoreRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSecretStore Create Secret Store
+//
+// Register a workspace secret store using supplied credentials or an operator profile.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/secret-stores (the `CreateSecretStore` operationId).
+func (c *Client) CreateSecretStore(ctx context.Context, body CreateSecretStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSecretStoreRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteSecretStore Delete Secret Store
+//
+// Delete a secret store that no egress credential references.
+//
+// Corresponds with DELETE /api/v1/secret-stores/{store_id} (the `DeleteSecretStore` operationId).
+func (c *Client) DeleteSecretStore(ctx context.Context, storeID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteSecretStoreRequest(c.Server, storeID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSecretStore Get Secret Store
+//
+// Get secret store metadata without its authentication material.
+//
+// Corresponds with GET /api/v1/secret-stores/{store_id} (the `GetSecretStore` operationId).
+func (c *Client) GetSecretStore(ctx context.Context, storeID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSecretStoreRequest(c.Server, storeID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSecretStoreWithBody Update Secret Store
+//
+// Update a secret store. Replacing the configuration requires a complete replacement credential.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/secret-stores/{store_id} (the `UpdateSecretStore` operationId).
+func (c *Client) UpdateSecretStoreWithBody(ctx context.Context, storeID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSecretStoreRequestWithBody(c.Server, storeID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSecretStore Update Secret Store
+//
+// Update a secret store. Replacing the configuration requires a complete replacement credential.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/secret-stores/{store_id} (the `UpdateSecretStore` operationId).
+func (c *Client) UpdateSecretStore(ctx context.Context, storeID string, body UpdateSecretStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSecretStoreRequest(c.Server, storeID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TestSecretStore Test Secret Store
+//
+// Probe the secret store's authentication without accessing a selected secret.
+//
+// Corresponds with POST /api/v1/secret-stores/{store_id}/test (the `TestSecretStore` operationId).
+func (c *Client) TestSecretStore(ctx context.Context, storeID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTestSecretStoreRequest(c.Server, storeID)
 	if err != nil {
 		return nil, err
 	}
@@ -45070,6 +45586,40 @@ func NewUpdateEgressCredentialRequestWithBody(server string, credentialID string
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRefreshEgressCredentialRequest constructs an http.Request for the RefreshEgressCredential method
+func NewRefreshEgressCredentialRequest(server string, credentialID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "credential_id", credentialID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/egress-credentials/%s/refresh", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -55622,6 +56172,288 @@ func NewGetScheduleStatusRequest(server string, scheduleID string) (*http.Reques
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListSecretStoreTypesRequest constructs an http.Request for the ListSecretStoreTypes method
+func NewListSecretStoreTypesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/secret-store-types")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListSecretStoresRequest constructs an http.Request for the ListSecretStores method
+func NewListSecretStoresRequest(server string, params *ListSecretStoresParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/secret-stores")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateSecretStoreRequest calls the generic CreateSecretStore builder with application/json body
+func NewCreateSecretStoreRequest(server string, body CreateSecretStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateSecretStoreRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateSecretStoreRequestWithBody constructs an http.Request for the CreateSecretStore method, with any body, and a specified content type
+func NewCreateSecretStoreRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/secret-stores")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteSecretStoreRequest constructs an http.Request for the DeleteSecretStore method
+func NewDeleteSecretStoreRequest(server string, storeID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "store_id", storeID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/secret-stores/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetSecretStoreRequest constructs an http.Request for the GetSecretStore method
+func NewGetSecretStoreRequest(server string, storeID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "store_id", storeID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/secret-stores/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateSecretStoreRequest calls the generic UpdateSecretStore builder with application/json body
+func NewUpdateSecretStoreRequest(server string, storeID string, body UpdateSecretStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateSecretStoreRequestWithBody(server, storeID, "application/json", bodyReader)
+}
+
+// NewUpdateSecretStoreRequestWithBody constructs an http.Request for the UpdateSecretStore method, with any body, and a specified content type
+func NewUpdateSecretStoreRequestWithBody(server string, storeID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "store_id", storeID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/secret-stores/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewTestSecretStoreRequest constructs an http.Request for the TestSecretStore method
+func NewTestSecretStoreRequest(server string, storeID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "store_id", storeID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/secret-stores/%s/test", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
