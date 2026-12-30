@@ -184,6 +184,9 @@ func TestRawContractUnions(t *testing.T) {
 		"ConnectionSelection/properties/tool_prefix":          ToolPrefix{},
 		"ConnectorConfig/properties/tool_prefix":              ToolPrefix{},
 		"DiscoverySource/properties/default_tool_prefix":      DefaultToolPrefix{},
+		"CredentialCreate":                                    CredentialCreate{},
+		"CredentialRotation":                                  CredentialRotation{},
+		"ExternalSecretRef/properties/version":                ExternalSecretRef_Version{},
 		"McpConfig/properties/tool_prefix":                    ToolPrefix{},
 		"BrowserBindingInput-Input":                           BrowserBindingInput{},
 		"CallResult":                                          CallResult{},
@@ -320,6 +323,25 @@ func TestRawContractUnions(t *testing.T) {
 
 func (s unionCase) checkBinding(t *testing.T, typ reflect.Type) {
 	t.Helper()
+	if typ == reflect.TypeFor[CredentialCreate]() || typ == reflect.TypeFor[CredentialRotation]() {
+		// These branches constrain fields on a shared object rather than wrapping different JSON types.
+		var _ *CredentialValue = CredentialCreate{}.Value
+		var _ *CredentialValue = CredentialRotation{}.Value
+		var _ *ExternalSecretRef = CredentialCreate{}.SecretRef
+		var _ *ExternalSecretRef = CredentialRotation{}.SecretRef
+		for _, branch := range s.schema.OneOf {
+			shape := s.schema
+			shape.OneOf = nil
+			shape.Required = append(slices.Clone(shape.Required), branch.Required...)
+			expected := marshalContract(t, s.sample(t, shape, 0))
+			value := reflect.New(typ).Interface()
+			if err := json.Unmarshal(expected, value); err != nil {
+				t.Fatal(err)
+			}
+			assertContractJSON(t, marshalContract(t, value), expected)
+		}
+		return
+	}
 	if typ == reflect.TypeFor[BudgetLimitAmount]() || typ == reflect.TypeFor[ToolPrefix]() || typ == reflect.TypeFor[DefaultToolPrefix]() {
 		for _, branch := range s.schema.branches() {
 			expected := marshalContract(t, s.sample(t, branch, 0))

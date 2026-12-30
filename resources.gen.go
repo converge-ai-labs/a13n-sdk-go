@@ -29,6 +29,7 @@ type Client struct {
 	Realtime      RealtimeResource
 	Runs          RunsResource
 	Schedules     SchedulesResource
+	SecretStores  SecretStoresResource
 	Sessions      SessionsResource
 	Skills        SkillsResource
 	Subscriptions SubscriptionsResource
@@ -57,6 +58,7 @@ func (c *Client) bindResources() {
 	c.Realtime = bindRealtimeResource(c)
 	c.Runs = bindRunsResource(c)
 	c.Schedules = bindSchedulesResource(c)
+	c.SecretStores = bindSecretStoresResource(c)
 	c.Sessions = bindSessionsResource(c)
 	c.Skills = bindSkillsResource(c)
 	c.Subscriptions = bindSubscriptionsResource(c)
@@ -2386,6 +2388,28 @@ func bindSchedulesStatusResource(c *Client, schedule_id string) SchedulesStatusR
 	}
 }
 
+type SecretStoresResource struct {
+	client *Client
+}
+
+func bindSecretStoresResource(c *Client) SecretStoresResource {
+	return SecretStoresResource{client: c}
+}
+func (r SecretStoresResource) Handle(id string) SecretStoresHandle {
+	return bindSecretStoresHandle(r.client, id)
+}
+
+type SecretStoresHandle struct {
+	client   *Client
+	store_id string
+}
+
+func bindSecretStoresHandle(c *Client, store_id string) SecretStoresHandle {
+	return SecretStoresHandle{client: c,
+		store_id: store_id,
+	}
+}
+
 type SessionsResource struct {
 	client *Client
 }
@@ -4370,6 +4394,12 @@ func (r EnvironmentsEgressCredentialsHandle) Update(ctx context.Context, ifMatch
 	return doJSON[Credential](ctx, r.client, operation{name: "update_egress_credential", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
 }
 
+// Refresh calls POST /api/v1/egress-credentials/{credential_id}/refresh.
+func (r EnvironmentsEgressCredentialsHandle) Refresh(ctx context.Context, opts ...RequestOption) (*Credential, error) {
+	req, err := wire.NewRefreshEgressCredentialRequest(r.client.baseURL, r.credential_id)
+	return doJSON[Credential](ctx, r.client, operation{name: "refresh_egress_credential", statuses: []int{202}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
 // Revoke calls POST /api/v1/egress-credentials/{credential_id}/revoke.
 func (r EnvironmentsEgressCredentialsHandle) Revoke(ctx context.Context, ifMatch string, opts ...RequestOption) (*Credential, error) {
 	req, err := wire.NewRevokeEgressCredentialRequest(r.client.baseURL, r.credential_id)
@@ -6047,6 +6077,61 @@ func (r SchedulesHandle) Pause(ctx context.Context, ifMatch string, body Schedul
 func (r SchedulesStatusResource) Get(ctx context.Context, opts ...RequestOption) (*ScheduleStatus, error) {
 	req, err := wire.NewGetScheduleStatusRequest(r.client.baseURL, r.schedule_id)
 	return doJSON[ScheduleStatus](ctx, r.client, operation{name: "get_schedule_status", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// ListTypes calls GET /api/v1/secret-store-types.
+func (r SecretStoresResource) ListTypes(ctx context.Context, opts ...RequestOption) (*ListSecretStoreTypesResult, error) {
+	req, err := wire.NewListSecretStoreTypesRequest(r.client.baseURL)
+	return doJSON[ListSecretStoreTypesResult](ctx, r.client, operation{name: "list_secret_store_types", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// List calls GET /api/v1/secret-stores.
+func (r SecretStoresResource) List(ctx context.Context, params *ListSecretStoresParams, opts ...RequestOption) (*Page[SecretStore], error) {
+	req, err := wire.NewListSecretStoresRequest(r.client.baseURL, params)
+	return doJSON[Page[SecretStore]](ctx, r.client, operation{name: "list_secret_stores", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// All iterates pages from List until the next cursor is null.
+func (r SecretStoresResource) All(ctx context.Context, params *ListSecretStoresParams, opts ...RequestOption) iter.Seq2[SecretStore, error] {
+	var p ListSecretStoresParams
+	if params != nil {
+		p = *params
+	}
+	return iteratePages(ctx, p.Cursor, func(ctx context.Context, cursor *string) (*Page[SecretStore], error) {
+		next := p
+		next.Cursor = cursor
+		return r.List(ctx, &next, opts...)
+	})
+}
+
+// Create calls POST /api/v1/secret-stores.
+func (r SecretStoresResource) Create(ctx context.Context, body SecretStoreCreate, opts ...RequestOption) (*SecretStore, error) {
+	req, err := wire.NewCreateSecretStoreRequest(r.client.baseURL, body)
+	return doJSON[SecretStore](ctx, r.client, operation{name: "create_secret_store", statuses: []int{201}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Delete calls DELETE /api/v1/secret-stores/{store_id}.
+func (r SecretStoresHandle) Delete(ctx context.Context, ifMatch string, opts ...RequestOption) error {
+	req, err := wire.NewDeleteSecretStoreRequest(r.client.baseURL, r.store_id)
+	return doEmpty(ctx, r.client, operation{name: "delete_secret_store", statuses: []int{204}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Get calls GET /api/v1/secret-stores/{store_id}.
+func (r SecretStoresHandle) Get(ctx context.Context, opts ...RequestOption) (*SecretStore, error) {
+	req, err := wire.NewGetSecretStoreRequest(r.client.baseURL, r.store_id)
+	return doJSON[SecretStore](ctx, r.client, operation{name: "get_secret_store", statuses: []int{200}, retry: safe_read, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
+}
+
+// Update calls PATCH /api/v1/secret-stores/{store_id}.
+func (r SecretStoresHandle) Update(ctx context.Context, ifMatch string, body SecretStoreUpdate, opts ...RequestOption) (*SecretStore, error) {
+	req, err := wire.NewUpdateSecretStoreRequest(r.client.baseURL, r.store_id, body)
+	return doJSON[SecretStore](ctx, r.client, operation{name: "update_secret_store", statuses: []int{200}, retry: none, workspace: true, ifMatch: matchRequired, keyed: false, nullable: false}, req, err, ifMatch, opts)
+}
+
+// Test calls POST /api/v1/secret-stores/{store_id}/test.
+func (r SecretStoresHandle) Test(ctx context.Context, opts ...RequestOption) error {
+	req, err := wire.NewTestSecretStoreRequest(r.client.baseURL, r.store_id)
+	return doEmpty(ctx, r.client, operation{name: "test_secret_store", statuses: []int{204}, retry: none, workspace: true, ifMatch: matchNone, keyed: false, nullable: false}, req, err, "", opts)
 }
 
 // List calls GET /api/v1/sessions.

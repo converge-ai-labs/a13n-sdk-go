@@ -156,3 +156,89 @@ def test_discriminators_require_all_tags_for_shared_variant() -> None:
     del mapping["ellipse"]
     with pytest.raises(ValueError, match="disagrees with"):
         schemas.validate_discriminators(schema, graph, "#/$defs/")
+
+
+def read_run_contract(*, http: bool) -> dict:
+    if http:
+        return read_contract()
+    schema = json.loads(
+        (ROOT / "contract/session-stream.schema.json").read_text().replace("#/$defs/", schemas.SCHEMA_REF)
+    )
+    return {"components": {"schemas": schema["$defs"]}}
+
+
+@pytest.mark.parametrize("http", [True, False], ids=["openapi", "session-stream"])
+def test_split_run_models_keep_nullable_input_and_share_names(http: bool) -> None:
+    document = read_run_contract(http=http)
+    graph = document["components"]["schemas"]
+    input_name = "RunConfigurationInput-Input" if http else "RunConfigurationInput"
+    access = copy.deepcopy(graph[input_name]["properties"]["private_network_access"])
+    schemas.normalize_split_run_models(document, http=http)
+
+    assert "RunOptionsInput" not in graph and "RunConfigurationInput" not in graph
+    assert graph["RunConfiguration"]["properties"]["private_network_access"] == access
+    assert graph["RunOptions"]["properties"]["configuration"]["anyOf"][0] == {
+        "$ref": schemas.SCHEMA_REF + "RunConfiguration"
+    }
+    for name in ("EntryView", "RunView", *(("NewThread", "Message", "Fork", "ScheduleInvocation") if http else ())):
+        assert graph[name]["properties"]["options"]["$ref"] == schemas.SCHEMA_REF + "RunOptions"
+
+
+@pytest.mark.parametrize("member", ["configuration", "options", "policy"])
+def test_split_run_models_reject_unreviewed_drift(member: str) -> None:
+    document = read_contract()
+    graph = document["components"]["schemas"]
+    if member == "configuration":
+        graph["RunConfiguration"]["required"] = ["extensions"]
+        reason = "RunConfiguration: unexpected submitted/accepted schema drift"
+    elif member == "options":
+        graph["RunOptions"]["properties"]["labels"]["maxProperties"] += 1
+        reason = "RunOptions: unexpected submitted/accepted schema drift"
+    else:
+        for direction in ("Input", "Output"):
+            graph[f"RunConfigurationInput-{direction}"]["properties"]["private_network_access"]["anyOf"].pop()
+        reason = "RunConfiguration: unexpected private network access input schema"
+    with pytest.raises(ValueError, match=reason):
+        schemas.normalize_split_run_models(document, http=True)
+
+
+@pytest.mark.parametrize(
+    ("http", "name", "field", "target"),
+    [
+        (True, "NewThread", "options", "RunOptions"),
+        (True, "EntryView", "options", "RunOptionsInput-Input"),
+        (False, "RunOptionsInput", "configuration", "RunConfiguration"),
+    ],
+    ids=["http-submitted-uses-accepted", "http-echoed-uses-submitted", "session-submitted-uses-accepted"],
+)
+def test_split_run_models_reject_misdirected_references(http: bool, name: str, field: str, target: str) -> None:
+    document = read_run_contract(http=http)
+    property_schema = document["components"]["schemas"][name]["properties"][field]
+    ref = property_schema["anyOf"][0] if field == "configuration" else property_schema
+    ref["$ref"] = schemas.SCHEMA_REF + target
+
+    with pytest.raises(
+        ValueError, match=f"unexpected split Run model reference at /components/schemas/{name}/properties/{field}"
+    ):
+        schemas.normalize_split_run_models(document, http=http)
+
+
+def test_property_choices_drop_only_presence_constraints() -> None:
+    document = read_contract()
+    graph = document["components"]["schemas"]
+    credentials = ("CredentialCreate", "CredentialRotation")
+    expected = {}
+    for name in credentials:
+        expected[name] = copy.deepcopy(graph[name])
+        assert expected[name].pop("oneOf") == [{"required": ["value"]}, {"required": ["secret_ref"]}]
+    typed_union = copy.deepcopy(graph["RunEnvironment-Input"])
+    variation = copy.deepcopy(graph["CredentialCreate"])
+    variation["oneOf"][0]["properties"] = {"value": {"type": "string"}}
+    graph["TypedChoice"] = copy.deepcopy(variation)
+
+    schemas.normalize_property_choices(document)
+
+    for name in credentials:
+        assert graph[name] == expected[name]
+    assert graph["RunEnvironment-Input"] == typed_union
+    assert graph["TypedChoice"] == variation

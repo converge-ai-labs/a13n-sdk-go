@@ -22,9 +22,9 @@ def inputs() -> tuple[dict, dict]:
 def test_overlay_matches_every_operation_and_generated_dispatch() -> None:
     document, overlay = inputs()
     operations = projection.load_operations(document, overlay)
-    assert len(operations) == 468
+    assert len(operations) == 476
     callable_ops = {key for key, (entry, _) in operations.items() if not entry["excluded"]}
-    assert len(callable_ops) == 464
+    assert len(callable_ops) == 472
     assert set(operations) - callable_ops == {
         "finish_oidc_sign_in",
         "oidc_backchannel_logout",
@@ -32,10 +32,10 @@ def test_overlay_matches_every_operation_and_generated_dispatch() -> None:
         "start_oidc_sign_in",
     }
     assert overlay["schema_merges"] == {}
-    assert len(overlay["top_level_resources"]) == 25
+    assert len(overlay["top_level_resources"]) == 26
     assert Counter(entry.get("pagination") for entry, _ in operations.values()) == {
-        "none": 380,
-        "cursor": 82,
+        "none": 387,
+        "cursor": 83,
         "hybrid": 1,
         "ordinal": 1,
         None: 4,
@@ -49,7 +49,7 @@ def test_overlay_matches_every_operation_and_generated_dispatch() -> None:
         key: (", ".join(map(str, operations[key][0]["success_statuses"])), operations[key][0]["retry"])
         for key in callable_ops
     }
-    assert len(re.findall(r"\) All\(ctx context.Context,", declarations)) == 83
+    assert len(re.findall(r"\) All\(ctx context.Context,", declarations)) == 84
     assert not re.search(r"\) \w+\([^\n]*\bXWorkspaceID\b", declarations)
 
 
@@ -105,6 +105,7 @@ def test_frozen_operation_changes() -> None:
         "create_client_pairing": [201],
         "redeliver": [202],
         "sync_egress_credential": [200],
+        "refresh_egress_credential": [202],
     }.items():
         assert operations[name][0]["success_statuses"] == statuses
     for name, resource, command in (
@@ -163,8 +164,8 @@ def test_patch_wire_fields_follow_requiredness_and_nullability() -> None:
                     assert (typ, tag) == ("BudgetLimitAmount", "omitzero"), context
                 else:
                     assert typ.startswith("*") and tag == "omitempty", context
-    assert patch_count == 37
-    assert counts == {"required": 5, "nullable": 32, "optional_non_null": 105}
+    assert patch_count == 38
+    assert counts == {"required": 5, "nullable": 33, "optional_non_null": 110}
 
 
 def test_wire_uses_unified_models_and_managed_headers() -> None:

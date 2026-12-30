@@ -1886,30 +1886,33 @@ type AgentModelCharacteristics struct {
 	ProactiveContextManagementThreshold opt.Opt[float32] `json:"proactive_context_management_threshold,omitzero"`
 }
 
-// AgentOverride What one run changes of its revision's configuration; an omitted or null field keeps the revision's.
+// AgentOverride Configuration overrides for one run. Omitted fields inherit the revision's values.
 //
+// An explicit null clears `compaction_model` and preserves the revision's value for other fields.
 // `toolsets` replaces whole toolsets; `retries` replaces supplied members.
 // Every other field, including `subagents`, replaces the whole value.
 type AgentOverride struct {
-	BuiltinSkills        opt.Opt[[]BuiltinSkillName]            `json:"builtin_skills,omitzero"`
-	ClientTools          opt.Opt[[]ClientToolDefinition]        `json:"client_tools,omitzero"`
-	ConnectionTools      opt.Opt[[]ConnectionSelection]         `json:"connection_tools,omitzero"`
-	Instructions         opt.Opt[string]                        `json:"instructions,omitzero"`
-	LazyEnvironment      opt.Opt[AgentOverride_LazyEnvironment] `json:"lazy_environment,omitzero"`
-	MediaUnderstanding   opt.Opt[MediaUnderstandingSelection]   `json:"media_understanding,omitzero"`
-	Model                opt.Opt[string]                        `json:"model,omitzero"`
-	ModelCharacteristics opt.Opt[AgentModelCharacteristics]     `json:"model_characteristics,omitzero"`
-	ModelSettings        opt.Opt[map[string]JSONValue]          `json:"model_settings,omitzero"`
-	OutputSpec           opt.Opt[OutputSpec]                    `json:"output_spec,omitzero"`
-	Plugins              opt.Opt[[]PluginSelection]             `json:"plugins,omitzero"`
-	Retries              opt.Opt[RetryOverride]                 `json:"retries,omitzero"`
-	Reviewer             opt.Opt[AgentReviewer]                 `json:"reviewer,omitzero"`
-	SkillPolicy          opt.Opt[SkillPolicy]                   `json:"skill_policy,omitzero"`
-	SkillSync            opt.Opt[SkillSync]                     `json:"skill_sync,omitzero"`
-	Skills               opt.Opt[[]SkillSelection]              `json:"skills,omitzero"`
-	Subagents            opt.Opt[Subagents]                     `json:"subagents,omitzero"`
-	ToolSearch           opt.Opt[AgentOverride_ToolSearch]      `json:"tool_search,omitzero"`
-	Toolsets             opt.Opt[map[string]ToolsetSelection]   `json:"toolsets,omitzero"`
+	BuiltinSkills            opt.Opt[[]BuiltinSkillName]            `json:"builtin_skills,omitzero"`
+	ClientTools              opt.Opt[[]ClientToolDefinition]        `json:"client_tools,omitzero"`
+	CompactionModel          opt.Opt[string]                        `json:"compaction_model,omitzero"`
+	ConnectionTools          opt.Opt[[]ConnectionSelection]         `json:"connection_tools,omitzero"`
+	Instructions             opt.Opt[string]                        `json:"instructions,omitzero"`
+	LazyEnvironment          opt.Opt[AgentOverride_LazyEnvironment] `json:"lazy_environment,omitzero"`
+	MediaUnderstanding       opt.Opt[MediaUnderstandingSelection]   `json:"media_understanding,omitzero"`
+	Model                    opt.Opt[string]                        `json:"model,omitzero"`
+	ModelCharacteristics     opt.Opt[AgentModelCharacteristics]     `json:"model_characteristics,omitzero"`
+	ModelSettings            opt.Opt[map[string]JSONValue]          `json:"model_settings,omitzero"`
+	OutputSpec               opt.Opt[OutputSpec]                    `json:"output_spec,omitzero"`
+	Plugins                  opt.Opt[[]PluginSelection]             `json:"plugins,omitzero"`
+	ReferenceDuplicateImages opt.Opt[bool]                          `json:"reference_duplicate_images,omitzero"`
+	Retries                  opt.Opt[RetryOverride]                 `json:"retries,omitzero"`
+	Reviewer                 opt.Opt[AgentReviewer]                 `json:"reviewer,omitzero"`
+	SkillPolicy              opt.Opt[SkillPolicy]                   `json:"skill_policy,omitzero"`
+	SkillSync                opt.Opt[SkillSync]                     `json:"skill_sync,omitzero"`
+	Skills                   opt.Opt[[]SkillSelection]              `json:"skills,omitzero"`
+	Subagents                opt.Opt[Subagents]                     `json:"subagents,omitzero"`
+	ToolSearch               opt.Opt[AgentOverride_ToolSearch]      `json:"tool_search,omitzero"`
+	Toolsets                 opt.Opt[map[string]ToolsetSelection]   `json:"toolsets,omitzero"`
 }
 
 // AgentOverrideLazyEnvironment0 defines model for AgentOverride.LazyEnvironment.0.
@@ -2276,8 +2279,9 @@ type Failure struct {
 
 // FilePathTrigger Match a logical path or a glob anchored by a literal component.
 type FilePathTrigger struct {
-	Kind FilePathTriggerKind `json:"kind"`
-	Path string              `json:"path"`
+	Alias opt.Opt[string]     `json:"alias,omitzero"`
+	Kind  FilePathTriggerKind `json:"kind"`
+	Path  string              `json:"path"`
 }
 
 // FilePathTriggerKind defines model for FilePathTrigger.Kind.
@@ -2611,6 +2615,9 @@ type PluginSelection struct {
 	PluginKey    string                `json:"plugin_key"`
 }
 
+// PrivateNetworkAccess defines model for PrivateNetworkAccess.
+type PrivateNetworkAccess = wire.PrivateNetworkAccess
+
 // Progress defines model for Progress.
 type Progress struct {
 	LastOccurrenceID    opt.Opt[string]    `json:"last_occurrence_id"`
@@ -2663,14 +2670,12 @@ type Returned struct {
 // ReturnedStatus defines model for Returned.Status.
 type ReturnedStatus string
 
-// RunConfiguration An accepted snapshot, independent of Agent definitions and Capability configuration.
-//
-// Consumers explicitly opt into namespaced extensions and own their validation.
-// Extension lookups return detached values, not mutable shared state.
+// RunConfiguration Submitted Run options; null or omitted private network access inherits a host-selected default.
 type RunConfiguration struct {
 	// AllowedHosts Allowed normalized hostnames/IP literals or regex:<Python pattern> rules matched against the entire normalized hostname. Null is unrestricted; an empty array denies all.
-	AllowedHosts opt.Opt[[]string]     `json:"allowed_hosts,omitzero"`
-	Extensions   *map[string]JSONValue `json:"extensions,omitempty"`
+	AllowedHosts         opt.Opt[[]string]             `json:"allowed_hosts,omitzero"`
+	Extensions           *map[string]JSONValue         `json:"extensions,omitempty"`
+	PrivateNetworkAccess opt.Opt[PrivateNetworkAccess] `json:"private_network_access,omitzero"`
 }
 
 // RunEnvironment defines model for RunEnvironment.
