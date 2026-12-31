@@ -1,4 +1,4 @@
-name: Service 1.7.0 Integration
+name: Service 1.9.0 Integration
 
 on:
   pull_request:
@@ -16,10 +16,10 @@ concurrency:
 
 jobs:
   acceptance:
-    name: Go SDK with Service 1.7.0
+    name: Go SDK with Service 1.9.0
     env:
-      SERVICE_RUNNER_REF: 810724122eccb41cb8617e689a471875f1310e8b
-      SERVICE_IMAGE: ghcr.io/converge-ai-labs/a13n-service@sha256:c6b6f32908a5790f500b662535eccfbefd2fe38920b28981bdb2688aabc67371
+      SERVICE_RUNNER_REF: 09fcd96c8968214f14f9259a8cb04aafb7067209
+      SERVICE_IMAGE: ghcr.io/converge-ai-labs/a13n-service@sha256:6972a824eab5649195da470c7e3f76ac9de83e8d78a652a2a7598529ab1c9642
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -40,7 +40,7 @@ jobs:
             dev/sdk_env
             dev/fixtures
           persist-credentials: false
-      - name: Run installed-module acceptance against Service 1.7.0
+      - name: Run installed-module acceptance against Service 1.9.0
         id: acceptance
         working-directory: _sdk_env
         run: |
