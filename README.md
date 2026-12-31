@@ -2,7 +2,7 @@
 
 Use the Go SDK for [Agent Foundation (a13n)](https://a13n.dev/) Service to run agents, follow conversations, and manage resources. See the [Service SDK guide](https://a13n.dev/docs/a13n-service/sdks/) for setup and integration examples.
 
-The SDK bindings target Service `1.7.0` and require Go 1.25+. The [contract snapshot](contract/source.json) records the source of the SDK bindings. The contract contains **476 operations**: the SDK exposes **472 callable operations** on 26 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
+The SDK bindings target Service `1.9.0` and require Go 1.25+. The [contract snapshot](contract/source.json) records the source of the SDK bindings. The contract contains **476 operations**: the SDK exposes **472 callable operations** on 26 resource groups and two health methods. Four inbound webhook and OIDC protocol routes belong to Service.
 
 ## Quickstart
 
